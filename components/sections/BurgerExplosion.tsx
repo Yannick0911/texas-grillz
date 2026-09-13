@@ -109,13 +109,13 @@ export function BurgerExplosion() {
         <img
           src={frameUrl(FRAME_COUNT)}
           alt="Texas Monster Burger, ingrédients séparés"
-          className="h-full w-full object-contain"
+          className="h-full w-full scale-[1.7] -rotate-3 object-contain"
         />
       ) : (
         <canvas
           ref={canvasRef}
           aria-label="Texas Monster Burger, ingrédients séparés"
-          className="h-full w-full object-contain"
+          className="h-full w-full scale-[1.7] -rotate-3 object-contain"
         />
       )}
     </section>
