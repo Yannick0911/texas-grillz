@@ -1,11 +1,26 @@
 # Texas Grillz — état du projet
 
-## Statut : scaffold + assets traités, en attente de la Phase 3 (composants)
+## Statut : Phase 3 en cours (branche `feature/phase-3-components-effects`)
 
-Le squelette technique du projet est en place (Next.js/TypeScript/App Router
-+ Tailwind CSS, outillage du kit, hook pre-commit gitleaks, dotenvx). Les
-assets bruts ont été rangés et traités. Aucun composant ni contenu de page
-n'a encore été construit.
+Le squelette technique et les assets sont en place. La Phase 3 (composants,
+panier WhatsApp, catalogue, 3 effets visuels) est en cours d'implémentation
+via subagent-driven-development, sur une branche dédiée dans un git worktree
+isolé (`.worktrees/phase-3-components-effects`) — `main` n'est pas touché
+tant que cette phase n'est pas mergée. Suivi détaillé (revues, décisions) :
+`docs/superpowers/plans/2026-09-13-phase3-components-effects.md` et son
+ledger d'exécution `.superpowers/sdd/2026-09-13-phase3-components-effects/progress.md`
+(non commité, local au worktree).
+
+### Phase 3 — avancement (22 tâches)
+
+- **Bloc 1/5 (tooling + i18n) : terminé.** Tâches 1-2 complètes et revues
+  (spec + qualité + ponytail-review), 0 finding résiduel.
+  - Vitest + React Testing Library + GSAP installés et configurés.
+  - Dictionnaire FR/EN + contexte de langue React (`lib/i18n/`).
+- **Bloc 2/5 (données menu/succursales/panier/message WhatsApp)** : à venir.
+- **Bloc 3/5 (Logo, toggle langue, panier, modale dispatch, Header/Footer)** : à venir.
+- **Bloc 4/5 (les 3 effets : burger éclaté, masque braise, grill→assiette)** : à venir.
+- **Bloc 5/5 (Catalogue, Succursales, app shell/polices, composition finale)** : à venir.
 
 ## En place
 
