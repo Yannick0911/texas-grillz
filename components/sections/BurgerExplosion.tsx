@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FloatingAccent } from "@/components/ui/FloatingAccent";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const FRAME_COUNT = 45;
-const frameUrl = (frame: number) => `/sequence-burger/burger_${String(frame).padStart(3, "0")}.jpg`;
+const frameUrl = (frame: number) => `/sequence-burger-alpha/burger_${String(frame).padStart(3, "0")}.webp`;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -95,7 +96,15 @@ export function BurgerExplosion() {
   );
 
   return (
-    <section ref={containerRef} aria-label="Explosion du burger" className="relative h-screen bg-background">
+    <section
+      ref={containerRef}
+      aria-label="Explosion du burger"
+      className="relative h-screen overflow-hidden bg-[radial-gradient(ellipse_at_center,var(--color-background-alt)_0%,var(--color-background)_70%)]"
+    >
+      <FloatingAccent
+        speed={0.3}
+        className="left-[15%] top-[20%] h-64 w-64 rounded-full bg-[radial-gradient(circle,var(--color-accent-braise)_0%,transparent_70%)] opacity-15 blur-3xl"
+      />
       {reducedMotion ? (
         <img
           src={frameUrl(FRAME_COUNT)}

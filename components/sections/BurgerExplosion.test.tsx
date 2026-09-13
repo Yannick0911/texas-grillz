@@ -28,7 +28,7 @@ describe("BurgerExplosion", () => {
 
     const fallback = screen.getByAltText("Texas Monster Burger, ingrédients séparés");
     expect(fallback.tagName).toBe("IMG");
-    expect(fallback).toHaveAttribute("src", "/sequence-burger/burger_045.jpg");
+    expect(fallback).toHaveAttribute("src", "/sequence-burger-alpha/burger_045.webp");
     expect(document.querySelector("canvas")).not.toBeInTheDocument();
   });
 });
