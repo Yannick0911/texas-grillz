@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { dictionary, type Dictionary, type Locale } from "./dictionary";
 
 interface LanguageContextValue {
@@ -15,6 +15,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>("fr");
   const toggleLocale = () =>
     setLocale((previous) => (previous === "fr" ? "en" : "fr"));
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <LanguageContext.Provider value={{ locale, t: dictionary[locale] as Dictionary, toggleLocale }}>

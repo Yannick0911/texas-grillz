@@ -1,4 +1,4 @@
-export const PHONE_PLACEHOLDER = "PHONE_PLACEHOLDER";
+export const PHONE_PLACEHOLDER = "PHONE_PLACEHOLDER"; // à remplacer avant prod — numéros WhatsApp réels non fournis
 
 export interface Succursale {
   id: string;

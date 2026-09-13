@@ -19,7 +19,7 @@ export function AbidjanDispatchModal() {
     closeCartModal,
     totalPrice,
   } = useCart();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
@@ -110,7 +110,7 @@ export function AbidjanDispatchModal() {
                   className="font-satoshi flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
                 >
                   <span>
-                    {item.name.fr}
+                    {item.name[locale]}
                     {line.variantLabel ? ` (${line.variantLabel})` : ""}
                   </span>
                   <span className="flex items-center gap-2">
