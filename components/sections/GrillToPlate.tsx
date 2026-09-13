@@ -24,7 +24,7 @@ function getReducedMotionServerSnapshot() {
 }
 
 export function GrillToPlate() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLImageElement>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
@@ -34,36 +34,48 @@ export function GrillToPlate() {
 
   useGSAP(
     () => {
-      if (reducedMotion || !containerRef.current || !plateRef.current) return;
+      if (reducedMotion || !wrapperRef.current || !plateRef.current) return;
+      // Scrub-only (no `pin`): the visual "stays in place while it crossfades"
+      // effect comes from native CSS `position: sticky` on the inner section
+      // instead of GSAP's pin. GSAP's transform-based pin correctly tracks
+      // scroll progress while active here, but leaves a stale `transform` on
+      // the element after releasing it instead of clearing it — offsetting
+      // the section from its real position for the rest of the page (a solid
+      // gap where the crossfade should be). Sticky positioning needs no pin,
+      // so there's nothing for GSAP to fail to clean up.
       gsap.to(plateRef.current, {
         opacity: 1,
         ease: "none",
         scrollTrigger: {
-          trigger: containerRef.current,
+          trigger: wrapperRef.current,
           start: "top top",
-          end: "bottom top",
+          end: "bottom bottom",
           scrub: true,
-          pin: true,
         },
       });
     },
-    { dependencies: [reducedMotion], scope: containerRef }
+    { dependencies: [reducedMotion], scope: wrapperRef }
   );
 
   return (
-    <section ref={containerRef} aria-label="Du grill à l'assiette" className="relative h-screen">
-      <img
-        src="/images/grill-to-plate/grill-state.jpg"
-        alt="Viande sur la grille"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <img
-        ref={plateRef}
-        src="/images/grill-to-plate/plated-state.jpg"
-        alt="Assiette dressée"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ opacity: reducedMotion ? 1 : 0 }}
-      />
-    </section>
+    <div ref={wrapperRef} className="relative h-[200vh]">
+      <section
+        aria-label="Du grill à l'assiette"
+        className="sticky top-0 h-screen overflow-hidden"
+      >
+        <img
+          src="/images/grill-to-plate/grill-state.jpg"
+          alt="Viande sur la grille"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <img
+          ref={plateRef}
+          src="/images/grill-to-plate/plated-state.jpg"
+          alt="Assiette dressée"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: reducedMotion ? 1 : 0 }}
+        />
+      </section>
+    </div>
   );
 }
