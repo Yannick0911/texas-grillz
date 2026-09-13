@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw-assets: dossier de travail temporaire (photos/vidéos brutes, fichiers
+# lourds) — ne doit jamais être commité
+/raw-assets/
