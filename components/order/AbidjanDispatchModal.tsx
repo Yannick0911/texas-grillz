@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart/CartContext";
 import { succursales, getSuccursaleById } from "@/lib/data/succursales";
 import { getMenuItemById } from "@/lib/data/menu";
@@ -23,6 +23,8 @@ export function AbidjanDispatchModal() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isCartModalOpen) return;
@@ -32,6 +34,15 @@ export function AbidjanDispatchModal() {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isCartModalOpen, closeCartModal]);
+
+  useEffect(() => {
+    if (!isCartModalOpen) return;
+    previouslyFocusedElementRef.current = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    return () => {
+      previouslyFocusedElementRef.current?.focus();
+    };
+  }, [isCartModalOpen]);
 
   if (!isCartModalOpen) return null;
 
@@ -45,7 +56,14 @@ export function AbidjanDispatchModal() {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t.cart.title} className="fixed inset-0 z-50 bg-background/95">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.cart.title}
+      className="fixed inset-0 z-50 bg-background/95"
+    >
       <button type="button" onClick={closeCartModal} aria-label={t.cart.close}>
         ×
       </button>

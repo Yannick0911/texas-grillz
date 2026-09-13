@@ -77,4 +77,17 @@ describe("AbidjanDispatchModal", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("moves focus into the dialog on open and returns it to the trigger on close", () => {
+    renderModal();
+    const openButton = screen.getByText("open");
+    openButton.focus();
+    expect(document.activeElement).toBe(openButton);
+
+    fireEvent.click(openButton);
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: /fermer/i }));
+    expect(document.activeElement).toBe(openButton);
+  });
 });
