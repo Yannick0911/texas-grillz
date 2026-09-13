@@ -13,10 +13,10 @@ export function Footer() {
           : "Monday to Sunday: 11am – midnight (continuous service). Late night Friday & Saturday until 2am."}
       </p>
       <nav aria-label="Réseaux sociaux" className="mt-4 flex gap-4">
-        <a href="https://www.instagram.com/texasgrillz/" target="_blank" rel="noopener noreferrer">
+        <a href="https://www.instagram.com/texasgrillz/" target="_blank" rel="noopener noreferrer" className="inline-block px-3 py-2">
           Instagram
         </a>
-        <a href="https://www.facebook.com/p/Texas-GrillZ-100068946285002/" target="_blank" rel="noopener noreferrer">
+        <a href="https://www.facebook.com/p/Texas-GrillZ-100068946285002/" target="_blank" rel="noopener noreferrer" className="inline-block px-3 py-2">
           Facebook
         </a>
       </nav>
