@@ -24,7 +24,18 @@ ledger d'exécution `.superpowers/sdd/2026-09-13-phase3-components-effects/progr
   - `lib/cart/CartContext.tsx` : état panier (lignes, succursale, modal).
   - `lib/cart/formatOrderMessage.ts` : message WhatsApp formaté (template
     blueprint respecté à l'identique, emojis inclus intentionnellement).
-- **Bloc 3/5 (Logo, toggle langue, panier, modale dispatch, Header/Footer)** : à venir.
+- **Bloc 3/5 (Logo, toggle langue, panier, modale dispatch, Header/Footer) : terminé.**
+  Tâches 7-13 complètes et revues (spec + qualité + ponytail-review +
+  audit impeccable par composant). Deux corrections notables en cours de
+  route : zone cliquable des liens de nav/réseaux sociaux agrandie à
+  36px (sous la barre WCAG 2.5.8 AA de 24px, avec marge), et gestion du
+  focus initial/retour ajoutée à la modale de dispatch (focus trap complet
+  et `inert` sur le contenu de fond restent différés à une tâche
+  ultérieure, une fois la coquille de page en place).
+  - `components/Logo.tsx`, `components/ui/LanguageToggle.tsx`,
+    `components/order/CartButton.tsx`, `components/order/AbidjanDispatchModal.tsx`,
+    `components/Providers.tsx`, `components/layout/Header.tsx`,
+    `components/layout/Footer.tsx`.
 - **Bloc 4/5 (les 3 effets : burger éclaté, masque braise, grill→assiette)** : à venir.
 - **Bloc 5/5 (Catalogue, Succursales, app shell/polices, composition finale)** : à venir.
 
