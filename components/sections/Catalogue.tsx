@@ -4,6 +4,7 @@ import { useState } from "react";
 import { menuItems, type MenuCategory, type MenuItem, type PriceVariant } from "@/lib/data/menu";
 import { useCart } from "@/lib/cart/CartContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { RevealHeading } from "@/components/ui/RevealHeading";
 
 const CATEGORY_ORDER: MenuCategory[] = ["grillades", "burgers", "accompagnements", "sauces", "boissons"];
 
@@ -71,7 +72,7 @@ export function Catalogue() {
     <section id="catalogue" aria-label="Catalogue" className="px-6 py-16">
       {CATEGORY_ORDER.map((category) => (
         <div key={category} className="mb-12">
-          <h2 className="font-clash mb-4 text-2xl">{CATEGORY_LABELS[category][locale]}</h2>
+          <RevealHeading className="font-clash mb-4 text-2xl">{CATEGORY_LABELS[category][locale]}</RevealHeading>
           <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {menuItems
               .filter((item) => item.category === category)
