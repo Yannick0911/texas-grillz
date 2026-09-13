@@ -36,8 +36,30 @@ ledger d'exécution `.superpowers/sdd/2026-09-13-phase3-components-effects/progr
     `components/order/CartButton.tsx`, `components/order/AbidjanDispatchModal.tsx`,
     `components/Providers.tsx`, `components/layout/Header.tsx`,
     `components/layout/Footer.tsx`.
-- **Bloc 4/5 (les 3 effets : burger éclaté, masque braise, grill→assiette)** : à venir.
+- **Bloc 4/5 (les 3 effets : burger éclaté, masque braise, grill→assiette) : terminé.**
+  Tâches 14-17 complètes et revues. Défaut transverse détecté et corrigé :
+  le pattern `useState`+`useEffect` pour détecter `prefers-reduced-motion`
+  (présent dans le plan initial des 3 effets) déclenche une vraie erreur
+  ESLint (`react-hooks/set-state-in-effect`) ; remplacé par
+  `useSyncExternalStore` dans les 3 composants. `npm run lint` : 0 erreur.
+  - `components/sections/BraiseTitle.tsx` (+ `public/images/braise-poster.jpg`),
+    `components/sections/Hero.tsx`, `components/sections/BurgerExplosion.tsx`,
+    `components/sections/GrillToPlate.tsx`.
 - **Bloc 5/5 (Catalogue, Succursales, app shell/polices, composition finale)** : à venir.
+
+### Dette technique accumulée (à traiter après la Phase 3, pas bloquant)
+
+- Focus trap complet + `inert` sur le contenu de fond pour la modale de
+  dispatch WhatsApp (nécessite la coquille de page, pas encore en place
+  au moment de la tâche 10).
+- Gestion `onerror` pour le préchargement des 45 frames de l'explosion du
+  burger (un échec de chargement bloque actuellement toute la section).
+- Extraire un hook partagé `useReducedMotion()` — le même trio de fonctions
+  (~15 lignes) est dupliqué à l'identique dans les 3 composants d'effet.
+- Stratégie de chargement d'image (lazy / `next/image`) pour les 3 effets
+  scroll — actuellement `<img>` simple, chargement immédiat partout.
+- `Footer.tsx` : `aria-label="Réseaux sociaux"` est en français figé, ne
+  suit pas le toggle de langue.
 
 ## En place
 
