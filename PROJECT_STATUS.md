@@ -17,7 +17,13 @@ ledger d'exécution `.superpowers/sdd/2026-09-13-phase3-components-effects/progr
   (spec + qualité + ponytail-review), 0 finding résiduel.
   - Vitest + React Testing Library + GSAP installés et configurés.
   - Dictionnaire FR/EN + contexte de langue React (`lib/i18n/`).
-- **Bloc 2/5 (données menu/succursales/panier/message WhatsApp)** : à venir.
+- **Bloc 2/5 (données menu/succursales/panier/message WhatsApp) : terminé.**
+  Tâches 3-6 complètes et revues, 0 finding bloquant.
+  - `lib/data/menu.ts` : catalogue complet (20 plats, 5 catégories, bilingue).
+  - `lib/data/succursales.ts` : 5 succursales, `PHONE_PLACEHOLDER`.
+  - `lib/cart/CartContext.tsx` : état panier (lignes, succursale, modal).
+  - `lib/cart/formatOrderMessage.ts` : message WhatsApp formaté (template
+    blueprint respecté à l'identique, emojis inclus intentionnellement).
 - **Bloc 3/5 (Logo, toggle langue, panier, modale dispatch, Header/Footer)** : à venir.
 - **Bloc 4/5 (les 3 effets : burger éclaté, masque braise, grill→assiette)** : à venir.
 - **Bloc 5/5 (Catalogue, Succursales, app shell/polices, composition finale)** : à venir.
