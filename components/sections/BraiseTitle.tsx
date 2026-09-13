@@ -32,7 +32,7 @@ export function BraiseTitle({ text }: BraiseTitleProps) {
 
   return (
     <h1 aria-label={text} role="heading" className="relative h-[18vw] max-h-56 w-full max-w-4xl">
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <svg width="800" height="200" className="absolute" aria-hidden="true">
         <defs>
           <mask id={maskId}>
             <rect width="100%" height="100%" fill="black" />
@@ -53,7 +53,12 @@ export function BraiseTitle({ text }: BraiseTitleProps) {
       </svg>
       <div
         aria-hidden="true"
-        style={{ WebkitMaskImage: `url(#${maskId})`, maskImage: `url(#${maskId})` }}
+        style={{
+          WebkitMaskImage: `url(#${maskId})`,
+          maskImage: `url(#${maskId})`,
+          WebkitMaskSize: "100% 100%",
+          maskSize: "100% 100%",
+        }}
         className="absolute inset-0"
       >
         {reducedMotion ? (
