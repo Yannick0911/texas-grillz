@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worktrees under .worktrees/ are separate checkouts with their own
+    // tsconfig/node_modules — linting them from the main repo root hits
+    // the wrong TypeScript project and floods unrelated errors.
+    ".worktrees/**",
   ]),
 ]);
 

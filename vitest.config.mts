@@ -8,6 +8,20 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
     passWithNoTests: true,
+    // Extends Vitest's own default exclude list (node_modules, dist,
+    // cypress, .git/.cache/.output/.temp, tool config files) with
+    // .worktrees/: those are separate checkouts with their own
+    // node_modules; without this they get picked up as extra test files
+    // when running from the main repo root, producing duplicate-React
+    // hook errors unrelated to any real test failure.
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/cypress/**",
+      "**/.{idea,git,cache,output,temp}/**",
+      "**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build}.config.*",
+      "**/.worktrees/**",
+    ],
   },
   resolve: {
     alias: {
