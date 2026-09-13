@@ -32,7 +32,7 @@ export function BraiseTitle({ text }: BraiseTitleProps) {
 
   return (
     <h1 aria-label={text} role="heading" className="relative h-[18vw] max-h-56 w-full max-w-4xl">
-      <svg width="800" height="200" className="absolute" aria-hidden="true">
+      <svg width="800" height="200" className="pointer-events-none absolute" aria-hidden="true">
         <defs>
           <mask id={maskId}>
             <rect width="100%" height="100%" fill="black" />
