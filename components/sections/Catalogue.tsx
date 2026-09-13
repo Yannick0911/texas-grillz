@@ -27,8 +27,12 @@ function MenuItemCard({ item }: { item: MenuItem }) {
   const variants = Array.isArray(item.price) ? item.price : null;
   const [selectedVariant, setSelectedVariant] = useState<string | undefined>(variants?.[0]?.label.fr);
 
+  const cardClassName = item.image
+    ? "flex flex-col gap-2 rounded border border-border bg-surface p-4"
+    : "flex flex-col gap-2 rounded border border-border border-t-2 border-t-accent-braise bg-gradient-to-br from-surface to-background-alt p-4";
+
   return (
-    <article aria-label={item.name[locale]} className="flex flex-col gap-2 rounded border border-border bg-surface p-4">
+    <article aria-label={item.name[locale]} className={cardClassName}>
       {item.image ? (
         <img src={item.image} alt={item.name[locale]} className="h-48 w-full rounded object-cover" />
       ) : null}
@@ -68,7 +72,7 @@ export function Catalogue() {
       {CATEGORY_ORDER.map((category) => (
         <div key={category} className="mb-12">
           <h2 className="font-clash mb-4 text-2xl">{CATEGORY_LABELS[category][locale]}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {menuItems
               .filter((item) => item.category === category)
               .map((item) => (
