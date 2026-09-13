@@ -20,9 +20,9 @@ Phase 3 fourni par l'utilisateur. Décisions validées par l'utilisateur
 2. **Catalogue complet** : toutes les catégories du blueprint (grillades,
    burgers, accompagnements, sauces, boissons), pas seulement les 3 plats
    photographiés.
-3. **Typographie** : Clash Display et Satoshi ne sont pas sur Google Fonts et
-   aucun fichier n'a été fourni → substituts Google Fonts libres pour cette
-   V1, à remplacer avant mise en prod (même traitement qu'un placeholder).
+3. **Typographie** : Clash Display et Satoshi sont chargées via la CDN
+   Fontshare (`api.fontshare.com/v2/css`), pas de téléchargement de fichiers
+   ni de substitut — voir section dédiée ci-dessous.
 
 Décisions déjà actées par le prompt (rappel, non re-discutées) :
 
@@ -153,16 +153,43 @@ cross-session requise pour cette V1, `localStorage` en confort seulement),
 du panier). Le contenu métier (menu, succursales) est déjà bilingue via les
 objets `{ fr, en }` de la couche de données — pas de duplication de clés.
 
-## Typographie (V1, à corriger avant prod)
+## Typographie
 
-- Titres H1/H2 : substitut Google Fonts bold/geometric (ex. `Archivo Black`
-  ou équivalent disponible via `next/font/google`) à la place de Clash
-  Display.
-- Sous-titres/badges : **Space Grotesque** (déjà sur Google Fonts, conforme
-  au blueprint, pas de substitut nécessaire).
-- Texte UI/menu/prix : **IBM Plex Mono** (déjà sur Google Fonts, conforme).
-- Un commentaire dans le fichier de config des polices signale le TODO
-  remplacement Clash Display/Satoshi.
+Toutes les polices du blueprint sont chargées, aucun substitut :
+
+- **Titres H1/H2** : **Clash Display** via Fontshare CDN.
+- **Texte courant** (corps, paragraphes) : **Satoshi** via Fontshare CDN.
+- **Sous-titres/badges** : **Space Grotesque** via `next/font/google` (déjà
+  conforme, inchangé).
+- **UI/menu/prix** : **IBM Plex Mono** via `next/font/google` (déjà
+  conforme, inchangé).
+
+Clash Display et Satoshi ne sont pas disponibles via `next/font/google` (pas
+sur Google Fonts) ; elles sont chargées via la CDN de Fontshare, au même
+principe qu'un import Google Fonts classique, sans téléchargement ni
+self-hosting de fichiers.
+
+Poids vérifiés disponibles auprès de l'API (`api.fontshare.com/v2/css`) :
+- Clash Display : 200, 300, 400, 500, 600, 700.
+- Satoshi : 300, 400, 500, 700, 900.
+
+**Contrainte technique vérifiée** : l'API Fontshare n'honore qu'un seul
+paramètre `f[]` par requête — combiner deux familles dans une même URL
+(`f[]=clash-display@...&f[]=satoshi@...`) ne renvoie que la première. Il
+faut donc **deux imports CSS séparés**, un par famille :
+
+```
+https://api.fontshare.com/v2/css?f[]=clash-display@200,400,500,600,700&display=swap
+https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap
+```
+
+Chargés via deux `<link rel="stylesheet">` dans le `<head>` de
+`app/layout.tsx` (avec un `<link rel="preconnect" href="https://api.fontshare.com">`
+en amont pour limiter la latence), puis appliqués via des classes
+utilitaires Tailwind (`font-clash`, `font-satoshi`) définies dans
+`app/globals.css` (`@theme` avec `--font-clash: 'Clash Display', sans-serif;`
+et `--font-satoshi: 'Satoshi', sans-serif;`), sur le même principe que
+`--font-space-grotesque`/`--font-plex-mono` exposées par `next/font/google`.
 
 ## Effets visuels (GSAP + `@gsap/react`)
 
