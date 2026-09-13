@@ -55,98 +55,147 @@ export function AbidjanDispatchModal() {
     window.open(`https://wa.me/${succursale.whatsappPhone}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
+  const inputClassName = "mt-1 w-full rounded border border-border bg-background px-3 py-2 font-satoshi";
+
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.cart.title}
-      className="fixed inset-0 z-50 bg-background/95"
-    >
-      <button type="button" onClick={closeCartModal} aria-label={t.cart.close}>
-        ×
-      </button>
-      <h2 className="font-clash">{t.cart.title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-4">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.cart.title}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded border border-border bg-surface p-6"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="font-clash text-xl">{t.cart.title}</h2>
+          <button
+            type="button"
+            onClick={closeCartModal}
+            aria-label={t.cart.close}
+            className="px-2 py-1 text-2xl leading-none"
+          >
+            ×
+          </button>
+        </div>
 
-      <fieldset>
-        <legend className="font-plex-mono">{t.cart.chooseSuccursale}</legend>
-        {succursales.map((s) => (
-          <label key={s.id} className="font-satoshi block">
+        <fieldset className="mt-4">
+          <legend className="font-plex-mono text-sm">{t.cart.chooseSuccursale}</legend>
+          <div className="mt-2 space-y-2">
+            {succursales.map((s) => (
+              <label key={s.id} className="font-satoshi flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="succursale"
+                  aria-label={s.name}
+                  checked={selectedSuccursaleId === s.id}
+                  onChange={() => setSuccursale(s.id)}
+                />
+                {s.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {lines.length === 0 ? (
+          <p className="font-satoshi mt-4">{t.cart.empty}</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {lines.map((line) => {
+              const item = getMenuItemById(line.itemId);
+              if (!item) return null;
+              return (
+                <li
+                  key={`${line.itemId}-${line.variantLabel ?? "default"}`}
+                  className="font-satoshi flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
+                >
+                  <span>
+                    {item.name.fr}
+                    {line.variantLabel ? ` (${line.variantLabel})` : ""}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={t.cart.decreaseQuantity}
+                      onClick={() => updateQuantity(line.itemId, line.quantity - 1, line.variantLabel)}
+                      className="px-2 py-1"
+                    >
+                      -
+                    </button>
+                    <span>{line.quantity}</span>
+                    <button
+                      type="button"
+                      aria-label={t.cart.increaseQuantity}
+                      onClick={() => updateQuantity(line.itemId, line.quantity + 1, line.variantLabel)}
+                      className="px-2 py-1"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t.cart.removeFromCart}
+                      onClick={() => removeItem(line.itemId, line.variantLabel)}
+                      className="px-2 py-1 text-sm underline"
+                    >
+                      {t.cart.removeFromCart}
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <p className="font-plex-mono mt-4">
+          {t.cart.total} : {totalPrice().toLocaleString("fr-FR")} FCFA
+        </p>
+
+        <div className="mt-4 space-y-3">
+          <label className="font-satoshi block">
+            {t.cart.name}
             <input
-              type="radio"
-              name="succursale"
-              aria-label={s.name}
-              checked={selectedSuccursaleId === s.id}
-              onChange={() => setSuccursale(s.id)}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className={inputClassName}
             />
-            {s.name}
           </label>
-        ))}
-      </fieldset>
+          <label className="font-satoshi block">
+            {t.cart.phone}
+            <input
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              className={inputClassName}
+            />
+          </label>
+          <label className="font-satoshi block">
+            {t.cart.deliveryLocation}
+            <input
+              value={deliveryLocation}
+              onChange={(event) => setDeliveryLocation(event.target.value)}
+              className={inputClassName}
+            />
+          </label>
+        </div>
 
-      {lines.length === 0 ? (
-        <p className="font-satoshi">{t.cart.empty}</p>
-      ) : (
-        <ul>
-          {lines.map((line) => {
-            const item = getMenuItemById(line.itemId);
-            if (!item) return null;
-            return (
-              <li key={`${line.itemId}-${line.variantLabel ?? "default"}`} className="font-satoshi">
-                {item.name.fr}
-                {line.variantLabel ? ` (${line.variantLabel})` : ""}
-                <button
-                  type="button"
-                  aria-label={t.cart.decreaseQuantity}
-                  onClick={() => updateQuantity(line.itemId, line.quantity - 1, line.variantLabel)}
-                >
-                  -
-                </button>
-                <span>{line.quantity}</span>
-                <button
-                  type="button"
-                  aria-label={t.cart.increaseQuantity}
-                  onClick={() => updateQuantity(line.itemId, line.quantity + 1, line.variantLabel)}
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  aria-label={t.cart.removeFromCart}
-                  onClick={() => removeItem(line.itemId, line.variantLabel)}
-                >
-                  {t.cart.removeFromCart}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <p className="font-plex-mono">
-        {t.cart.total} : {totalPrice().toLocaleString("fr-FR")} FCFA
-      </p>
-
-      <label className="font-satoshi block">
-        {t.cart.name}
-        <input value={name} onChange={(event) => setName(event.target.value)} />
-      </label>
-      <label className="font-satoshi block">
-        {t.cart.phone}
-        <input value={phone} onChange={(event) => setPhone(event.target.value)} />
-      </label>
-      <label className="font-satoshi block">
-        {t.cart.deliveryLocation}
-        <input value={deliveryLocation} onChange={(event) => setDeliveryLocation(event.target.value)} />
-      </label>
-
-      <button type="button" onClick={handleSend} disabled={!canSend} className="text-accent-braise">
-        {t.cart.send}
-      </button>
-      <button type="button" onClick={clearCart} disabled={lines.length === 0}>
-        {t.cart.clear}
-      </button>
+        <div className="mt-6 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={!canSend}
+            className="rounded border border-border px-3 py-2 text-accent-braise disabled:opacity-40"
+          >
+            {t.cart.send}
+          </button>
+          <button
+            type="button"
+            onClick={clearCart}
+            disabled={lines.length === 0}
+            className="px-3 py-2 text-sm underline disabled:opacity-40"
+          >
+            {t.cart.clear}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
