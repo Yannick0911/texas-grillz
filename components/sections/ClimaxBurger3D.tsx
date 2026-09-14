@@ -123,7 +123,26 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
     () => {
       if (!isAppReady || !sectionRef.current || !clipWrapperRef.current) return;
 
-      const tl = gsap.timeline({
+      // ── 1. Circular Clip-path transition (linked to entry scroll: top bottom -> top top) ──
+      const clipTrigger = ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top bottom",
+        end: "top top",
+        scrub: 0.5,
+        refreshPriority: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const radius = self.progress * 150;
+          if (clipWrapperRef.current) {
+            const val = `circle(${radius}% at 50% 50%)`;
+            clipWrapperRef.current.style.clipPath = val;
+            clipWrapperRef.current.style.setProperty("-webkit-clip-path", val);
+          }
+        },
+      });
+
+      // ── 2. Master Pinned Climax Timeline (Heavy 3D drop + text reveal) ──
+      const pinTl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
@@ -131,24 +150,30 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           pin: true,
           pinSpacing: true,
           scrub: 0.7,
+          refreshPriority: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
 
-            // 1. Rapid clip-path reveal (0.0 -> 0.12, no void before content)
-            const clipP = Math.min(1, p / 0.12);
-            const radius = clipP * 150;
-            if (clipWrapperRef.current) {
-              clipWrapperRef.current.style.clipPath = `circle(${radius}% at 50% 50%)`;
+            // Ensure clipPath remains fully open while pinned
+            if (
+              clipWrapperRef.current &&
+              clipWrapperRef.current.style.clipPath !== "circle(150% at 50% 50%)"
+            ) {
+              clipWrapperRef.current.style.clipPath = "circle(150% at 50% 50%)";
+              clipWrapperRef.current.style.setProperty(
+                "-webkit-clip-path",
+                "circle(150% at 50% 50%)"
+              );
             }
 
-            // 2. Drop animation (0.0 -> 0.65)
+            // Drop animation (0.0 -> 0.65)
             const dropP = Math.max(0, Math.min(1, p / 0.65));
             dropProgressRef.current = dropP;
 
-            // 3. Text content reveal (0.35 -> 0.80)
+            // Text content reveal (0.30 -> 0.80)
             if (textContentRef.current) {
-              const textP = Math.max(0, Math.min(1, (p - 0.35) / 0.45));
+              const textP = Math.max(0, Math.min(1, (p - 0.3) / 0.5));
               textContentRef.current.style.opacity = String(textP);
               textContentRef.current.style.transform = `translateY(${25 * (1 - textP)}px)`;
             }
@@ -157,7 +182,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       });
 
       return () => {
-        tl.kill();
+        clipTrigger.kill();
+        pinTl.kill();
       };
     },
     { scope: sectionRef, dependencies: [isAppReady] }

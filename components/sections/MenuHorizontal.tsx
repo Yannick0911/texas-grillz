@@ -65,17 +65,21 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=200%",
+          end: () => `+=${trackRef.current?.scrollWidth ?? window.innerWidth * 2}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.8,
+          refreshPriority: 2,
           invalidateOnRefresh: true,
         },
       });
 
       // Horizontal translation: convert vertical scroll into horizontal movement
       tl.to(trackRef.current, {
-        xPercent: -100 * (itemsCount - 1),
+        x: () => {
+          if (!trackRef.current) return 0;
+          return -(trackRef.current.scrollWidth - window.innerWidth);
+        },
         ease: "none",
       });
 
@@ -124,6 +128,10 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           0
         );
       });
+
+      return () => {
+        tl.kill();
+      };
     },
     { scope: sectionRef, dependencies: [isAppReady] }
   );
@@ -150,7 +158,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       <div
         ref={trackRef}
         data-testid="menu-horizontal-track"
-        className="flex h-full w-screen will-change-transform"
+        className="flex h-full w-max will-change-transform"
         style={{ transformStyle: "preserve-3d" }}
       >
         {FEATURED_ITEMS.map((item, index) => {

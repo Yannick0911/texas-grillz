@@ -15,6 +15,11 @@
   --font-plex-mono: var(--font-plex-mono-raw);
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);

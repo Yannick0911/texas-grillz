@@ -88,14 +88,42 @@ export default function Home() {
     () => {
       if (!isAppReady || !sectionRef.current) return;
 
+      // ── 1. Hero Entrance Animation (smooth float & fade) ──
+      gsap.fromTo(
+        canvas2DRef.current,
+        { opacity: 0, y: 50, scale: 2.2, rotate: 15 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 2.5,
+          rotate: 15,
+          duration: 1.5,
+          ease: "power3.out",
+        }
+      );
+
+      gsap.fromTo(
+        titleRef.current,
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.5,
+          ease: "power3.out",
+          delay: 0.1,
+        }
+      );
+
+      // ── 2. Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=300%",
+          end: "+=400%",
           pin: true,
           pinSpacing: true,
           scrub: 0.6,
+          refreshPriority: 3,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;

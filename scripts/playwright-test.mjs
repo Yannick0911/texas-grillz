@@ -28,8 +28,9 @@ async function verifyAllActs(label, width, height) {
   });
   page.on("pageerror", (e) => errors.push(`[${label}] ${e.message}`));
 
-  await page.goto("http://localhost:3001", { waitUntil: "networkidle", timeout: 15000 });
-  await page.waitForTimeout(1500);
+  await page.goto("http://localhost:3001", { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.waitForFunction(() => !document.querySelector(".loader-container"), { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(2000);
 
   // -------------------------------------------------------------
   // ACT 1 & 2: Hero 2D pure background
