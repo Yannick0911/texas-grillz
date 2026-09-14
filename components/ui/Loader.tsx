@@ -3,6 +3,10 @@ import { useProgress } from "@react-three/drei";
 import gsap from "gsap";
 import { menuItems } from "@/lib/data/menu";
 
+const imagesToLoad = menuItems
+  .filter((item) => item.image)
+  .map((item) => item.image as string);
+
 interface LoaderProps {
   framesReady: boolean;
   onReady: () => void;
@@ -10,20 +14,14 @@ interface LoaderProps {
 
 export function Loader({ framesReady, onReady }: LoaderProps) {
   const { progress } = useProgress();
-  const [imagesReady, setImagesReady] = useState(false);
+  const [imagesReady, setImagesReady] = useState(imagesToLoad.length === 0);
   const [visible, setVisible] = useState(true);
 
   // Preload menu images
   useEffect(() => {
-    let cancelled = false;
-    const imagesToLoad = menuItems
-      .filter((item) => item.image)
-      .map((item) => item.image as string);
+    if (imagesToLoad.length === 0) return;
 
-    if (imagesToLoad.length === 0) {
-      setImagesReady(true);
-      return;
-    }
+    let cancelled = false;
 
     let loadedCount = 0;
     imagesToLoad.forEach((src) => {
