@@ -6,10 +6,22 @@ import { useGLTF } from "@react-three/drei";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { Group } from "three";
+import { Mesh, MeshStandardMaterial, type Group } from "three";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Fraction of the scroll range spent fading in/out at each end instead of
+// popping instantly — an abrupt visibility flip lands right as the next
+// section's own opaque background scrolls in behind it, reading as the dish
+// vanishing behind an invisible wall rather than a deliberate handoff.
+const FADE_FRACTION = 0.15;
+
+function fadeFactorFromProgress(progress: number): number {
+  if (progress < FADE_FRACTION) return progress / FADE_FRACTION;
+  if (progress > 1 - FADE_FRACTION) return (1 - progress) / FADE_FRACTION;
+  return 1;
+}
 
 export interface FloatingDishProps {
   /** Path to the .glb model, served from public/ (e.g. "/models/texas-monster-burger.glb"). */
@@ -48,28 +60,34 @@ export function FloatingDish({
 
       group.position.set(...basePosition);
 
+      const materials: MeshStandardMaterial[] = [];
+      group.traverse((child) => {
+        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+          child.material.transparent = true;
+          materials.push(child.material);
+        }
+      });
+      const setOpacity = (value: number) => {
+        for (const material of materials) material.opacity = value;
+      };
+
       if (reducedMotion) {
         group.visible = true;
+        setOpacity(1);
         return;
       }
 
       group.visible = false;
-      const proxy = { progress: 0 };
       const scrollTrigger = ScrollTrigger.create({
         trigger,
         start: scrollStart,
         end: scrollEnd,
         scrub: true,
         onUpdate: (self) => {
-          proxy.progress = self.progress;
-          group.visible = true;
-          group.position.y = basePosition[1] + (proxy.progress - 0.5) * parallaxMultiplier;
-        },
-        onEnter: () => {
-          group.visible = true;
-        },
-        onEnterBack: () => {
-          group.visible = true;
+          const fade = fadeFactorFromProgress(self.progress);
+          group.visible = fade > 0;
+          setOpacity(fade);
+          group.position.y = basePosition[1] + (self.progress - 0.5) * parallaxMultiplier;
         },
         onLeave: () => {
           group.visible = false;
