@@ -104,14 +104,26 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the prices for the featured items", () => {
+  it("renders the prices and descriptions for all 5 featured items", () => {
     renderMenuHorizontal();
 
     const poulet = screen.getByTestId("menu-item-poulet-braise-texas");
     const ribs = screen.getByTestId("menu-item-travers-porc-fume");
+    const agneau = screen.getByTestId("menu-item-cotelettes-agneau");
+    const capitaine = screen.getByTestId("menu-item-poisson-capitaine-braise");
+    const brochettes = screen.getByTestId("menu-item-brochettes-boeuf");
 
+    // Prices
     expect(within(poulet).getByText(/3\s?500.*6\s?500.*FCFA/i)).toBeInTheDocument();
     expect(within(ribs).getByText(/7\s?500 FCFA/i)).toBeInTheDocument();
+    expect(within(agneau).getByText(/8\s?000 FCFA/i)).toBeInTheDocument();
+    expect(within(capitaine).getByText(/6\s?000.*11\s?000.*FCFA/i)).toBeInTheDocument();
+    expect(within(brochettes).getByText(/4\s?500 FCFA/i)).toBeInTheDocument();
+
+    // Descriptions
+    expect(within(agneau).getByText(/Côtelettes d'agneau fraîches, marinées au thym sauvage/i)).toBeInTheDocument();
+    expect(within(capitaine).getByText(/Capitaine frais de la lagune, incisé et garni/i)).toBeInTheDocument();
+    expect(within(brochettes).getByText(/Filet de bœuf tendre interfolié de poivrons/i)).toBeInTheDocument();
   });
 
   it("adds a dish to the cart when clicking the minimalist add button", () => {

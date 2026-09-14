@@ -66,7 +66,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: () => `+=${trackRef.current?.scrollWidth ?? window.innerWidth * 2}`,
+          end: () => `+=${Math.round((trackRef.current?.scrollWidth ?? window.innerWidth * 5) * 0.7)}`,
           pin: true,
           pinSpacing: true,
           scrub: 3.5,
@@ -76,17 +76,23 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       });
 
       // Horizontal translation: convert vertical scroll into horizontal movement
-      tl.to(trackRef.current, {
-        x: () => {
-          if (!trackRef.current) return 0;
-          return -(trackRef.current.scrollWidth - window.innerWidth);
+      tl.to(
+        trackRef.current,
+        {
+          x: () => {
+            if (!trackRef.current) return 0;
+            return -(trackRef.current.scrollWidth - window.innerWidth);
+          },
+          ease: "none",
+          duration: 1,
         },
-        ease: "none",
-      });
+        0
+      );
 
       // 3D Coverflow rotateY effect based on scroll progression
       articleRefs.current.forEach((art, idx) => {
         if (!art) return;
+        const segmentDuration = 1 / (itemsCount - 1);
         if (idx === 0) {
           // Panel 0: Starts facing camera (0deg) and rotates away (-25deg)
           tl.to(
@@ -95,12 +101,13 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
               rotateY: -25,
               transformOrigin: "center right",
               ease: "none",
+              duration: segmentDuration,
             },
             0
           );
         } else {
           // Panels 1..N: Face camera as they cross center, then turn away
-          const startProgress = Math.max(0, (idx - 1) / (itemsCount - 1));
+          const startProgress = (idx - 1) * segmentDuration;
           tl.fromTo(
             art,
             {
@@ -110,32 +117,34 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             {
               rotateY: idx === itemsCount - 1 ? 0 : -25,
               ease: "none",
+              duration: segmentDuration * 1.5,
             },
             startProgress
           );
         }
       });
 
-      // Text reveal on each dish as it crosses center of screen via containerAnimation
+      // Text reveal on each dish as it crosses into view via containerAnimation
       articleRefs.current.forEach((art, idx) => {
         if (!art) return;
         const revealEl = titlePriceRefs.current[idx];
         if (!revealEl) return;
 
         if (idx === 0) {
-          gsap.set(revealEl, { clipPath: "inset(0% 0% 0% 0%)" });
+          gsap.set(revealEl, { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 });
         } else {
           gsap.fromTo(
             revealEl,
-            { clipPath: "inset(0% 0% 100% 0%)" },
+            { clipPath: "inset(0% 0% 100% 0%)", opacity: 0.3 },
             {
               clipPath: "inset(0% 0% 0% 0%)",
+              opacity: 1,
               ease: "power2.out",
               scrollTrigger: {
                 trigger: art,
                 containerAnimation: tl,
-                start: "left 75%",
-                end: "center center",
+                start: "left 98%",
+                end: "left 65%",
                 scrub: 1,
               },
             }
@@ -153,6 +162,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             yPercent: idx % 2 === 0 ? -8 : 8,
             rotation: idx % 2 === 0 ? 6 : -6,
             ease: "none",
+            duration: 1,
           },
           0
         );
@@ -223,7 +233,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     titlePriceRefs.current[index] = el;
                   }}
                   data-testid={`menu-reveal-${item.id}`}
-                  className="will-change-[clip-path]"
+                  className="will-change-[clip-path,opacity]"
                   style={{
                     clipPath:
                       index === 0
@@ -276,7 +286,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                   imageRefs.current[index] = el;
                 }}
                 data-testid={`menu-image-${item.id}`}
-                className="relative z-10 pointer-events-none hidden md:flex items-center justify-center shrink-0 w-[380px] lg:w-[480px] xl:w-[560px] aspect-square filter"
+                className="relative z-10 pointer-events-none hidden md:flex items-center justify-center shrink-0 w-[380px] lg:w-[480px] xl:w-[560px] aspect-square filter will-change-transform"
               >
                 <Image
                   src={item.image}

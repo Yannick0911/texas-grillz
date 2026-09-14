@@ -47,12 +47,11 @@ describe("Storytelling component (Act 2.5)", () => {
     expect(screen.getByTestId("storytelling-video")).toHaveAttribute("src", "/loop-braise.mp4");
   });
 
-  it("renders the key operational metrics (24H, 400°C, 5, 100%)", () => {
+  it("renders the Abidjan culinary oath and typography", () => {
     render(<Storytelling isAppReady={true} />);
 
-    expect(screen.getByText("24H")).toBeInTheDocument();
-    expect(screen.getByText("400°C")).toBeInTheDocument();
-    expect(screen.getByText("5")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(screen.getByText(/Serment Texas GrillZ Abidjan/i)).toBeInTheDocument();
+    expect(screen.getByText(/Le fer marque\. La fumée pénètre\. La braise dicte sa loi\./i)).toBeInTheDocument();
+    expect(screen.getByText(/400°C \/\/ FLAMME VIVE/i)).toBeInTheDocument();
   });
 });

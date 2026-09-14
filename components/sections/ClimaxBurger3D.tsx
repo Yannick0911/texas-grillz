@@ -211,7 +211,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       <div
         ref={clipWrapperRef}
         data-testid="climax-clip-wrapper"
-        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        className="relative flex h-full w-full items-center justify-center overflow-hidden will-change-[clip-path]"
         style={{
           clipPath: "circle(0% at 50% 50%)",
           WebkitClipPath: "circle(0% at 50% 50%)",
@@ -254,7 +254,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         <div
           ref={textContentRef}
           data-testid="climax-text-content"
-          className="pointer-events-auto relative z-20 flex flex-col items-center text-center px-6 max-w-4xl"
+          className="pointer-events-auto relative z-20 flex flex-col items-center text-center px-6 max-w-4xl will-change-[transform,opacity]"
           style={{ opacity: 0 }}
         >
           <div className="inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-[0.3em] text-[#ff5e1a] mb-4">

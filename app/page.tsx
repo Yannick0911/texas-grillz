@@ -253,7 +253,7 @@ export default function Home() {
         <div
           ref={canvas2DRef}
           data-testid="sequence-2d"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
           style={{
             zIndex: 1,
             transform: "scale(2.0) rotate(15deg)",
@@ -274,7 +274,7 @@ export default function Home() {
         {/* Giant H1 Title: z-10 (Over the 2D burger explosion) ──── */}
         <h1
           ref={titleRef}
-          className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter"
+          className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter will-change-[transform,opacity]"
           style={{
             fontSize: "clamp(3rem, 14vw, 18rem)",
             lineHeight: 0.85,
@@ -299,7 +299,7 @@ export default function Home() {
               ref={(el) => {
                 svgLinesRef.current[i] = el;
               }}
-              className="transition-opacity duration-150"
+              className="transition-opacity duration-150 will-change-[transform,opacity]"
               style={{ opacity: 0 }}
             >
               {/* Leader Polyline */}
@@ -332,7 +332,7 @@ export default function Home() {
               annotationsRef.current[i] = el;
             }}
             data-testid="annotation"
-            className="font-plex-mono pointer-events-none absolute text-[10px] sm:text-xs tracking-widest uppercase"
+            className="font-plex-mono pointer-events-none absolute text-[10px] sm:text-xs tracking-widest uppercase will-change-[transform,opacity]"
             style={{
               left: ann.x,
               top: ann.y,

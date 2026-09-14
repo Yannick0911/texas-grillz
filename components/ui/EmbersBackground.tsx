@@ -84,39 +84,46 @@ export function EmbersBackground() {
 
     let time = 0;
     const render = () => {
-      time++;
-      ctx.clearRect(0, 0, width, height);
+      if (!document.hidden) {
+        time++;
+        ctx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
 
-        // Thermal upward drift + horizontal sinusoidal sway
-        p.y -= p.speedY;
-        p.x += Math.sin(time * p.swaySpeed + p.swayOffset) * 0.4 + p.speedX;
+          // Thermal upward drift + horizontal sinusoidal sway
+          p.y -= p.speedY;
+          p.x += Math.sin(time * p.swaySpeed + p.swayOffset) * 0.4 + p.speedX;
 
-        // Subtle glowing pulsing
-        p.opacity += p.fadeSpeed;
-        if (p.opacity > 0.85) {
-          p.opacity = 0.85;
-          p.fadeSpeed = -Math.abs(p.fadeSpeed);
-        } else if (p.opacity < 0.15) {
-          p.opacity = 0.15;
-          p.fadeSpeed = Math.abs(p.fadeSpeed);
+          // Subtle glowing pulsing
+          p.opacity += p.fadeSpeed;
+          if (p.opacity > 0.85) {
+            p.opacity = 0.85;
+            p.fadeSpeed = -Math.abs(p.fadeSpeed);
+          } else if (p.opacity * 1 < 0.15) {
+            p.opacity = 0.15;
+            p.fadeSpeed = Math.abs(p.fadeSpeed);
+          }
+
+          // Recycle particle once it floats off the top or sides
+          if (p.y < -10 || p.x < -10 || p.x > width + 10) {
+            particles[i] = createParticle(false);
+            continue;
+          }
+
+          // Lightweight GPU-friendly draw: 2 fast concentric arcs without expensive shadowBlur
+          // 1. Soft outer corona
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${p.hue}, 100%, 55%, ${p.opacity * 0.25})`;
+          ctx.fill();
+
+          // 2. Bright core
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.lightness}%, ${p.opacity})`;
+          ctx.fill();
         }
-
-        // Recycle particle once it floats off the top or sides
-        if (p.y < -10 || p.x < -10 || p.x > width + 10) {
-          particles[i] = createParticle(false);
-          continue;
-        }
-
-        // Render glowing ember
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.lightness}%, ${p.opacity})`;
-        ctx.shadowColor = `hsl(${p.hue}, 100%, 50%)`;
-        ctx.shadowBlur = p.radius * 3;
-        ctx.fill();
       }
 
       animId = requestAnimationFrame(render);

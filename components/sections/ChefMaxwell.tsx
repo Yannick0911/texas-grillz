@@ -17,13 +17,15 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const topSliceRef = useRef<HTMLDivElement>(null);
   const bottomSliceRef = useRef<HTMLDivElement>(null);
+  const topImageRef = useRef<HTMLDivElement>(null);
+  const bottomImageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       if (!isAppReady || !sectionRef.current || !topSliceRef.current || !bottomSliceRef.current) return;
 
-      // ── Scroll-triggered Slicing (Separation of Top & Bottom Halves) ──
+      // ── Scroll-triggered Slicing with Depth Parallax ──
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -39,7 +41,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       tl.to(
         topSliceRef.current,
         {
-          yPercent: -38,
+          yPercent: -42,
           ease: "power2.inOut",
         },
         0
@@ -49,18 +51,28 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       tl.to(
         bottomSliceRef.current,
         {
-          yPercent: 38,
+          yPercent: 42,
           ease: "power2.inOut",
         },
         0
       );
 
-      // Text scales and intensifies inside the incision gap
+      // Image zoom parallax (scale: 1 -> 1.15)
+      if (topImageRef.current && bottomImageRef.current) {
+        tl.fromTo(
+          [topImageRef.current, bottomImageRef.current],
+          { scale: 1.0 },
+          { scale: 1.15, ease: "power2.inOut" },
+          0
+        );
+      }
+
+      // Inverse parallax on revealed central text (moves upward against scroll)
       if (textRef.current) {
         tl.fromTo(
           textRef.current,
-          { scale: 0.85, opacity: 0.4 },
-          { scale: 1.05, opacity: 1, ease: "power2.out" },
+          { y: 50, scale: 0.88, opacity: 0.3 },
+          { y: -30, scale: 1.06, opacity: 1, ease: "power1.out" },
           0
         );
       }
@@ -80,7 +92,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       {/* ── Gigantic background text watermark ── */}
       <div
         aria-hidden="true"
-        className="font-clash pointer-events-none absolute top-12 left-0 right-0 z-0 select-none overflow-hidden text-center text-[12vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-20 whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500]"
+        className="font-clash pointer-events-none absolute top-12 left-0 right-0 z-0 select-none overflow-hidden text-center text-[12vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-20 whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500] will-change-transform"
       >
         MAXWELL // TRANCHANT PUR
       </div>
@@ -90,10 +102,10 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         ref={containerRef}
         className="relative z-10 w-full max-w-6xl h-[65vh] sm:h-[75vh] md:h-[82vh] flex items-center justify-center overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.85)] bg-black"
       >
-        {/* ── Interstice: Revealed Gigantic Typography ── */}
+        {/* ── Interstice: Revealed Gigantic Typography with Inverse Parallax ── */}
         <div
           ref={textRef}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto will-change-transform"
         >
           <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_10px_#ff4500]" />
@@ -125,40 +137,44 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           </div>
         </div>
 
-        {/* ── Top Half Slice ── */}
+        {/* ── Top Half Slice with Zoom Parallax ── */}
         <div
           ref={topSliceRef}
           data-testid="chef-slice-top"
           className="absolute inset-0 z-20 overflow-hidden will-change-transform"
           style={{ clipPath: "polygon(0% 0%, 100% 0%, 100% 50%, 0% 50%)" }}
         >
-          <Image
-            src="/images/chef-maxwell.jpg"
-            alt="Chef Maxwell à la découpe"
-            fill
-            sizes="(max-width: 1280px) 100vw, 1200px"
-            priority
-            className="object-cover brightness-95"
-          />
+          <div ref={topImageRef} className="absolute inset-0 h-full w-full will-change-transform">
+            <Image
+              src="/images/chef-maxwell.jpg"
+              alt="Chef Maxwell à la découpe"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1200px"
+              priority
+              className="object-cover brightness-95"
+            />
+          </div>
           {/* Laser incandescent blade cut edge */}
           <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
 
-        {/* ── Bottom Half Slice ── */}
+        {/* ── Bottom Half Slice with Zoom Parallax ── */}
         <div
           ref={bottomSliceRef}
           data-testid="chef-slice-bottom"
           className="absolute inset-0 z-20 overflow-hidden will-change-transform"
           style={{ clipPath: "polygon(0% 50%, 100% 50%, 100% 100%, 0% 100%)" }}
         >
-          <Image
-            src="/images/chef-maxwell.jpg"
-            alt="Chef Maxwell à la découpe"
-            fill
-            sizes="(max-width: 1280px) 100vw, 1200px"
-            priority
-            className="object-cover brightness-95"
-          />
+          <div ref={bottomImageRef} className="absolute inset-0 h-full w-full will-change-transform">
+            <Image
+              src="/images/chef-maxwell.jpg"
+              alt="Chef Maxwell à la découpe"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1200px"
+              priority
+              className="object-cover brightness-95"
+            />
+          </div>
           {/* Laser incandescent blade cut edge */}
           <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
