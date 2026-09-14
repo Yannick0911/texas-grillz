@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
 import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
+import { Loader } from "@/components/ui/Loader";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -36,6 +37,7 @@ export default function Home() {
   const annotationsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const [framesReady, setFramesReady] = useState(false);
+  const [isAppReady, setIsAppReady] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
 
   // ── Preload all 45 WebP frames ────────────────────────────────
@@ -75,16 +77,16 @@ export default function Home() {
 
   // ── Refresh ScrollTrigger once frames are loaded ──────────────
   useEffect(() => {
-    if (framesReady) {
+    if (framesReady && isAppReady) {
       drawFrame(0);
       ScrollTrigger.refresh();
     }
-  }, [framesReady, drawFrame]);
+  }, [framesReady, isAppReady, drawFrame]);
 
   // ── Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
   useGSAP(
     () => {
-      if (!sectionRef.current) return;
+      if (!isAppReady || !sectionRef.current) return;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -133,11 +135,14 @@ export default function Home() {
         tl.kill();
       };
     },
-    { dependencies: [drawFrame], scope: sectionRef }
+    { dependencies: [isAppReady, drawFrame], scope: sectionRef }
   );
 
   return (
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
+      {!isAppReady && (
+        <Loader framesReady={framesReady} onReady={() => setIsAppReady(true)} />
+      )}
       {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
         ref={sectionRef}
@@ -203,10 +208,10 @@ export default function Home() {
       </section>
 
       {/* ── Act 3: Anti-Card Horizontal Menu (Coverflow 3D + Screen Blend) ── */}
-      <MenuHorizontal />
+      <MenuHorizontal isAppReady={isAppReady} />
 
       {/* ── Act 4: Climax Burger 3D (Clip-Path Reveal + Heavy Drop + Mouse Tilt) ── */}
-      <ClimaxBurger3D />
+      <ClimaxBurger3D isAppReady={isAppReady} />
     </main>
   );
 }

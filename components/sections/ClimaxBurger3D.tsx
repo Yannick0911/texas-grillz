@@ -89,7 +89,11 @@ function BurgerClimaxModel({ dropProgressRef, mouseRef }: BurgerClimaxModelProps
   return <primitive ref={groupRef} object={scene} />;
 }
 
-export function ClimaxBurger3D() {
+interface ClimaxBurger3DProps {
+  isAppReady?: boolean;
+}
+
+export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
   const { locale } = useLanguage();
   const { addItem } = useCart();
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -117,7 +121,7 @@ export function ClimaxBurger3D() {
 
   useGSAP(
     () => {
-      if (!sectionRef.current || !clipWrapperRef.current) return;
+      if (!isAppReady || !sectionRef.current || !clipWrapperRef.current) return;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -156,7 +160,7 @@ export function ClimaxBurger3D() {
         tl.kill();
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [isAppReady] }
   );
 
   return (

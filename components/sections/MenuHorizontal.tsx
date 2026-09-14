@@ -30,7 +30,11 @@ function formatPrice(price: MenuItem["price"], locale: "fr" | "en"): string {
     .join(" / ");
 }
 
-export function MenuHorizontal() {
+interface MenuHorizontalProps {
+  isAppReady?: boolean;
+}
+
+export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
   const { locale, t } = useLanguage();
   const { addItem } = useCart();
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -52,7 +56,7 @@ export function MenuHorizontal() {
 
   useGSAP(
     () => {
-      if (!sectionRef.current || !trackRef.current) return;
+      if (!isAppReady || !sectionRef.current || !trackRef.current) return;
 
       const itemsCount = FEATURED_ITEMS.length;
       if (itemsCount <= 1) return;
@@ -121,7 +125,7 @@ export function MenuHorizontal() {
         );
       });
     },
-    { scope: sectionRef, dependencies: [] }
+    { scope: sectionRef, dependencies: [isAppReady] }
   );
 
   return (

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/components/Providers";
 import Home from "./page";
@@ -22,6 +22,7 @@ vi.mock("@react-three/drei", () => ({
   useGLTF: Object.assign(vi.fn(() => ({ scene: {} })), {
     preload: vi.fn(),
   }),
+  useProgress: vi.fn(() => ({ progress: 100 })),
 }));
 
 vi.mock("gsap", () => {
@@ -84,7 +85,7 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     const section = screen.getByLabelText("Hero");
     expect(section).toBeInTheDocument();
 
-    const heading = screen.getByRole("heading", { level: 1 });
+    const heading = within(section).getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("TEXAS GRILLZ");
 
     // Hero 3D canvas wrapper must NOT be in the Hero
