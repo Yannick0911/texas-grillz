@@ -41,6 +41,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const articleRefs = useRef<(HTMLElement | null)[]>([]);
   const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const titlePriceRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
 
   const handleAddToCart = (item: MenuItem) => {
@@ -68,7 +69,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           end: () => `+=${trackRef.current?.scrollWidth ?? window.innerWidth * 2}`,
           pin: true,
           pinSpacing: true,
-          scrub: 2.5,
+          scrub: 3.5,
           refreshPriority: 2,
           invalidateOnRefresh: true,
         },
@@ -97,8 +98,9 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             },
             0
           );
-        } else if (idx === 1) {
-          // Panel 1: Starts angled (25deg) and rotates to face camera (0deg)
+        } else {
+          // Panels 1..N: Face camera as they cross center, then turn away
+          const startProgress = Math.max(0, (idx - 1) / (itemsCount - 1));
           tl.fromTo(
             art,
             {
@@ -106,10 +108,37 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
               transformOrigin: "center left",
             },
             {
-              rotateY: 0,
+              rotateY: idx === itemsCount - 1 ? 0 : -25,
               ease: "none",
             },
-            0
+            startProgress
+          );
+        }
+      });
+
+      // Text reveal on each dish as it crosses center of screen via containerAnimation
+      articleRefs.current.forEach((art, idx) => {
+        if (!art) return;
+        const revealEl = titlePriceRefs.current[idx];
+        if (!revealEl) return;
+
+        if (idx === 0) {
+          gsap.set(revealEl, { clipPath: "inset(0% 0% 0% 0%)" });
+        } else {
+          gsap.fromTo(
+            revealEl,
+            { clipPath: "inset(0% 0% 100% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: art,
+                containerAnimation: tl,
+                start: "left 75%",
+                end: "center center",
+                scrub: 1,
+              },
+            }
           );
         }
       });
@@ -188,19 +217,34 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                   0{index + 1} / 0{FEATURED_ITEMS.length} — {item.category}
                 </span>
 
-                <h2
-                  className="font-clash text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold uppercase leading-[0.92] tracking-tighter mt-3"
-                  style={{ color: "#f4f4f0" }}
+                {/* ── Animated Text Reveal Container (clip-path inset) ── */}
+                <div
+                  ref={(el) => {
+                    titlePriceRefs.current[index] = el;
+                  }}
+                  data-testid={`menu-reveal-${item.id}`}
+                  className="will-change-[clip-path]"
+                  style={{
+                    clipPath:
+                      index === 0
+                        ? "inset(0% 0% 0% 0%)"
+                        : "inset(0% 0% 100% 0%)",
+                  }}
                 >
-                  {item.name[locale]}
-                </h2>
+                  <h2
+                    className="font-clash text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold uppercase leading-[0.92] tracking-tighter mt-3"
+                    style={{ color: "#f4f4f0" }}
+                  >
+                    {item.name[locale]}
+                  </h2>
 
-                <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/60 max-w-xl mt-6 leading-relaxed">
-                  {item.description[locale]}
-                </p>
+                  <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/60 max-w-xl mt-6 leading-relaxed">
+                    {item.description[locale]}
+                  </p>
 
-                <div className="font-plex-mono text-lg sm:text-2xl text-[#f4f4f0] tracking-wider mt-6 font-medium">
-                  {formatPrice(item.price, locale)}
+                  <div className="font-plex-mono text-lg sm:text-2xl text-[#f4f4f0] tracking-wider mt-6 font-medium">
+                    {formatPrice(item.price, locale)}
+                  </div>
                 </div>
 
                 {/* Minimalist Add to Cart CTA */}
@@ -260,7 +304,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           SCROLL TO EXPLORE
         </span>
         <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-          2 SIGNATURES
+          {FEATURED_ITEMS.length} SIGNATURES
         </span>
       </div>
     </section>

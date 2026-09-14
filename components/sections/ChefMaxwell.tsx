@@ -29,7 +29,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           trigger: sectionRef.current,
           start: "top 65%",
           end: "bottom 35%",
-          scrub: 2,
+          scrub: 3.5,
           refreshPriority: 0,
           invalidateOnRefresh: true,
         },
@@ -39,7 +39,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       tl.to(
         topSliceRef.current,
         {
-          yPercent: -36,
+          yPercent: -38,
           ease: "power2.inOut",
         },
         0
@@ -49,7 +49,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       tl.to(
         bottomSliceRef.current,
         {
-          yPercent: 36,
+          yPercent: 38,
           ease: "power2.inOut",
         },
         0
@@ -59,8 +59,8 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       if (textRef.current) {
         tl.fromTo(
           textRef.current,
-          { scale: 0.88, opacity: 0.5 },
-          { scale: 1.04, opacity: 1, ease: "power2.out" },
+          { scale: 0.85, opacity: 0.4 },
+          { scale: 1.05, opacity: 1, ease: "power2.out" },
           0
         );
       }
@@ -75,38 +75,53 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
       className="relative min-h-[160vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-32 bg-[#0a0a09] select-none"
     >
       {/* ── Background Ambience ── */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(255,69,0,0.08)_0%,transparent_75%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(255,69,0,0.1)_0%,transparent_75%)]" />
+
+      {/* ── Gigantic background text watermark ── */}
+      <div
+        aria-hidden="true"
+        className="font-clash pointer-events-none absolute top-12 left-0 right-0 z-0 select-none overflow-hidden text-center text-[12vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-20 whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500]"
+      >
+        MAXWELL // TRANCHANT PUR
+      </div>
 
       {/* ── Pinned/Scrubbed Slicing Container ── */}
       <div
         ref={containerRef}
-        className="relative w-full max-w-6xl h-[65vh] sm:h-[75vh] md:h-[82vh] flex items-center justify-center overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.8)] bg-black"
+        className="relative z-10 w-full max-w-6xl h-[65vh] sm:h-[75vh] md:h-[82vh] flex items-center justify-center overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.85)] bg-black"
       >
         {/* ── Interstice: Revealed Gigantic Typography ── */}
         <div
           ref={textRef}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto"
         >
-          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-4 flex items-center gap-2">
+          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_10px_#ff4500]" />
             Acte 5 — Le Maître Grilladin
           </span>
 
-          <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.92]">
+          <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[6vw] font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.9]">
             CHEF MAXWELL<br />
-            <span className="text-[#ff4500]">LA LOI DE LA BRAISE</span>
+            <span className="text-transparent [-webkit-text-stroke:1.5px_#ff4500]">
+              LA LOI DE LA BRAISE
+            </span>
           </h2>
 
-          <p className="mt-6 max-w-xl font-plex-mono text-xs sm:text-sm uppercase tracking-widest text-neutral-300">
-            « Le couteau sépare la fibre, la flamme scelle le jus. »
+          <p className="mt-5 max-w-xl font-plex-mono text-xs sm:text-sm uppercase tracking-widest text-neutral-200">
+            « L&apos;acier sépare la fibre. La flamme verrouille le jus. Zéro compromis. »
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center items-center gap-4 text-xs font-plex-mono tracking-widest uppercase text-neutral-400">
-            <span>Fumage Chêne & Bois de Braise</span>
+          <p className="mt-3 max-w-md font-satoshi text-xs sm:text-sm text-neutral-400 normal-case">
+            Découpe brute au couteau de forge. Bois dur d&apos;ébène. 
+            À Abidjan, on ne discute pas avec la chaleur : on la dompte.
+          </p>
+
+          <div className="mt-6 flex flex-wrap justify-center items-center gap-3 text-xs font-plex-mono tracking-widest uppercase text-neutral-400">
+            <span className="text-[#ff4500]">Fumage Bois Dur</span>
             <span>•</span>
-            <span>Coupe Épaisse au Tranchant Pur</span>
+            <span className="text-white">Coupe Épaisse</span>
             <span>•</span>
-            <span>Sel d&apos;Épices Grillées</span>
+            <span className="text-[#ff4500]">Sel de Braise</span>
           </div>
         </div>
 
@@ -126,7 +141,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
             className="object-cover brightness-95"
           />
           {/* Laser incandescent blade cut edge */}
-          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_14px_#ff4500]" />
+          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
 
         {/* ── Bottom Half Slice ── */}
@@ -145,7 +160,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
             className="object-cover brightness-95"
           />
           {/* Laser incandescent blade cut edge */}
-          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_14px_#ff4500]" />
+          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
       </div>
     </section>

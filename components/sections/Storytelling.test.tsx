@@ -40,9 +40,10 @@ describe("Storytelling component (Act 2.5)", () => {
     render(<Storytelling isAppReady={true} />);
 
     expect(screen.getByRole("region", { name: /storytelling/i })).toBeInTheDocument();
-    expect(screen.getByText(/Le Feu Pur & La Craquelure/i)).toBeInTheDocument();
-    expect(screen.getByText(/MARQUÉE/i)).toBeInTheDocument();
-    expect(screen.getByText(/AU FER/i)).toBeInTheDocument();
+    expect(screen.getByText(/La Règle d'Abidjan/i)).toBeInTheDocument();
+    expect(screen.getByText(/LE CHARBON PARLE/i)).toBeInTheDocument();
+    expect(screen.getByText(/LA VIANDE ÉCOUTE/i)).toBeInTheDocument();
+    expect(screen.getByText(/400 DEGRÉS\. ZÉRO TRICHE/i)).toBeInTheDocument();
     expect(screen.getByTestId("storytelling-video")).toHaveAttribute("src", "/loop-braise.mp4");
   });
 

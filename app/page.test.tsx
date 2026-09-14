@@ -117,10 +117,20 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
 
     const annotations = screen.getAllByTestId("annotation");
     expect(annotations).toHaveLength(4);
-    expect(annotations[0]).toHaveTextContent("Pain brioché artisanal toasté");
-    expect(annotations[1]).toHaveTextContent("Cheddar affiné fondant");
-    expect(annotations[2]).toHaveTextContent("Double steak haché 180 g");
-    expect(annotations[3]).toHaveTextContent("Bacon fumé croustillant");
+    expect(annotations[0]).toHaveTextContent("BRIOCHE TOASTÉE AU BEURRE DE BRAISE");
+    expect(annotations[1]).toHaveTextContent("CHEDDAR DU TEXAS AFFINÉ 12 MOIS");
+    expect(annotations[2]).toHaveTextContent("DOUBLE STEAK BLACK ANGUS 180G");
+    expect(annotations[3]).toHaveTextContent("BACON CROUSTILLANT BOIS DE HÊTRE");
+  });
+
+  it("renders the ambient embers background layer", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByTestId("embers-background")).toBeInTheDocument();
   });
 
   it("renders the Act 2.5 Storytelling section", () => {
@@ -134,7 +144,7 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(screen.getByTestId("storytelling-video")).toBeInTheDocument();
   });
 
-  it("renders the Act 3 Menu Signature section with exactly 2 items", () => {
+  it("renders the Act 3 Menu Signature section with all 5 featured items", () => {
     render(
       <Providers>
         <Home />
@@ -145,6 +155,9 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(screen.getByTestId("menu-horizontal-track")).toBeInTheDocument();
     expect(screen.getByTestId("menu-item-poulet-braise-texas")).toBeInTheDocument();
     expect(screen.getByTestId("menu-item-travers-porc-fume")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-item-cotelettes-agneau")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-item-poisson-capitaine-braise")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-item-brochettes-boeuf")).toBeInTheDocument();
     expect(screen.queryByTestId("menu-item-texas-monster-burger")).not.toBeInTheDocument();
   });
 

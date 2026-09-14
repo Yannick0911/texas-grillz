@@ -92,6 +92,10 @@ export function CustomCursor() {
       ref={cursorRef}
       data-testid="custom-cursor"
       className="pointer-events-none fixed top-0 left-0 z-[9999] h-3 w-3 rounded-full bg-white mix-blend-difference will-change-transform opacity-0 [@media(pointer:coarse)]:hidden"
+      style={{
+        boxShadow: "0 0 10px 2px #ff4500, 0 0 20px 4px #ff5722, 0 0 3px 1px #fff",
+        filter: "blur(0.6px)",
+      }}
       aria-hidden="true"
     />
   );

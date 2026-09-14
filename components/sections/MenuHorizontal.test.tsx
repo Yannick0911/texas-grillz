@@ -66,7 +66,7 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     expect(screen.getByText(/ACTE 3 — SÉLECTION SIGNATURE/i)).toBeInTheDocument();
   });
 
-  it("renders the 2 featured dishes with images (excluding Texas Monster Burger)", () => {
+  it("renders the 5 featured dishes with images (excluding Texas Monster Burger)", () => {
     renderMenuHorizontal();
 
     expect(
@@ -74,6 +74,15 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("menu-item-travers-porc-fume")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("menu-item-cotelettes-agneau")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("menu-item-poisson-capitaine-braise")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("menu-item-brochettes-boeuf")
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId("menu-item-texas-monster-burger")
@@ -88,9 +97,14 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     expect(
       screen.queryByRole("heading", { name: /Texas Monster Burger/i })
     ).not.toBeInTheDocument();
+
+    // Verify text reveal container is rendered
+    expect(
+      screen.getByTestId("menu-reveal-poulet-braise-texas")
+    ).toBeInTheDocument();
   });
 
-  it("renders the prices for the 2 featured items", () => {
+  it("renders the prices for the featured items", () => {
     renderMenuHorizontal();
 
     const poulet = screen.getByTestId("menu-item-poulet-braise-texas");
@@ -109,7 +123,7 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     const addButtons = screen.getAllByRole("button", {
       name: /ajouter au panier/i,
     });
-    expect(addButtons).toHaveLength(2);
+    expect(addButtons).toHaveLength(5);
 
     // Click on ribs add button
     fireEvent.click(addButtons[1]);

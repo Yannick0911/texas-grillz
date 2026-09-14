@@ -56,6 +56,7 @@ export const menuItems: MenuItem[] = [
       en: "Fresh lamb chops, marinated in wild thyme and crushed garlic, seared over embers.",
     },
     price: 8000,
+    image: "/images/menu/cotelettes-agneau.png",
   },
   {
     id: "poisson-capitaine-braise",
@@ -69,6 +70,7 @@ export const menuItems: MenuItem[] = [
       { label: { fr: "Portion individuelle", en: "Single portion" }, price: 6000 },
       { label: { fr: "Familiale", en: "Family portion" }, price: 11000 },
     ],
+    image: "/images/menu/poisson-capitaine.png",
   },
   {
     id: "brochettes-boeuf",
@@ -79,6 +81,7 @@ export const menuItems: MenuItem[] = [
       en: "Tender beef fillet layered with peppers and sweet onions, grilled to perfection.",
     },
     price: 4500,
+    image: "/images/menu/brochettes-boeuf.png",
   },
   {
     id: "texas-monster-burger",

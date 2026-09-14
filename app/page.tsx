@@ -12,6 +12,7 @@ import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
 import { ChefMaxwell } from "@/components/sections/ChefMaxwell";
 import { Locations } from "@/components/sections/Locations";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { EmbersBackground } from "@/components/ui/EmbersBackground";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,48 +27,52 @@ const frameUrl = (i: number) =>
 const INGREDIENT_ANNOTATIONS = [
   {
     id: "pain",
-    text: "Pain brioché artisanal toasté",
-    x: "8%",
-    y: "18%",
+    code: "01 // BUN",
+    text: "BRIOCHE TOASTÉE AU BEURRE DE BRAISE",
+    x: "6%",
+    y: "16%",
     // Polyline points in 1000x1000 viewBox: Text anchor -> Elbow -> Target layer
-    points: "180,180 360,180 470,220",
-    targetX: 470,
-    targetY: 220,
+    points: "160,160 360,160 480,210",
+    targetX: 480,
+    targetY: 210,
     // Vertical explosion direction: Top bun flies UP
-    directionY: -45,
+    directionY: -55,
   },
   {
     id: "cheddar",
-    text: "Cheddar affiné fondant",
-    x: "74%",
+    code: "02 // MELT",
+    text: "CHEDDAR DU TEXAS AFFINÉ 12 MOIS",
+    x: "64%",
     y: "28%",
-    points: "740,280 620,280 540,380",
+    points: "760,280 620,280 540,360",
     targetX: 540,
-    targetY: 380,
+    targetY: 360,
     // Mid layer moves slightly UP
-    directionY: -15,
+    directionY: -20,
   },
   {
     id: "steak",
-    text: "Double steak haché 180 g",
-    x: "8%",
+    code: "03 // SEAR",
+    text: "DOUBLE STEAK BLACK ANGUS 180G",
+    x: "6%",
     y: "54%",
-    points: "180,540 330,540 430,520",
-    targetX: 430,
-    targetY: 520,
+    points: "160,540 330,540 440,510",
+    targetX: 440,
+    targetY: 510,
     // Main patty shifts slightly DOWN
-    directionY: 15,
+    directionY: 20,
   },
   {
     id: "bacon",
-    text: "Bacon fumé croustillant",
-    x: "10%",
+    code: "04 // SMOKE",
+    text: "BACON CROUSTILLANT BOIS DE HÊTRE",
+    x: "8%",
     y: "76%",
     points: "180,760 350,760 480,720",
     targetX: 480,
     targetY: 720,
     // Bottom bun/bacon flies DOWN
-    directionY: 45,
+    directionY: 55,
   },
 ];
 
@@ -160,7 +165,7 @@ export default function Home() {
         }
       );
 
-      // ── 2. Master Hero ScrollTrigger (Nerveux + Inertie 2.5s) ──
+      // ── 2. Master Hero ScrollTrigger (Nerveux + Inertie 3.5s) ──
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -168,7 +173,7 @@ export default function Home() {
           end: "+=250%",
           pin: true,
           pinSpacing: true,
-          scrub: 2.5,
+          scrub: 3.5,
           refreshPriority: 3,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -227,6 +232,9 @@ export default function Home() {
 
   return (
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
+      {/* ── Ambient Embers Particle Layer (Fixed z-0) ── */}
+      <EmbersBackground />
+
       {/* ── Fixed Minimalist Brand Header ── */}
       <Header />
 
@@ -298,18 +306,18 @@ export default function Home() {
               <polyline
                 points={ann.points}
                 fill="none"
-                stroke="#f4f4f0"
+                stroke="#ff4500"
                 strokeWidth="1.5"
-                strokeOpacity="0.6"
+                strokeOpacity="0.8"
                 strokeDasharray="4 2"
               />
               {/* Target Indicator Dot */}
               <circle
                 cx={ann.targetX}
                 cy={ann.targetY}
-                r="3.5"
-                fill="#ff5722"
-                stroke="#f4f4f0"
+                r="4"
+                fill="#ff4500"
+                stroke="#fff"
                 strokeWidth="1"
               />
             </g>
@@ -324,7 +332,7 @@ export default function Home() {
               annotationsRef.current[i] = el;
             }}
             data-testid="annotation"
-            className="font-plex-mono pointer-events-none absolute text-xs tracking-widest uppercase sm:text-sm"
+            className="font-plex-mono pointer-events-none absolute text-[10px] sm:text-xs tracking-widest uppercase"
             style={{
               left: ann.x,
               top: ann.y,
@@ -333,9 +341,14 @@ export default function Home() {
               zIndex: 20,
             }}
           >
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#ff5722]" />
-              <span>{ann.text}</span>
+            <div className="flex flex-col gap-0.5 rounded border border-white/15 bg-black/70 px-2.5 py-1.5 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+              <span className="text-[9px] text-[#ff4500] font-bold tracking-widest">
+                {ann.code}
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#ff4500] shadow-[0_0_6px_#ff4500]" />
+                <span className="font-semibold text-white/90">{ann.text}</span>
+              </div>
             </div>
           </div>
         ))}

@@ -31,11 +31,14 @@ describe("menu data", () => {
     }
   });
 
-  it("exposes exactly the 3 hero-photo items with matching public/images/menu paths", () => {
+  it("exposes the featured items with matching public/images/menu paths", () => {
     const withImages = menuItems.filter((item) => item.image);
     const paths = withImages.map((item) => item.image).sort();
     expect(paths).toEqual(
       [
+        "/images/menu/brochettes-boeuf.png",
+        "/images/menu/cotelettes-agneau.png",
+        "/images/menu/poisson-capitaine.png",
         "/images/menu/poulet-braise.jpg",
         "/images/menu/smokey-bbq-ribs.jpg",
         "/images/menu/texas-monster-burger.jpg",

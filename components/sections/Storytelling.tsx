@@ -37,16 +37,16 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       if (videoRef.current) {
         gsap.fromTo(
           videoRef.current,
-          { yPercent: -12, scale: 1.15 },
+          { yPercent: -14, scale: 1.15 },
           {
-            yPercent: 12,
+            yPercent: 14,
             scale: 1.0,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
               start: "top bottom",
               end: "bottom top",
-              scrub: 2.5,
+              scrub: 3.5,
               refreshPriority: 2,
               invalidateOnRefresh: true,
             },
@@ -58,7 +58,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       if (contentRef.current) {
         gsap.fromTo(
           contentRef.current,
-          { opacity: 0, y: 70 },
+          { opacity: 0, y: 80 },
           {
             opacity: 1,
             y: 0,
@@ -68,7 +68,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
               trigger: contentRef.current,
               start: "top 75%",
               end: "top 40%",
-              scrub: 2.5,
+              scrub: 3.5,
               refreshPriority: 2,
               invalidateOnRefresh: true,
             },
@@ -80,7 +80,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       if (statsRef.current) {
         gsap.fromTo(
           statsRef.current.children,
-          { opacity: 0, y: 35 },
+          { opacity: 0, y: 40 },
           {
             opacity: 1,
             y: 0,
@@ -91,7 +91,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
               trigger: statsRef.current,
               start: "top 80%",
               end: "top 55%",
-              scrub: 2.5,
+              scrub: 3.5,
               refreshPriority: 2,
               invalidateOnRefresh: true,
             },
@@ -141,12 +141,20 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           loop
           muted
           playsInline
-          className="h-full w-full object-cover opacity-40 will-change-transform"
+          className="h-full w-full object-cover opacity-35 will-change-transform"
           style={{ filter: "url(#heat-haze)" }}
         />
         {/* Masque dégradé pour fusion absolue dans le noir */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a09] via-black/60 to-[#0a0a09]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a09] via-black/70 to-[#0a0a09]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#0a0a09_85%)]" />
+      </div>
+
+      {/* ── Gigantesque typographie d'arrière-plan en texte creux (-webkit-text-stroke) ── */}
+      <div
+        aria-hidden="true"
+        className="font-clash pointer-events-none absolute -top-8 left-4 right-4 z-[1] select-none overflow-hidden text-[13vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-25 mix-blend-screen whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500]"
+      >
+        400°C // FLAMME VIVE
       </div>
 
       {/* ── Contenu Brut & Asymétrique ── */}
@@ -156,38 +164,40 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       >
         <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-6">
           <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
-          <span>Acte 2.5 — Le Feu Pur & La Craquelure</span>
+          <span>Acte 2.5 — La Règle d&apos;Abidjan</span>
         </div>
 
-        {/* Typographie Massive & Lignes Cassées */}
-        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.92] mb-10">
-          LA VIANDE<br />
-          <span className="text-[#ff4500]">MARQUÉE</span> AU FER<br />
-          <span className="text-neutral-400">ROUGE.</span>
+        {/* Typographie Massive Asymétrique avec texte creux */}
+        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[7vw] font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.88] mb-12">
+          LE CHARBON PARLE.<br />
+          <span className="text-transparent [-webkit-text-stroke:1.5px_#ff4500]">
+            LA VIANDE ÉCOUTE.
+          </span><br />
+          <span className="text-white/80">400 DEGRÉS. ZÉRO TRICHE.</span>
         </h2>
 
-        {/* Grille Asymétrique Sensorielle */}
+        {/* Grille Asymétrique & Copywriting Percutant */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-neutral-300 font-sans text-base sm:text-lg leading-relaxed">
           <div className="md:col-span-7 space-y-6">
-            <p className="border-l-2 border-[#ff4500] pl-5 text-white text-lg sm:text-xl font-normal leading-snug">
-              Ici, zéro compromis. Pas de discours aseptisé.<br />
-              Juste <strong>400°C de charbon incandescent</strong> et l&apos;impact direct de la flamme vive sur la viande.
+            <p className="border-l-2 border-[#ff4500] pl-5 text-white text-lg sm:text-2xl font-medium leading-snug">
+              À Babi, la braise ne pardonne rien.<br />
+              Pas d&apos;artifice. Pas de viande tiède.
             </p>
-            <p className="text-neutral-400">
-              Chaque pièce repose <strong>24 heures</strong> dans nos marinades secrètes, 
-              saturée d&apos;épices sombres et d&apos;herbes fraîches. 
-              Quand elle frappe la grille, la croûte caramélise instantanément. 
-              Les sucs restent piégés à l&apos;intérieur, la fumée de bois d&apos;ébène scelle l&apos;arôme. 
-              Un barbecue brutal, authentique, né à Abidjan.
+            <p className="font-satoshi text-neutral-300 text-base sm:text-lg">
+              24 heures de marinade brute dans nos épices sombres et ail sauvage écrasé. 
+              Puis la grille ardente. 
+              Le choc thermique scelle les sucs en une seconde. 
+              La croûte craque. Le cœur reste fondant. 
+              Le parfum du bois dur d&apos;ébène fait le reste.
             </p>
           </div>
 
-          <div className="md:col-span-5 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
-            <blockquote className="font-clash text-xl sm:text-2xl text-[#f4f4f0] font-bold uppercase tracking-tight leading-snug">
-              « Le bois brûle. L&apos;acier tranche. La braise ne ment jamais. »
+          <div className="md:col-span-5 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/15 pt-6 md:pt-0 md:pl-8">
+            <blockquote className="font-clash text-xl sm:text-2xl text-[#f4f4f0] font-bold uppercase tracking-normal leading-snug">
+              « Le fer marque. La fumée pénètre. La braise dicte sa loi. »
             </blockquote>
             <div className="mt-8 font-plex-mono text-xs uppercase tracking-widest text-[#ff4500]">
-              — Règle d&apos;Or du Grill Texas GrillZ
+              — Serment Texas GrillZ Abidjan
             </div>
           </div>
         </div>
@@ -199,20 +209,20 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           className="mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 pt-12 border-t border-white/10"
         >
           <div className="space-y-1">
-            <div className="font-clash text-4xl sm:text-5xl font-bold text-[#ff4500]">400°C</div>
-            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Braise vive</div>
+            <div className="font-clash text-4xl sm:text-6xl font-black text-[#ff4500]">400°C</div>
+            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Braise au charbon</div>
           </div>
           <div className="space-y-1">
-            <div className="font-clash text-4xl sm:text-5xl font-bold text-white">24H</div>
-            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Marinade lente</div>
+            <div className="font-clash text-4xl sm:text-6xl font-black text-transparent [-webkit-text-stroke:1px_#fff]">24H</div>
+            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Marinade à froid</div>
           </div>
           <div className="space-y-1">
-            <div className="font-clash text-4xl sm:text-5xl font-bold text-[#ff4500]">5</div>
+            <div className="font-clash text-4xl sm:text-6xl font-black text-[#ff4500]">5</div>
             <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Foyers Abidjan</div>
           </div>
           <div className="space-y-1">
-            <div className="font-clash text-4xl sm:text-5xl font-bold text-white">100%</div>
-            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Bœuf & volaille fraîche</div>
+            <div className="font-clash text-4xl sm:text-6xl font-black text-transparent [-webkit-text-stroke:1px_#fff]">100%</div>
+            <div className="font-plex-mono text-xs text-neutral-400 uppercase tracking-wider">Découpe du jour</div>
           </div>
         </div>
       </div>
