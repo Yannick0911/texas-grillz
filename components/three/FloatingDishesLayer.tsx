@@ -108,7 +108,12 @@ export function FloatingDishesLayer() {
   return (
     <div ref={sentinelRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
       {isVisible && webglSupported && (
-        <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true }} camera={{ position: [0, 0, 5], fov: 45 }}>
+        <Canvas
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: true }}
+          camera={{ position: [0, 0, 5], fov: 45 }}
+          frameloop="demand"
+        >
           <ambientLight intensity={0.85} />
           <directionalLight position={[-3, 2, 5]} intensity={1.8} color="#ff4500" />
           <directionalLight position={[2, 0, 4]} intensity={2.4} color="#fff4e0" />

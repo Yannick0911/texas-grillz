@@ -13,8 +13,10 @@ vi.mock("@react-three/drei", () => ({
 }));
 
 const useFrameMock = vi.fn();
+const invalidateMock = vi.fn();
 vi.mock("@react-three/fiber", () => ({
   useFrame: (cb: unknown) => useFrameMock(cb),
+  useThree: (selector: (state: { invalidate: () => void }) => unknown) => selector({ invalidate: invalidateMock }),
 }));
 
 const scrollTriggerCreate = vi.fn();
@@ -38,6 +40,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   useGLTFMock.mockClear();
   useFrameMock.mockClear();
+  invalidateMock.mockClear();
   scrollTriggerCreate.mockClear();
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -51,6 +51,7 @@ export function FloatingDish({
   const { scene } = useGLTF(modelPath);
   const groupRef = useRef<Group>(null);
   const reducedMotion = useReducedMotion();
+  const invalidate = useThree((state) => state.invalidate);
 
   useGSAP(
     () => {
@@ -74,6 +75,7 @@ export function FloatingDish({
       if (reducedMotion) {
         group.visible = true;
         setOpacity(1);
+        invalidate();
         return;
       }
 
@@ -88,12 +90,15 @@ export function FloatingDish({
           group.visible = fade > 0;
           setOpacity(fade);
           group.position.y = basePosition[1] + (self.progress - 0.5) * parallaxMultiplier;
+          invalidate();
         },
         onLeave: () => {
           group.visible = false;
+          invalidate();
         },
         onLeaveBack: () => {
           group.visible = false;
+          invalidate();
         },
       });
 
@@ -102,9 +107,15 @@ export function FloatingDish({
     { dependencies: [reducedMotion, modelPath, sectionSelector], scope: groupRef }
   );
 
+  // The Canvas runs in frameloop="demand": nothing re-renders on its own, so
+  // idle rotation has to keep re-requesting a frame each tick while visible,
+  // and simply stop asking once hidden — which is what makes the render loop
+  // actually go idle for the ~90% of the page with no dish on screen, instead
+  // of ticking every frame for the entire scroll session regardless.
   useFrame((_, delta) => {
     if (reducedMotion || !groupRef.current || !groupRef.current.visible) return;
     groupRef.current.rotation.y += delta * idleRotationSpeed;
+    invalidate();
   });
 
   return <primitive ref={groupRef} object={scene} />;
