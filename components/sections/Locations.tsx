@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,13 +11,20 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// 5 Orbital angles around Abidjan central hub (degrees)
-// -90°: Top (Zone 4)
-// -18°: Top-Right (Riviera Jardin)
-// 54°: Bottom-Right (Deux-Plateaux)
-// 126°: Bottom-Left (Cité des Arts)
-// 198°: Top-Left (Yopougon)
-const ORBITAL_ANGLES = [-90, -18, 54, 126, 198];
+// ── Realistic Abidjan Map Coordinates (%) ──────────────────────────────────
+// Abidjan layout:
+// - Yopougon (West across Banco Bay): 20% X, 38% Y
+// - Cité des Arts (Cocody South-West / University): 48% X, 46% Y
+// - Deux-Plateaux (Cocody North / Vallon): 55% X, 22% Y
+// - Riviera Jardin (Cocody East towards Bingerville): 80% X, 34% Y
+// - Zone 4 (Marcory / Biétry South of Ébrié Lagoon): 54% X, 72% Y
+const BRANCH_COORDINATES: Record<string, { x: number; y: number; subDistrict: string }> = {
+  "zone-4": { x: 54, y: 72, subDistrict: "Marcory • Biétry" },
+  "riviera-jardin": { x: 80, y: 34, subDistrict: "Cocody • Riviera 1" },
+  "deux-plateaux": { x: 55, y: 22, subDistrict: "Cocody • Vallon" },
+  "yopougon": { x: 20, y: 38, subDistrict: "Maroc • Niangon" },
+  "cite-des-arts": { x: 48, y: 46, subDistrict: "Cocody • Université" },
+};
 
 interface LocationsProps {
   isAppReady?: boolean;
@@ -25,55 +32,29 @@ interface LocationsProps {
 
 export function Locations({ isAppReady = true }: LocationsProps) {
   const { locale } = useLanguage();
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-  const orbitalContainerRef = useRef<HTMLDivElement>(null);
-  const centralMapRef = useRef<HTMLDivElement>(null);
+  const mapWrapperRef = useRef<HTMLDivElement>(null);
+  const mapSvgRef = useRef<SVGSVGElement>(null);
   const nodesRef = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const [activeBranchId, setActiveBranchId] = useState<string>(succursales[0]?.id ?? "");
+  const [activeBranchId, setActiveBranchId] = useState<string>("zone-4");
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [radius, setRadius] = useState(250);
 
   const activeBranch =
     succursales.find((s) => s.id === activeBranchId) ?? succursales[0];
-
-  // Responsive orbital radius calculation
-  useEffect(() => {
-    const updateRadius = () => {
-      const w = window.innerWidth;
-      if (w < 640) {
-        setRadius(140);
-      } else if (w < 1024) {
-        setRadius(200);
-      } else {
-        setRadius(260);
-      }
-    };
-    updateRadius();
-    window.addEventListener("resize", updateRadius, { passive: true });
-    return () => window.removeEventListener("resize", updateRadius);
-  }, []);
 
   useGSAP(
     () => {
       if (!isAppReady || !sectionRef.current || !glowRef.current) return;
 
-      // ── ScrollTrigger for Refresh Orchestration & Smooth Entrance ──
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 80%",
-        end: "bottom top",
-        refreshPriority: 0,
-      });
-
-      // ── Lueur de Braise: Pulsing Opacity (10% to 30%) ──
+      // ── Ambient Braise Glow Pulse ──
       gsap.fromTo(
         glowRef.current,
-        { opacity: 0.1 },
+        { opacity: 0.12 },
         {
-          opacity: 0.3,
-          duration: 2.6,
+          opacity: 0.32,
+          duration: 2.8,
           repeat: -1,
           yoyo: true,
           force3D: true,
@@ -81,7 +62,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         }
       );
 
-      // ── Lueur de Braise: Slow Mouse Tracking ──
+      // ── Mouse-Following Heat Halo ──
       const glow = glowRef.current;
       const xTo = gsap.quickTo(glow, "x", { duration: 0.9, ease: "power2.out" });
       const yTo = gsap.quickTo(glow, "y", { duration: 0.9, ease: "power2.out" });
@@ -103,17 +84,19 @@ export function Locations({ isAppReady = true }: LocationsProps) {
     { scope: sectionRef, dependencies: [isAppReady] }
   );
 
-  // ── Dramatic Zoom In / Out Timeline on Branch Selection ──
+  // ── Tactical Zoom Timeline upon Branch Selection ──
   const handleSelectBranch = (id: string) => {
     setActiveBranchId(id);
     setIsDetailOpen(true);
 
-    if (centralMapRef.current) {
-      gsap.to(centralMapRef.current, {
-        scale: 2.1,
-        opacity: 0.4,
+    const coord = BRANCH_COORDINATES[id] ?? { x: 50, y: 50 };
+
+    if (mapWrapperRef.current) {
+      gsap.to(mapWrapperRef.current, {
+        scale: 1.75,
+        transformOrigin: `${coord.x}% ${coord.y}%`,
+        duration: 0.75,
         force3D: true,
-        duration: 0.7,
         ease: "power3.out",
       });
     }
@@ -126,8 +109,8 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       gsap.to(node, {
         opacity: isSelected ? 1 : 0.18,
         scale: isSelected ? 1.15 : 0.85,
+        duration: 0.45,
         force3D: true,
-        duration: 0.5,
         ease: "power2.out",
       });
     });
@@ -136,13 +119,13 @@ export function Locations({ isAppReady = true }: LocationsProps) {
   const handleCloseDetail = () => {
     setIsDetailOpen(false);
 
-    if (centralMapRef.current) {
-      gsap.to(centralMapRef.current, {
-        scale: 1.0,
-        opacity: 0.85,
-        force3D: true,
+    if (mapWrapperRef.current) {
+      gsap.to(mapWrapperRef.current, {
+        scale: 1,
+        transformOrigin: "50% 50%",
         duration: 0.6,
-        ease: "power3.out",
+        force3D: true,
+        ease: "power3.inOut",
       });
     }
 
@@ -150,9 +133,9 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       if (!node) return;
       gsap.to(node, {
         opacity: 1,
-        scale: 1.0,
+        scale: 1,
+        duration: 0.45,
         force3D: true,
-        duration: 0.5,
         ease: "power2.out",
       });
     });
@@ -165,22 +148,23 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       aria-label="Succursales Texas Grillz"
       className="relative min-h-[140vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-28 bg-[#0a0a09] select-none"
     >
-      {/* ── Lueur de Braise (Radial Gradient Glowing Mouse Follower) ── */}
+      {/* ── Background Braise Heat Glow ── */}
       <div
         ref={glowRef}
         data-testid="braise-glow"
-        className="pointer-events-none absolute h-[550px] w-[550px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px] will-change-transform"
-        style={{
-          background: "radial-gradient(circle, #ff4500 0%, #8b0000 65%, transparent 100%)",
-        }}
         aria-hidden="true"
+        className="pointer-events-none absolute h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] will-change-transform"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255, 69, 0, 0.45) 0%, rgba(139, 0, 0, 0.25) 60%, transparent 100%)",
+        }}
       />
 
       {/* ── Section Header ── */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-12 sm:mb-16">
+      <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-10 sm:mb-14">
         <div className="inline-flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-3">
           <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
-          <span>Acte 6 — Carte Orbitale d&apos;Abidjan</span>
+          <span>Acte 6 — Carte Géographique d&apos;Abidjan</span>
         </div>
 
         <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-[#f4f4f0]">
@@ -188,199 +172,294 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         </h2>
 
         <p className="mt-3 font-plex-mono text-xs sm:text-sm uppercase tracking-wider text-neutral-400 max-w-xl mx-auto">
-          5 foyers incandescents connectés en temps réel • Cliquez sur une succursale pour activer le radar
+          5 foyers incandescents connectés sur la lagune Ébrié • Cliquez sur une succursale pour inspecter la zone
         </p>
       </div>
 
-      {/* ── Master Orbital Stage Container ── */}
-      <div
-        ref={orbitalContainerRef}
-        className="relative z-10 flex items-center justify-center w-full max-w-5xl h-[560px] sm:h-[640px] md:h-[720px]"
-      >
-        {/* ── Central Tactical Map Hub (Abidjan Coordinates & Radar Core) ── */}
-        <div
-          ref={centralMapRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute flex items-center justify-center h-[260px] w-[260px] sm:h-[340px] sm:w-[340px] md:h-[400px] md:w-[400px] rounded-full border border-white/10 will-change-transform"
-          style={{
-            background: "radial-gradient(circle, rgba(255,69,0,0.12) 0%, rgba(20,15,12,0.6) 60%, transparent 100%)",
-          }}
-        >
-          {/* Outer rotating dashed ring */}
-          <div className="absolute inset-0 rounded-full border border-dashed border-[#ff4500]/30 animate-[spin_40s_linear_infinite]" />
-
-          {/* Secondary concentric tactical range ring */}
-          <div className="absolute inset-8 rounded-full border border-white/10" />
-          <div className="absolute inset-20 rounded-full border border-[#ff4500]/20" />
-
-          {/* Crosshairs & Sector Markings */}
-          <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-gradient-to-b from-transparent via-white/15 to-transparent" />
-          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-
-          {/* Radar sweeping scanline */}
-          <div
-            className="absolute inset-0 rounded-full pointer-events-none opacity-40 animate-[spin_8s_linear_infinite]"
-            style={{
-              background: "conic-gradient(from 0deg at 50% 50%, rgba(255,69,0,0.4) 0deg, transparent 60deg, transparent 360deg)",
-            }}
-          />
-
-          {/* Glowing Abidjan Center Beacon */}
-          <div className="relative flex flex-col items-center justify-center text-center px-4">
-            <span className="h-3 w-3 rounded-full bg-[#ff4500] animate-ping shadow-[0_0_15px_#ff4500]" />
-            <span className="mt-3 font-clash text-xs sm:text-sm font-bold tracking-widest text-[#f4f4f0] uppercase">
-              SECTEUR ABIDJAN
-            </span>
-            <span className="font-plex-mono text-[9px] sm:text-[10px] tracking-wider text-[#ff4500] mt-0.5">
-              5°20&apos;N • 4°01&apos;W
-            </span>
-          </div>
+      {/* ── Abidjan SVG Map Interactive Viewport ── */}
+      <div className="relative z-10 flex items-center justify-center w-full max-w-5xl h-[560px] sm:h-[640px] md:h-[700px] rounded-3xl border border-white/10 bg-[#0d0d0c]/80 backdrop-blur-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+        {/* Coordinates Watermark */}
+        <div className="absolute top-6 left-6 z-20 flex flex-col font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase">
+          <span className="text-[#ff4500] font-semibold">SECTEUR ABIDJAN</span>
+          <span>5°20&apos;N • 4°01&apos;W</span>
+          <span className="mt-1 text-white/20">DATUM WGS84 // GRID EPSG:4326</span>
         </div>
 
-        {/* ── 5 Orbital Satellites (Branches positioned via pure trigonometry) ── */}
-        {succursales.map((succursale, idx) => {
-          const angleDeg = ORBITAL_ANGLES[idx] ?? 0;
-          const rad = (angleDeg * Math.PI) / 180;
-          const x = Math.round(radius * Math.cos(rad));
-          const y = Math.round(radius * Math.sin(rad));
+        <div className="absolute top-6 right-6 z-20 font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase">
+          <span>5 FOYERS ACTIFS</span>
+        </div>
 
-          const isSelected = activeBranchId === succursale.id;
-          const num = String(idx + 1).padStart(2, "0");
+        {/* ── Transformable Map Canvas Wrapper ── */}
+        <div
+          ref={mapWrapperRef}
+          className="relative w-full h-full will-change-transform transition-[transform-origin]"
+          style={{ transformOrigin: "50% 50%" }}
+        >
+          {/* ── Minimalist SVG Contours of Abidjan & Ébrié Lagoon ── */}
+          <svg
+            ref={mapSvgRef}
+            viewBox="0 0 1000 650"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-80"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <defs>
+              <linearGradient id="lagoonGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ff4500" stopOpacity="0.08" />
+                <stop offset="50%" stopColor="#ffa500" stopOpacity="0.03" />
+                <stop offset="100%" stopColor="#0a0a09" stopOpacity="0.0" />
+              </linearGradient>
+              <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.03)" strokeWidth="0.8" />
+              </pattern>
+            </defs>
 
+            {/* Tactical Grid Background */}
+            <rect width="1000" height="650" fill="url(#grid)" />
+
+            {/* Ébrié Lagoon Shorelines & Water Bodies */}
+            {/* North Shore (Yopougon -> Banco Bay -> Cocody -> Riviera) */}
+            <path
+              d="M 50,220 C 120,240 180,260 210,250 C 240,240 260,180 270,120 C 275,80 320,80 330,130 C 340,190 380,280 430,290 C 470,300 480,260 510,260 C 540,260 570,300 630,300 C 690,300 750,230 820,220 C 880,210 930,240 980,260"
+              fill="none"
+              stroke="rgba(255, 69, 0, 0.35)"
+              strokeWidth="1.8"
+            />
+
+            {/* Banco Bay Inner Water (Nature reserve inlet) */}
+            <path
+              d="M 270,120 C 285,60 305,60 320,100 C 330,140 330,180 320,210 C 300,240 280,200 270,120 Z"
+              fill="url(#lagoonGlow)"
+              stroke="rgba(255, 69, 0, 0.2)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+
+            {/* Cocody Bay Inlet */}
+            <path
+              d="M 470,300 C 480,240 500,220 520,250 C 530,270 520,295 495,300 Z"
+              fill="url(#lagoonGlow)"
+              stroke="rgba(255, 69, 0, 0.25)"
+              strokeWidth="1.2"
+            />
+
+            {/* Main Central Ébrié Lagoon Body */}
+            <path
+              d="M 60,330 C 150,330 220,310 270,330 C 340,350 410,380 470,390 C 540,400 610,360 670,350 C 740,340 820,380 940,350 L 980,420 C 890,450 820,430 750,420 C 680,410 620,440 550,450 C 470,460 410,430 330,420 C 250,410 160,430 60,400 Z"
+              fill="url(#lagoonGlow)"
+              stroke="rgba(255, 69, 0, 0.4)"
+              strokeWidth="1.5"
+            />
+
+            {/* South Shore (Marcory / Zone 4 / Biétry / Koumassi) */}
+            <path
+              d="M 80,440 C 180,440 260,430 330,440 C 400,450 460,490 530,490 C 600,490 660,460 740,460 C 810,460 880,490 960,480"
+              fill="none"
+              stroke="rgba(255, 69, 0, 0.35)"
+              strokeWidth="1.8"
+            />
+
+            {/* Vridi Canal (Opening south into Atlantic Ocean) */}
+            <path
+              d="M 430,490 L 430,590 M 470,490 L 470,590"
+              fill="none"
+              stroke="rgba(255, 69, 0, 0.3)"
+              strokeWidth="1.4"
+              strokeDasharray="3 3"
+            />
+
+            {/* Atlantic Ocean Coastline (South) */}
+            <path
+              d="M 40,590 C 250,600 420,590 430,590 M 470,590 C 600,590 780,600 960,590"
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.2)"
+              strokeWidth="1.2"
+            />
+
+            {/* Tactile Bridges (Houphouët-Boigny, HKB, De Gaulle) connecting North to South */}
+            <line x1="480" y1="380" x2="480" y2="445" stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeDasharray="2 3" />
+            <line x1="520" y1="375" x2="520" y2="445" stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeDasharray="2 3" />
+            <line x1="640" y1="355" x2="640" y2="455" stroke="rgba(255,69,0,0.4)" strokeWidth="2" strokeDasharray="3 3" />
+
+            {/* Texas Grillz Network Interconnect lines between all 5 branches */}
+            <path
+              d="M 200,247 L 480,299 L 550,143 L 800,221 L 540,468 Z"
+              fill="none"
+              stroke="rgba(255, 69, 0, 0.2)"
+              strokeWidth="1"
+              strokeDasharray="6 6"
+            />
+
+            {/* Geographic Labels */}
+            <text x="300" y="150" fill="rgba(255,255,255,0.2)" fontSize="9" fontFamily="monospace" letterSpacing="0.2em">
+              BAIE DU BANCO
+            </text>
+            <text x="490" y="360" fill="rgba(255,69,0,0.35)" fontSize="11" fontFamily="monospace" letterSpacing="0.3em" fontWeight="bold">
+              LAGUNE ÉBRIÉ
+            </text>
+            <text x="480" y="620" fill="rgba(255,255,255,0.25)" fontSize="10" fontFamily="monospace" letterSpacing="0.25em">
+              OCÉAN ATLANTIQUE
+            </text>
+            <text x="442" y="550" fill="rgba(255,69,0,0.4)" fontSize="8" fontFamily="monospace" letterSpacing="0.2em">
+              CANAL DE VRIDI
+            </text>
+          </svg>
+
+          {/* ── 5 Interactive Texas Grillz Branches (Realistic Geographical Locations) ── */}
+          {succursales.map((succursale, idx) => {
+            const coord = BRANCH_COORDINATES[succursale.id] ?? { x: 50, y: 50, subDistrict: "" };
+            const isSelected = activeBranchId === succursale.id;
+            const num = String(idx + 1).padStart(2, "0");
+
+            return (
+              <button
+                key={succursale.id}
+                ref={(el) => {
+                  nodesRef.current[idx] = el;
+                }}
+                type="button"
+                data-testid={`branch-item-${succursale.id}`}
+                onClick={() => handleSelectBranch(succursale.id)}
+                onMouseEnter={() => setActiveBranchId(succursale.id)}
+                className={`group absolute flex flex-col items-center justify-center cursor-pointer transition-all duration-300 will-change-transform ${
+                  isSelected ? "z-30" : "z-20"
+                }`}
+                style={{
+                  left: `${coord.x}%`,
+                  top: `${coord.y}%`,
+                  transform: "translate(-50%, -50%)",
+                }}
+                aria-label={`Succursale ${succursale.name}`}
+              >
+                {/* Pulsing Beacon Hotspot */}
+                <div
+                  className={`relative flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
+                    isSelected
+                      ? "border-[#ff4500] bg-[#ff4500]/25 shadow-[0_0_25px_rgba(255,69,0,0.6)] ring-2 ring-[#ff4500]/40"
+                      : "border-white/20 bg-black/80 hover:border-[#ff4500]/70 hover:bg-black/95"
+                  }`}
+                >
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
+                      isSelected
+                        ? "bg-[#ff4500] animate-ping"
+                        : "bg-neutral-500 group-hover:bg-[#ff4500]"
+                    }`}
+                  />
+                  <span className="font-plex-mono text-[10px] sm:text-xs text-[#ff4500] font-bold">
+                    {num}
+                  </span>
+                  <span className="font-clash text-xs sm:text-sm font-semibold tracking-wide text-[#f4f4f0] whitespace-nowrap">
+                    {succursale.name}
+                  </span>
+                </div>
+
+                {/* Sub-district label below tag */}
+                <span className="mt-1 font-plex-mono text-[9px] sm:text-[10px] text-neutral-400 uppercase tracking-widest opacity-80 group-hover:opacity-100 whitespace-nowrap bg-black/40 px-2 py-0.5 rounded-md">
+                  {coord.subDistrict}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ── Active Branch Detail Modal / Overlay (Visible on Click) ── */}
+        {isDetailOpen && (
+          <div
+            data-testid="branch-detail-overlay"
+            className="absolute z-40 inset-x-4 bottom-4 sm:inset-auto sm:right-8 sm:bottom-8 sm:max-w-md w-full bg-[#141413]/95 border border-[#ff4500]/50 rounded-2xl p-6 backdrop-blur-xl shadow-[0_15px_50px_rgba(0,0,0,0.9)] animate-in fade-in duration-300"
+          >
+            <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 font-plex-mono text-xs text-[#ff4500] uppercase tracking-widest font-semibold">
+                <span className="h-2 w-2 rounded-full bg-[#ff4500] animate-pulse" />
+                <span>Succursale Active</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseDetail}
+                className="text-neutral-400 hover:text-white font-plex-mono text-xs uppercase tracking-wider px-2 py-1 rounded border border-white/10 hover:border-white/30 transition-colors cursor-pointer"
+              >
+                ✕ Fermer
+              </button>
+            </div>
+
+            <h3 className="font-clash text-2xl sm:text-3xl font-black uppercase text-[#f4f4f0] tracking-tight mb-2">
+              {activeBranch.name}
+            </h3>
+
+            <p className="font-sans text-xs sm:text-sm text-neutral-300 italic mb-4">
+              « {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
+            </p>
+
+            <div className="bg-black/60 rounded-xl p-3 mb-4 border border-white/5 font-plex-mono text-[11px] text-neutral-300">
+              <span className="text-[#ff4500] block font-semibold uppercase tracking-wider mb-1">
+                Zones de Livraison Express :
+              </span>
+              <span>{activeBranch.zonesCovered.join(" • ")}</span>
+            </div>
+
+            <div className="flex items-center justify-between font-plex-mono text-[10px] uppercase text-neutral-400 mb-5">
+              <span>Service continu : 11h00 – 00h00</span>
+              <span className="text-[#ff4500]">Ven/Sam : 02h00</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <a
+                href="https://wa.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center font-plex-mono text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-xl bg-[#ff4500] hover:bg-[#ff5e1a] text-white transition-all shadow-[0_0_20px_rgba(255,69,0,0.4)] cursor-pointer"
+              >
+                Commander sur WhatsApp →
+              </a>
+              <button
+                type="button"
+                onClick={handleCloseDetail}
+                className="font-plex-mono text-xs uppercase tracking-wider py-3 px-4 rounded-xl border border-white/20 hover:border-white/40 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              >
+                Retour
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── Active Hover Status Bar (Subtle HUD Bar at bottom of map) ── */}
+        {!isDetailOpen && (
+          <div className="absolute bottom-4 left-6 right-6 z-20 hidden sm:flex items-center justify-between pointer-events-none">
+            <div className="flex items-center gap-3 bg-black/70 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-lg">
+              <span className="h-2 w-2 rounded-full bg-[#ff4500] animate-pulse" />
+              <span className="font-plex-mono text-xs text-[#f4f4f0] font-semibold">
+                {activeBranch.name} :
+              </span>
+              <span className="font-sans text-xs text-neutral-300 italic">
+                « {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
+              </span>
+            </div>
+            <div className="font-plex-mono text-[10px] text-white/40 uppercase tracking-wider bg-black/50 px-3 py-1.5 rounded-full border border-white/5">
+              Cliquez pour inspecter la zone
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── Quick Selector Pills at bottom ── */}
+      <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+        {succursales.map((branch) => {
+          const isSelected = activeBranchId === branch.id;
           return (
             <button
-              key={succursale.id}
-              ref={(el) => {
-                nodesRef.current[idx] = el;
-              }}
+              key={branch.id}
               type="button"
-              data-testid={`branch-item-${succursale.id}`}
-              onClick={() => handleSelectBranch(succursale.id)}
-              onMouseEnter={() => setActiveBranchId(succursale.id)}
-              className={`group absolute flex flex-col items-center justify-center cursor-pointer transition-colors duration-300 will-change-transform ${
-                isSelected ? "z-30" : "z-20"
+              onClick={() => handleSelectBranch(branch.id)}
+              className={`font-plex-mono text-[11px] uppercase tracking-wider px-3 py-1 rounded-full border transition-all cursor-pointer ${
+                isSelected
+                  ? "border-[#ff4500] text-[#ff4500] bg-[#ff4500]/10"
+                  : "border-white/10 text-neutral-400 hover:text-white hover:border-white/30"
               }`}
-              style={{
-                transform: `translate3d(${x}px, ${y}px, 0)`,
-              }}
-              aria-label={`Succursale ${succursale.name}`}
             >
-              {/* Tactical Satellite Beacon Badge */}
-              <div
-                className={`relative flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
-                  isSelected
-                    ? "border-[#ff4500] bg-[#ff4500]/20 shadow-[0_0_20px_rgba(255,69,0,0.4)]"
-                    : "border-white/20 bg-black/70 hover:border-[#ff4500]/60 hover:bg-black/90"
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full transition-colors duration-300 ${
-                    isSelected ? "bg-[#ff4500] animate-pulse" : "bg-neutral-500 group-hover:bg-[#ff4500]"
-                  }`}
-                />
-                <span className="font-plex-mono text-[10px] sm:text-xs text-[#ff4500] font-bold">
-                  {num}
-                </span>
-                <span className="font-clash text-xs sm:text-sm font-semibold tracking-wide text-[#f4f4f0] whitespace-nowrap">
-                  {succursale.name}
-                </span>
-              </div>
-
-              {/* Sub-label showing delivery commune */}
-              <span className="mt-1 font-plex-mono text-[9px] sm:text-[10px] text-neutral-400 uppercase tracking-widest opacity-80 group-hover:opacity-100">
-                {succursale.zonesCovered[0]}
-              </span>
+              {branch.name}
             </button>
           );
         })}
-
-        {/* ── Interactive Detail Modal Overlay (Smooth GSAP Scale In) ── */}
-        <div
-          data-testid="branch-detail-overlay"
-          className={`absolute z-40 max-w-lg w-[90%] sm:w-[480px] p-6 sm:p-8 rounded-2xl border border-white/20 bg-[#12100e]/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.9)] transition-all duration-500 ${
-            isDetailOpen
-              ? "scale-100 opacity-100 pointer-events-auto"
-              : "scale-90 opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ff4500] animate-ping" />
-              <span className="font-plex-mono text-xs uppercase tracking-widest text-[#ff4500] font-bold">
-                SUCCURSALE ACTIVE
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleCloseDetail}
-              className="text-xs font-plex-mono text-neutral-400 hover:text-white uppercase tracking-wider transition-colors cursor-pointer px-2 py-1 rounded border border-white/10"
-            >
-              ✕ Fermer
-            </button>
-          </div>
-
-          <h3 className="font-clash text-2xl sm:text-3xl font-black uppercase text-[#f4f4f0] tracking-tight mb-3">
-            {activeBranch.name}
-          </h3>
-
-          <p className="font-satoshi text-sm sm:text-base text-neutral-300 italic mb-4 leading-relaxed">
-            « {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
-          </p>
-
-          <div className="space-y-3 font-plex-mono text-xs mb-6">
-            <div className="p-3 rounded-lg bg-white/5 border border-white/10">
-              <span className="text-[#ff4500] font-bold uppercase tracking-wider block mb-1">
-                ZONES DE LIVRAISON EXPRESS :
-              </span>
-              <span className="text-neutral-300 leading-relaxed">
-                {activeBranch.zonesCovered.join(" • ")}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-neutral-400 text-[11px] pt-1">
-              <span>SERVICE CONTINU : 11H00 – 00H00</span>
-              <span className="text-[#ff4500]">VEN/SAM : 02H00</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3">
-            <a
-              href={`https://wa.me/?text=Bonjour%20Texas%20GrillZ%20(${encodeURIComponent(
-                activeBranch.name
-              )})%20je%20souhaite%20commander`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 text-center font-plex-mono text-xs uppercase tracking-widest font-bold py-3.5 px-4 rounded-full bg-[#ff4500] hover:bg-[#e03d00] text-white transition-all shadow-[0_0_20px_rgba(255,69,0,0.4)]"
-            >
-              COMMANDER SUR WHATSAPP →
-            </a>
-            <button
-              type="button"
-              onClick={handleCloseDetail}
-              className="font-plex-mono text-xs uppercase tracking-widest py-3 px-4 rounded-full border border-white/20 hover:border-white text-neutral-300 transition-colors"
-            >
-              RETOUR
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Bottom Summary List (Accessibility & Desktop Fallback) ── */}
-      <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-4 max-w-4xl mx-auto">
-        {succursales.map((s) => (
-          <button
-            key={`pill-${s.id}`}
-            type="button"
-            onClick={() => handleSelectBranch(s.id)}
-            className={`font-plex-mono text-[11px] uppercase tracking-wider px-3 py-1 rounded-full border transition-all cursor-pointer ${
-              activeBranchId === s.id
-                ? "border-[#ff4500] text-[#ff4500] bg-[#ff4500]/10"
-                : "border-white/10 text-neutral-400 hover:text-white"
-            }`}
-          >
-            {s.name}
-          </button>
-        ))}
       </div>
     </section>
   );

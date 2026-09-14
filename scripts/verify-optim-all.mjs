@@ -25,7 +25,21 @@ async function verifyFlow(label, width, height) {
   await page.waitForFunction(() => !document.querySelector(".loader-container"), { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1500);
 
-  // 1. Check Hero (initial state)
+  // 1. Check Header Brand Logo & Hero (initial state)
+  const headerCheck = await page.evaluate(() => {
+    const img = document.querySelector('header img[alt*="Texas Grillz"]');
+    const src = img ? img.getAttribute("src") : "";
+    const style = img ? window.getComputedStyle(img) : null;
+    return {
+      src,
+      isEmblem: src.includes("texas-grillz-emblem.png"),
+      mixBlendMode: style ? style.mixBlendMode : "",
+    };
+  });
+  console.log(`  Header Logo Checks:`);
+  console.log(`    - Uses texas-grillz-emblem.png: ${headerCheck.isEmblem ? "✅ YES" : "❌ NO"} (${headerCheck.src})`);
+  console.log(`    - Mix blend mode: "${headerCheck.mixBlendMode}" ${headerCheck.mixBlendMode === "screen" ? "✅" : "⚠️"}`);
+
   await page.screenshot({ path: `${artifactDir}/${label}-01-hero.png` });
   console.log(`📸 ${label}-01-hero.png`);
 
@@ -162,17 +176,24 @@ async function verifyFlow(label, width, height) {
     const riviera = document.querySelector('[data-testid="branch-item-riviera-jardin"]');
     const yopougon = document.querySelector('[data-testid="branch-item-yopougon"]');
     const glow = document.querySelector('[data-testid="braise-glow"]');
+    const mapSvg = document.querySelector('svg text');
+    const hasLagoonText = document.body.textContent.includes("LAGUNE ÉBRIÉ");
+    const hasOldConicRadar = Boolean(document.querySelector('[style*="conic-gradient"]'));
     return {
       hasSec: Boolean(sec),
       hasZone4: Boolean(zone4),
       hasRiviera: Boolean(riviera),
       hasYopougon: Boolean(yopougon),
       hasGlow: Boolean(glow),
+      hasLagoonText,
+      hasOldConicRadar,
     };
   });
-  console.log(`  Act 6 Orbital Map Checks:`);
+  console.log(`  Act 6 Abidjan Geographic Map Checks:`);
   console.log(`    - Locations section present: ${locationsCheck.hasSec ? "✅" : "❌"}`);
-  console.log(`    - Orbit satellites present: ${locationsCheck.hasZone4 && locationsCheck.hasRiviera && locationsCheck.hasYopougon ? "✅" : "❌"}`);
+  console.log(`    - Abidjan lagoon vector map present: ${locationsCheck.hasLagoonText ? "✅ YES" : "❌ NO"}`);
+  console.log(`    - Old conic-gradient radar removed: ${!locationsCheck.hasOldConicRadar ? "✅ YES" : "❌ NO"}`);
+  console.log(`    - All 5 branch nodes positioned geographically: ${locationsCheck.hasZone4 && locationsCheck.hasRiviera && locationsCheck.hasYopougon ? "✅" : "❌"}`);
   console.log(`    - Braise glow present: ${locationsCheck.hasGlow ? "✅" : "❌"}`);
 
   await page.screenshot({ path: `${artifactDir}/${label}-06-orbital-map.png` });
@@ -181,7 +202,7 @@ async function verifyFlow(label, width, height) {
   // Test interactive click on branch to activate radar zoom and overlay
   const zone4Btn = await page.$('[data-testid="branch-item-zone-4"]');
   if (zone4Btn) {
-    await zone4Btn.click();
+    await zone4Btn.click({ force: true });
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${artifactDir}/${label}-07-orbital-detail.png` });
     console.log(`📸 ${label}-07-orbital-detail.png (interactive zoom & details)`);

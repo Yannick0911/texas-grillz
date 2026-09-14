@@ -107,7 +107,7 @@ function SwitcherModelInstance({
     if (typeof invalidate === "function") invalidate();
   }, [scale, initialY, groupRef, invalidate]);
 
-  return <primitive ref={groupRef} object={scene} />;
+  return <primitive ref={groupRef} object={scene} dispose={null} />;
 }
 
 interface SwitcherCanvasSceneProps {
@@ -281,11 +281,36 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       const g1 = model1Ref.current;
       const g2 = model2Ref.current;
 
+      // ── 3. Vertical Drop with Bounce (Separated Entry Animation) ──
+      let hasDropped = false;
+      let dropTrigger: ScrollTrigger | null = null;
+
       if (g0 && g1 && g2) {
-        // Initial placement
-        gsap.set(g0.position, { x: 0 });
+        // Initial placement: Burger Crunch suspended at y: 5 waiting for pin
+        gsap.set(g0.position, { x: 0, y: 5 });
         gsap.set(g1.position, { x: 15 });
         gsap.set(g2.position, { x: 15 });
+
+        dropTrigger = ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top top",
+          onEnter: () => {
+            if (!hasDropped && g0) {
+              hasDropped = true;
+              gsap.fromTo(
+                g0.position,
+                { y: 5 },
+                {
+                  y: -0.4,
+                  duration: 1.2,
+                  ease: "bounce.out",
+                  force3D: true,
+                  overwrite: "auto",
+                }
+              );
+            }
+          },
+        });
 
         // Phase 1 -> 2: Eject 0 to -15, Bring 1 from 15 to 0
         pinTl
@@ -335,6 +360,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       return () => {
         clipTrigger.kill();
         pinTl.kill();
+        if (dropTrigger) dropTrigger.kill();
       };
     },
     { scope: sectionRef, dependencies: [isAppReady] }

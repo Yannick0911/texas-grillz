@@ -154,5 +154,5 @@ export function FloatingDish({
     invalidate();
   });
 
-  return <primitive ref={groupRef} object={scene} />;
+  return <primitive ref={groupRef} object={scene} dispose={null} />;
 }

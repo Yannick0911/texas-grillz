@@ -240,9 +240,8 @@ export default function Home() {
       {/* ── Fixed Minimalist Brand Header ── */}
       <Header />
 
-      {!isAppReady && (
-        <Loader framesReady={framesReady} onReady={() => setIsAppReady(true)} />
-      )}
+      {/* ── Seamless Initial Preloader ── */}
+      <Loader framesReady={framesReady} onReady={() => setIsAppReady(true)} />
 
       {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
