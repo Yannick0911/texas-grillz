@@ -68,9 +68,9 @@ export function BraiseTitle({ text }: BraiseTitleProps) {
         className="absolute inset-0"
       >
         {reducedMotion ? (
-          <img src="/images/braise-poster.jpg" alt="" className="h-full w-full object-cover" />
+          <img src="/images/braise-poster.jpg" alt="" className="h-full w-full object-cover object-[50%_85%]" />
         ) : (
-          <video autoPlay muted loop playsInline className="h-full w-full object-cover">
+          <video autoPlay muted loop playsInline className="h-full w-full object-cover object-[50%_85%]">
             <source src="/loop-braise.mp4" type="video/mp4" />
           </video>
         )}
