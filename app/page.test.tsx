@@ -127,4 +127,15 @@ describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
     expect(annotations[1]).toHaveTextContent("Cheddar affiné fondant");
     expect(annotations[2]).toHaveTextContent("Bacon fumé croustillant");
   });
+
+  it("renders the Act 3 Menu Signature section", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByLabelText("Menu Signature")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-horizontal-track")).toBeInTheDocument();
+  });
 });

@@ -1,0 +1,208 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { menuItems, type MenuItem, type PriceVariant } from "@/lib/data/menu";
+import { useCart } from "@/lib/cart/CartContext";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+// Only dishes with real photos
+const FEATURED_ITEMS = menuItems.filter(
+  (item): item is MenuItem & { image: string } => Boolean(item.image)
+);
+
+function formatPrice(price: MenuItem["price"], locale: "fr" | "en"): string {
+  if (price === undefined) return "";
+  if (typeof price === "number") return `${price.toLocaleString("fr-FR")} FCFA`;
+  return price
+    .map(
+      (variant: PriceVariant) =>
+        `${variant.label[locale]}: ${variant.price.toLocaleString("fr-FR")} FCFA`
+    )
+    .join(" / ");
+}
+
+export function MenuHorizontal() {
+  const { locale, t } = useLanguage();
+  const { addItem } = useCart();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [addedItemId, setAddedItemId] = useState<string | null>(null);
+
+  const handleAddToCart = (item: MenuItem) => {
+    const defaultVariant = Array.isArray(item.price)
+      ? item.price[0].label.fr
+      : undefined;
+    addItem(item.id, defaultVariant);
+    setAddedItemId(item.id);
+    setTimeout(() => {
+      setAddedItemId((current) => (current === item.id ? null : current));
+    }, 1500);
+  };
+
+  useGSAP(
+    () => {
+      if (!sectionRef.current || !trackRef.current) return;
+
+      const itemsCount = FEATURED_ITEMS.length;
+      if (itemsCount <= 1) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=400%",
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Horizontal translation: convert vertical scroll into horizontal movement
+      tl.to(trackRef.current, {
+        xPercent: -100 * (itemsCount - 1),
+        ease: "none",
+      });
+
+      // Floating parallax movement on the dish images independent from the main axis
+      imageRefs.current.forEach((imgEl, idx) => {
+        if (!imgEl) return;
+        tl.to(
+          imgEl,
+          {
+            xPercent: idx % 2 === 0 ? 20 : -20,
+            yPercent: idx % 2 === 0 ? -10 : 10,
+            rotation: idx % 2 === 0 ? 8 : -8,
+            ease: "none",
+          },
+          0
+        );
+      });
+    },
+    { scope: sectionRef, dependencies: [] }
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-label="Menu Signature"
+      className="relative h-screen w-full overflow-hidden"
+      style={{ background: "#0a0a09" }}
+    >
+      {/* ── Subtitle / Act Label ─────────────────────────────────── */}
+      <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center gap-3 sm:left-16 sm:top-12">
+        <span className="h-2 w-2 rounded-full bg-[#ff5e1a] animate-pulse" />
+        <span className="font-plex-mono text-xs uppercase tracking-[0.3em] text-[#f4f4f0]/70">
+          ACTE 3 — SÉLECTION SIGNATURE
+        </span>
+      </div>
+
+      {/* ── Horizontal Track (width 100vw, items overflow freely) ─ */}
+      <div
+        ref={trackRef}
+        data-testid="menu-horizontal-track"
+        className="flex h-full w-screen will-change-transform"
+      >
+        {FEATURED_ITEMS.map((item, index) => {
+          const isAdded = addedItemId === item.id;
+          return (
+            <article
+              key={item.id}
+              aria-label={item.name[locale]}
+              data-testid={`menu-item-${item.id}`}
+              className="relative flex h-full w-screen shrink-0 items-center justify-between px-8 sm:px-16 md:px-24 overflow-hidden select-none"
+            >
+              {/* Giant watermark number */}
+              <span
+                aria-hidden="true"
+                className="font-clash pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-[32vw] font-bold text-white/[0.03] select-none leading-none z-0"
+              >
+                0{index + 1}
+              </span>
+
+              {/* Text composition (Anti-card, zero background, pure typography) */}
+              <div className="relative z-20 flex flex-col justify-center max-w-2xl">
+                <span className="font-plex-mono text-xs uppercase tracking-[0.25em] text-[#ff5e1a]">
+                  0{index + 1} / 0{FEATURED_ITEMS.length} — {item.category}
+                </span>
+
+                <h2
+                  className="font-clash text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold uppercase leading-[0.92] tracking-tighter mt-3"
+                  style={{ color: "#f4f4f0" }}
+                >
+                  {item.name[locale]}
+                </h2>
+
+                <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/60 max-w-xl mt-6 leading-relaxed">
+                  {item.description[locale]}
+                </p>
+
+                <div className="font-plex-mono text-lg sm:text-2xl text-[#f4f4f0] tracking-wider mt-6 font-medium">
+                  {formatPrice(item.price, locale)}
+                </div>
+
+                {/* Minimalist Add to Cart CTA */}
+                <div className="mt-8">
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(item)}
+                    aria-label={`${t.cart.addToCart} ${item.name[locale]}`}
+                    className="group relative inline-flex items-center gap-3 font-plex-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 py-3 px-6 rounded-full border border-white/20 hover:border-[#ff5e1a] backdrop-blur-sm cursor-pointer"
+                    style={{
+                      color: isAdded ? "#ff5e1a" : "#f4f4f0",
+                      borderColor: isAdded ? "#ff5e1a" : undefined,
+                    }}
+                  >
+                    <span>{isAdded ? "AJOUTÉ AU PANIER ✓" : t.cart.addToCart}</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Floating Dish Image (No frame, no border, floating in negative space) */}
+              <div
+                ref={(el) => {
+                  imageRefs.current[index] = el;
+                }}
+                data-testid={`menu-image-${item.id}`}
+                className="relative z-10 pointer-events-none hidden md:flex items-center justify-center shrink-0 w-[380px] lg:w-[480px] xl:w-[560px] aspect-square drop-shadow-[0_35px_50px_rgba(0,0,0,0.85)] filter"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.name[locale]}
+                  fill
+                  sizes="(max-width: 1024px) 380px, (max-width: 1280px) 480px, 560px"
+                  className="object-contain"
+                  priority={index === 0}
+                />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* ── Minimalist Bottom Progress Indicator ───────────────── */}
+      <div className="pointer-events-none absolute bottom-8 left-8 right-8 z-30 flex items-center justify-between sm:left-16 sm:right-16">
+        <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
+          SCROLL TO EXPLORE
+        </span>
+        <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
+          3 SIGNATURES
+        </span>
+      </div>
+    </section>
+  );
+}

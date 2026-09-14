@@ -7,6 +7,7 @@ import { Mesh, MeshStandardMaterial, type Group } from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -238,84 +239,89 @@ export default function Home() {
   }, { dependencies: [framesReady, drawFrame], scope: sectionRef });
 
   return (
-    <section
-      ref={sectionRef}
-      aria-label="Hero"
-      className="relative flex h-screen w-full items-center justify-center overflow-hidden"
-      style={{ background: "#0a0a09" }}
-    >
-      {/* ── H1 title (z-0) ──────────────────────────────────────── */}
-      <h1
-        ref={titleRef}
-        className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter"
-        style={{
-          fontSize: "clamp(3rem, 14vw, 18rem)",
-          lineHeight: 0.85,
-          color: "#f4f4f0",
-          zIndex: 0,
-        }}
+    <main className="relative w-full" style={{ background: "#0a0a09" }}>
+      <section
+        ref={sectionRef}
+        aria-label="Hero"
+        className="relative flex h-screen w-full items-center justify-center overflow-hidden"
+        style={{ background: "#0a0a09" }}
       >
-        TEXAS GRILLZ
-      </h1>
-
-      {/* ── 2D exploded-burger canvas (z-5, initially transparent) ─ */}
-      <div
-        ref={canvas2DRef}
-        data-testid="sequence-2d"
-        className="pointer-events-none absolute inset-0"
-        style={{ zIndex: 5, opacity: 0 }}
-      >
-        <canvas
-          ref={canvasRef}
-          aria-label="Burger éclaté, ingrédients séparés"
-          className="h-full w-full object-contain"
-        />
-      </div>
-
-      {/* ── 3D burger canvas (z-10) ────────────────────────────── */}
-      <div
-        ref={canvas3DRef}
-        aria-hidden="true"
-        data-testid="r3f-canvas-wrapper"
-        className="pointer-events-none absolute inset-0"
-        style={{ zIndex: 10 }}
-      >
-        <Canvas
-          dpr={[1, 1.5]}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [0, 0, 7], fov: 45 }}
-          frameloop="demand"
-        >
-          <ambientLight intensity={0.85} color="#fff4e0" />
-          <directionalLight position={[-3, 2, 5]} intensity={1.8} color="#ff4500" />
-          <directionalLight position={[2, 0, 4]} intensity={2.4} color="#fff4e0" />
-          <Suspense fallback={null}>
-            <HeroBurger3D
-              visibleRef={burger3DVisibleRef}
-              opacityRef={burger3DOpacityRef}
-            />
-          </Suspense>
-        </Canvas>
-      </div>
-
-      {/* ── Annotations (z-15, Phase C reveals) ───────────────── */}
-      {ANNOTATIONS.map((ann, i) => (
-        <div
-          key={ann.text}
-          ref={(el) => { annotationsRef.current[i] = el; }}
-          data-testid="annotation"
-          className="font-plex-mono pointer-events-none absolute text-xs tracking-widest uppercase sm:text-sm"
+        {/* ── H1 title (z-0) ──────────────────────────────────────── */}
+        <h1
+          ref={titleRef}
+          className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter"
           style={{
-            left: ann.x,
-            top: ann.y,
+            fontSize: "clamp(3rem, 14vw, 18rem)",
+            lineHeight: 0.85,
             color: "#f4f4f0",
-            opacity: 0,
-            zIndex: 15,
+            zIndex: 0,
           }}
         >
-          {ann.text}
+          TEXAS GRILLZ
+        </h1>
+
+        {/* ── 2D exploded-burger canvas (z-5, initially transparent) ─ */}
+        <div
+          ref={canvas2DRef}
+          data-testid="sequence-2d"
+          className="pointer-events-none absolute inset-0"
+          style={{ zIndex: 5, opacity: 0 }}
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label="Burger éclaté, ingrédients séparés"
+            className="h-full w-full object-contain"
+          />
         </div>
-      ))}
-    </section>
+
+        {/* ── 3D burger canvas (z-10) ────────────────────────────── */}
+        <div
+          ref={canvas3DRef}
+          aria-hidden="true"
+          data-testid="r3f-canvas-wrapper"
+          className="pointer-events-none absolute inset-0"
+          style={{ zIndex: 10 }}
+        >
+          <Canvas
+            dpr={[1, 1.5]}
+            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            camera={{ position: [0, 0, 7], fov: 45 }}
+            frameloop="demand"
+          >
+            <ambientLight intensity={0.85} color="#fff4e0" />
+            <directionalLight position={[-3, 2, 5]} intensity={1.8} color="#ff4500" />
+            <directionalLight position={[2, 0, 4]} intensity={2.4} color="#fff4e0" />
+            <Suspense fallback={null}>
+              <HeroBurger3D
+                visibleRef={burger3DVisibleRef}
+                opacityRef={burger3DOpacityRef}
+              />
+            </Suspense>
+          </Canvas>
+        </div>
+
+        {/* ── Annotations (z-15, Phase C reveals) ───────────────── */}
+        {ANNOTATIONS.map((ann, i) => (
+          <div
+            key={ann.text}
+            ref={(el) => { annotationsRef.current[i] = el; }}
+            data-testid="annotation"
+            className="font-plex-mono pointer-events-none absolute text-xs tracking-widest uppercase sm:text-sm"
+            style={{
+              left: ann.x,
+              top: ann.y,
+              color: "#f4f4f0",
+              opacity: 0,
+              zIndex: 15,
+            }}
+          >
+            {ann.text}
+          </div>
+        ))}
+      </section>
+
+      {/* ── Act 3: Anti-Card Horizontal Menu ───────────────────────── */}
+      <MenuHorizontal />
+    </main>
   );
 }
