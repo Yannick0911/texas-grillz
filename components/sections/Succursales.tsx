@@ -15,7 +15,16 @@ export function Succursales() {
   };
 
   return (
-    <section id="succursales" aria-label="Succursales" className="px-6 py-16">
+    // min-h-screen: GrillToPlate's `position: sticky` image needs a full
+    // viewport of scrollable distance after it releases to scroll fully out
+    // of view. Succursales + Footer previously totaled less than one
+    // viewport on common screen heights, stranding a slice of the sticky
+    // image pinned at the top of the page's last screen.
+    <section
+      id="succursales"
+      aria-label="Succursales"
+      className="flex min-h-screen flex-col justify-center px-6 py-16"
+    >
       <RevealHeading className="font-clash mb-6 text-2xl">
         {locale === "fr" ? "Nos 5 succursales à Abidjan" : "Our 5 locations in Abidjan"}
       </RevealHeading>
