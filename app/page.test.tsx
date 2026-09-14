@@ -159,4 +159,28 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(screen.getByTestId("climax-3d-canvas-wrapper")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /TEXAS MONSTER/i })).toBeInTheDocument();
   });
+
+  it("renders the Act 5 Chef Maxwell slicing section", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByRole("region", { name: /chef maxwell/i })).toBeInTheDocument();
+    expect(screen.getByTestId("chef-slice-top")).toBeInTheDocument();
+    expect(screen.getByTestId("chef-slice-bottom")).toBeInTheDocument();
+  });
+
+  it("renders the Act 6 Succursales Locations section", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByRole("region", { name: /succursales texas grillz/i })).toBeInTheDocument();
+    expect(screen.getByTestId("braise-glow")).toBeInTheDocument();
+    expect(screen.getByText("Zone 4 (Marcory)")).toBeInTheDocument();
+  });
 });

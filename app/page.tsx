@@ -9,6 +9,9 @@ import { Loader } from "@/components/ui/Loader";
 import { Storytelling } from "@/components/sections/Storytelling";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
 import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
+import { ChefMaxwell } from "@/components/sections/ChefMaxwell";
+import { Locations } from "@/components/sections/Locations";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -346,6 +349,15 @@ export default function Home() {
 
       {/* ── Act 4: Climax Burger 3D (Clip-Path Reveal + Heavy Drop + Mouse Tilt) ── */}
       <ClimaxBurger3D isAppReady={isAppReady} />
+
+      {/* ── Act 5: Chef Maxwell (Scroll-triggered Slicing) ────────── */}
+      <ChefMaxwell isAppReady={isAppReady} />
+
+      {/* ── Act 6: Succursales (Lueur de Braise & Hover Géant) ─────── */}
+      <Locations isAppReady={isAppReady} />
+
+      {/* ── Contextual Minimalist Custom Cursor ───────────────────── */}
+      <CustomCursor />
     </main>
   );
 }
