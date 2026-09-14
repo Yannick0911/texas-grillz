@@ -5,10 +5,12 @@ import { BurgerExplosion } from "@/components/sections/BurgerExplosion";
 import { Catalogue } from "@/components/sections/Catalogue";
 import { GrillToPlate } from "@/components/sections/GrillToPlate";
 import { Succursales } from "@/components/sections/Succursales";
+import { FloatingDishesLayer } from "@/components/three/FloatingDishesLayer";
 
 export default function Home() {
   return (
     <>
+      <FloatingDishesLayer />
       <Header />
       <main>
         <Hero />

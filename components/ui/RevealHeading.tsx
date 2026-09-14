@@ -13,7 +13,7 @@ export function RevealHeading({
   children,
   className,
 }: {
-  as?: ElementType;
+  as?: ElementType<{ className?: string; children?: ReactNode }>;
   children: ReactNode;
   className?: string;
 }) {
