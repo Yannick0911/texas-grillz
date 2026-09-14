@@ -85,6 +85,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           },
           ease: "none",
           duration: 1,
+          force3D: true,
         },
         0
       );
@@ -102,6 +103,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
               transformOrigin: "center right",
               ease: "none",
               duration: segmentDuration,
+              force3D: true,
             },
             0
           );
@@ -118,6 +120,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
               rotateY: idx === itemsCount - 1 ? 0 : -25,
               ease: "none",
               duration: segmentDuration * 1.5,
+              force3D: true,
             },
             startProgress
           );
@@ -163,6 +166,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             rotation: idx % 2 === 0 ? 6 : -6,
             ease: "none",
             duration: 1,
+            force3D: true,
           },
           0
         );

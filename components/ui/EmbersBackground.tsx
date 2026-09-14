@@ -40,8 +40,8 @@ export function EmbersBackground() {
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    // Ember particles pool
-    const PARTICLE_COUNT = 45;
+    // Ember particles pool — limited to 25 for extreme GPU/CPU efficiency
+    const PARTICLE_COUNT = 25;
     const particles: EmberParticle[] = [];
 
     const createParticle = (initialRandomY = false): EmberParticle => {
@@ -72,8 +72,10 @@ export function EmbersBackground() {
       // Static single draw for reduced motion preference
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
+        const px = Math.floor(p.x);
+        const py = Math.floor(p.y);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.arc(px, py, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.lightness}%, ${p.opacity * 0.7})`;
         ctx.fill();
       }
@@ -100,7 +102,7 @@ export function EmbersBackground() {
           if (p.opacity > 0.85) {
             p.opacity = 0.85;
             p.fadeSpeed = -Math.abs(p.fadeSpeed);
-          } else if (p.opacity * 1 < 0.15) {
+          } else if (p.opacity < 0.15) {
             p.opacity = 0.15;
             p.fadeSpeed = Math.abs(p.fadeSpeed);
           }
@@ -111,16 +113,20 @@ export function EmbersBackground() {
             continue;
           }
 
+          // Integer coordinates to eliminate canvas sub-pixel rasterization / anti-aliasing cost
+          const px = Math.floor(p.x);
+          const py = Math.floor(p.y);
+
           // Lightweight GPU-friendly draw: 2 fast concentric arcs without expensive shadowBlur
           // 1. Soft outer corona
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 1.8, 0, Math.PI * 2);
+          ctx.arc(px, py, p.radius * 1.8, 0, Math.PI * 2);
           ctx.fillStyle = `hsla(${p.hue}, 100%, 55%, ${p.opacity * 0.25})`;
           ctx.fill();
 
           // 2. Bright core
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.arc(px, py, p.radius, 0, Math.PI * 2);
           ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.lightness}%, ${p.opacity})`;
           ctx.fill();
         }

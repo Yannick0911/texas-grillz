@@ -44,5 +44,7 @@ describe("ChefMaxwell component (Act 5)", () => {
     expect(screen.getByText(/LA LOI DE LA BRAISE/i)).toBeInTheDocument();
     expect(screen.getByTestId("chef-slice-top")).toBeInTheDocument();
     expect(screen.getByTestId("chef-slice-bottom")).toBeInTheDocument();
+    expect(screen.getByTestId("chef-blade-flash")).toBeInTheDocument();
+    expect(screen.getByTestId("chef-blade-sparks")).toBeInTheDocument();
   });
 });

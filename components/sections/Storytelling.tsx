@@ -28,6 +28,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           {
             yPercent: 14,
             scale: 1.0,
+            force3D: true,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -50,11 +51,12 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
             opacity: 1,
             y: 0,
             duration: 1.2,
+            force3D: true,
             ease: "power3.out",
             scrollTrigger: {
               trigger: contentRef.current,
-              start: "top 75%",
-              end: "top 40%",
+              start: "top 85%",
+              end: "top 45%",
               scrub: 3.5,
               refreshPriority: 2,
               invalidateOnRefresh: true,
@@ -103,9 +105,15 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         ref={contentRef}
         className="relative z-10 mx-auto w-full max-w-6xl text-left will-change-[transform,opacity]"
       >
-        <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-6">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
-          <span>Acte 2.5 — La Règle d&apos;Abidjan</span>
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
+            <span>Acte 2.5 — La Règle d&apos;Abidjan</span>
+          </div>
+          <span className="hidden sm:inline text-white/30">•</span>
+          <span className="font-plex-mono text-xs uppercase tracking-widest text-neutral-300 font-medium">
+            « Quand la viande rencontre le vrai goût ! »
+          </span>
         </div>
 
         {/* Typographie Massive Asymétrique avec texte creux */}
@@ -117,19 +125,19 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           <span className="text-white/80">400 DEGRÉS. ZÉRO TRICHE.</span>
         </h2>
 
-        {/* Grille Asymétrique & Copywriting Percutant */}
+        {/* Grille Asymétrique & Copywriting Percutant avec Manifeste Officiel */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-neutral-300 font-sans text-base sm:text-lg leading-relaxed">
           <div className="md:col-span-7 space-y-6">
             <p className="border-l-2 border-[#ff4500] pl-5 text-white text-lg sm:text-2xl font-medium leading-snug">
-              À Babi, la braise ne pardonne rien.<br />
-              Pas d&apos;artifice. Pas de viande tiède.
+              Nous ne faisons pas que griller.<br />
+              Nous célébrons le choc thermique originel.
             </p>
-            <p className="font-satoshi text-neutral-300 text-base sm:text-lg">
-              24 heures de marinade brute dans nos épices sombres et ail sauvage écrasé. 
-              Puis la grille ardente. 
-              Le choc thermique scelle les sucs en une seconde. 
-              La croûte craque. Le cœur reste fondant. 
-              Le parfum du bois dur d&apos;ébène fait le reste.
+            <p className="font-satoshi text-neutral-300 text-base sm:text-lg leading-relaxed">
+              Nous ne faisons pas que griller la viande : nous révélons son âme. 
+              24 heures de marinade brute dans nos épices sombres et ail sauvage écrasé, 
+              puis la grille ardente chauffée au bois dur d&apos;ébène. 
+              Le feu scelle les sucs en un souffle. La croûte crépite, le cœur s&apos;attendrit.
+              Ici, chaque braise obéit à une seule exigence : le vrai goût, sans compromis.
             </p>
           </div>
 

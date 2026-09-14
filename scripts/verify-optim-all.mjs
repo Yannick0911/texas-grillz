@@ -149,6 +149,44 @@ async function verifyFlow(label, width, height) {
   await page.screenshot({ path: `${artifactDir}/${label}-05-chef-maxwell.png` });
   console.log(`📸 ${label}-05-chef-maxwell.png`);
 
+  // Scroll into Act 6 Locations (Orbital Map)
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(80);
+  }
+  await page.waitForTimeout(800);
+
+  const locationsCheck = await page.evaluate(() => {
+    const sec = document.querySelector('section[aria-label="Succursales Texas Grillz"]');
+    const zone4 = document.querySelector('[data-testid="branch-item-zone-4"]');
+    const riviera = document.querySelector('[data-testid="branch-item-riviera-jardin"]');
+    const yopougon = document.querySelector('[data-testid="branch-item-yopougon"]');
+    const glow = document.querySelector('[data-testid="braise-glow"]');
+    return {
+      hasSec: Boolean(sec),
+      hasZone4: Boolean(zone4),
+      hasRiviera: Boolean(riviera),
+      hasYopougon: Boolean(yopougon),
+      hasGlow: Boolean(glow),
+    };
+  });
+  console.log(`  Act 6 Orbital Map Checks:`);
+  console.log(`    - Locations section present: ${locationsCheck.hasSec ? "✅" : "❌"}`);
+  console.log(`    - Orbit satellites present: ${locationsCheck.hasZone4 && locationsCheck.hasRiviera && locationsCheck.hasYopougon ? "✅" : "❌"}`);
+  console.log(`    - Braise glow present: ${locationsCheck.hasGlow ? "✅" : "❌"}`);
+
+  await page.screenshot({ path: `${artifactDir}/${label}-06-orbital-map.png` });
+  console.log(`📸 ${label}-06-orbital-map.png`);
+
+  // Test interactive click on branch to activate radar zoom and overlay
+  const zone4Btn = await page.$('[data-testid="branch-item-zone-4"]');
+  if (zone4Btn) {
+    await zone4Btn.click();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${artifactDir}/${label}-07-orbital-detail.png` });
+    console.log(`📸 ${label}-07-orbital-detail.png (interactive zoom & details)`);
+  }
+
   await ctx.close();
 }
 

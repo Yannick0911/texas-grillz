@@ -20,16 +20,18 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
   const topImageRef = useRef<HTMLDivElement>(null);
   const bottomImageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
+  const sparksRef = useRef<SVGSVGElement>(null);
 
   useGSAP(
     () => {
       if (!isAppReady || !sectionRef.current || !topSliceRef.current || !bottomSliceRef.current) return;
 
-      // ── Scroll-triggered Slicing with Depth Parallax ──
+      // ── Scroll-triggered Slicing with Depth Parallax & Blade Flash ──
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 65%",
+          start: "top 80%",
           end: "bottom 35%",
           scrub: 3.5,
           refreshPriority: 0,
@@ -42,6 +44,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         topSliceRef.current,
         {
           yPercent: -42,
+          force3D: true,
           ease: "power2.inOut",
         },
         0
@@ -52,6 +55,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         bottomSliceRef.current,
         {
           yPercent: 42,
+          force3D: true,
           ease: "power2.inOut",
         },
         0
@@ -62,8 +66,35 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           [topImageRef.current, bottomImageRef.current],
           { scale: 1.0 },
-          { scale: 1.15, ease: "power2.inOut" },
+          { scale: 1.15, force3D: true, ease: "power2.inOut" },
           0
+        );
+      }
+
+      // Incandescent Blade Flash & Sparks burst at the precise moment of incision
+      if (flashRef.current) {
+        tl.fromTo(
+          flashRef.current,
+          { scaleX: 0.1, scaleY: 0.2, opacity: 0 },
+          { scaleX: 1.6, scaleY: 3.0, opacity: 1, force3D: true, ease: "power4.inOut", duration: 0.12 },
+          0
+        ).to(
+          flashRef.current,
+          { scaleX: 2.2, scaleY: 0.1, opacity: 0, force3D: true, ease: "power2.out", duration: 0.28 },
+          0.12
+        );
+      }
+
+      if (sparksRef.current) {
+        tl.fromTo(
+          sparksRef.current,
+          { scale: 0.3, opacity: 0 },
+          { scale: 1.5, opacity: 1, force3D: true, ease: "power3.out", duration: 0.15 },
+          0
+        ).to(
+          sparksRef.current,
+          { scale: 2.5, opacity: 0, force3D: true, ease: "power2.in", duration: 0.25 },
+          0.15
         );
       }
 
@@ -72,7 +103,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           textRef.current,
           { y: 50, scale: 0.88, opacity: 0.3 },
-          { y: -30, scale: 1.06, opacity: 1, ease: "power1.out" },
+          { y: -30, scale: 1.06, opacity: 1, force3D: true, ease: "power1.out" },
           0
         );
       }
@@ -178,6 +209,34 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           {/* Laser incandescent blade cut edge */}
           <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
+
+        {/* ── Blade Incision Thermal Flash & Sparks Layer (z-30) ── */}
+        <div
+          ref={flashRef}
+          data-testid="chef-blade-flash"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-0 right-0 z-30 -translate-y-1/2 flex items-center justify-center opacity-0 will-change-[transform,opacity]"
+        >
+          {/* Intense horizontal blade light beam */}
+          <div className="h-2 sm:h-3 w-full bg-gradient-to-r from-transparent via-white to-transparent shadow-[0_0_35px_#ff4500,0_0_70px_#ffffff]" />
+        </div>
+
+        <svg
+          ref={sparksRef}
+          data-testid="chef-blade-sparks"
+          aria-hidden="true"
+          viewBox="-150 -60 300 120"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 h-28 w-80 sm:h-36 sm:w-96 overflow-visible opacity-0 will-change-[transform,opacity]"
+        >
+          <line x1="-80" y1="0" x2="-140" y2="-25" stroke="#ff8c00" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="-50" y1="0" x2="-95" y2="35" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+          <line x1="-20" y1="0" x2="-45" y2="-45" stroke="#ff4500" strokeWidth="3" strokeLinecap="round" />
+          <line x1="0" y1="0" x2="0" y2="-55" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+          <line x1="20" y1="0" x2="45" y2="45" stroke="#ff4500" strokeWidth="3" strokeLinecap="round" />
+          <line x1="50" y1="0" x2="95" y2="-35" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+          <line x1="80" y1="0" x2="140" y2="25" stroke="#ff8c00" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="0" cy="0" r="14" fill="#ffffff" filter="drop-shadow(0 0 12px #ff4500)" />
+        </svg>
       </div>
     </section>
   );

@@ -194,6 +194,6 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
 
     expect(screen.getByRole("region", { name: /succursales texas grillz/i })).toBeInTheDocument();
     expect(screen.getByTestId("braise-glow")).toBeInTheDocument();
-    expect(screen.getByText("Zone 4 (Marcory)")).toBeInTheDocument();
+    expect(screen.getByTestId("branch-item-zone-4")).toBeInTheDocument();
   });
 });

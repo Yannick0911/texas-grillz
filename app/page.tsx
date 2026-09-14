@@ -149,6 +149,7 @@ export default function Home() {
           scale: 2.0,
           rotate: 15,
           duration: 1.5,
+          force3D: true,
           ease: "power3.out",
         }
       );
@@ -160,6 +161,7 @@ export default function Home() {
           opacity: 1,
           y: 0,
           duration: 1.5,
+          force3D: true,
           ease: "power3.out",
           delay: 0.1,
         }
@@ -170,7 +172,7 @@ export default function Home() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=250%",
+          end: "+=200%",
           pin: true,
           pinSpacing: true,
           scrub: 3.5,
@@ -183,7 +185,7 @@ export default function Home() {
             if (titleRef.current) {
               const titleP = Math.min(1, p / 0.6);
               titleRef.current.style.opacity = String(1 - titleP * 0.7);
-              titleRef.current.style.transform = `translateY(${-45 * titleP}px)`;
+              titleRef.current.style.transform = `translate3d(0, ${-45 * titleP}px, 0)`;
             }
 
             // Scrub frames from 0 to 44 across scroll
@@ -208,12 +210,12 @@ export default function Home() {
 
               if (textEl) {
                 textEl.style.opacity = String(localProgress);
-                textEl.style.transform = `translateY(${currentShiftY}px)`;
+                textEl.style.transform = `translate3d(0, ${currentShiftY}px, 0)`;
               }
 
               if (svgGroupEl) {
                 svgGroupEl.style.opacity = String(localProgress);
-                svgGroupEl.style.transform = `translateY(${currentShiftY}px)`;
+                svgGroupEl.style.transform = `translate3d(0, ${currentShiftY}px, 0)`;
               }
             });
           },
@@ -271,19 +273,26 @@ export default function Home() {
           />
         </div>
 
-        {/* Giant H1 Title: z-10 (Over the 2D burger explosion) ──── */}
-        <h1
+        {/* Giant H1 Title + Official Slogan: z-10 (Over the 2D burger explosion) ──── */}
+        <div
           ref={titleRef}
-          className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter will-change-[transform,opacity]"
-          style={{
-            fontSize: "clamp(3rem, 14vw, 18rem)",
-            lineHeight: 0.85,
-            color: "#f4f4f0",
-            zIndex: 10,
-          }}
+          className="pointer-events-none select-none z-10 flex flex-col items-center text-center will-change-[transform,opacity]"
         >
-          TEXAS GRILLZ
-        </h1>
+          <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4 flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
+            Quand la viande rencontre le vrai goût !
+          </span>
+          <h1
+            className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter"
+            style={{
+              fontSize: "clamp(3rem, 14vw, 18rem)",
+              lineHeight: 0.85,
+              color: "#f4f4f0",
+            }}
+          >
+            TEXAS GRILLZ
+          </h1>
+        </div>
 
         {/* ── Dynamic SVG Annotations Layer (z-15) ───────────── */}
         <svg
