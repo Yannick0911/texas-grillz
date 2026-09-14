@@ -22,22 +22,24 @@ function HeroBurger3D() {
     const group = groupRef.current;
     if (!group) return;
 
-    group.scale.setScalar(3.2);
-    group.position.set(0, -0.15, 0);
+    group.scale?.setScalar(2.5);
+    group.position?.set(0, -0.3, 0);
 
     // The .glb models ship without baked lighting — set up transparency on
     // every standard material so we can layer above the title cleanly.
-    group.traverse((child) => {
-      if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-        child.material.transparent = true;
-      }
-    });
+    if (typeof group.traverse === "function") {
+      group.traverse((child) => {
+        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
+          child.material.transparent = true;
+        }
+      });
+    }
 
     invalidate();
   }, [invalidate]);
 
   useFrame((_, delta) => {
-    if (!groupRef.current) return;
+    if (!groupRef.current?.rotation) return;
     groupRef.current.rotation.y += delta * 0.1;
     invalidate();
   });
@@ -76,7 +78,7 @@ export default function Home() {
         <Canvas
           dpr={[1, 1.5]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [0, 0, 5], fov: 45 }}
+          camera={{ position: [0, 0, 7], fov: 45 }}
           frameloop="demand"
         >
           <ambientLight intensity={0.85} color="#fff4e0" />
