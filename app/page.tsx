@@ -91,11 +91,11 @@ export default function Home() {
       // ── 1. Hero Entrance Animation (smooth float & fade) ──
       gsap.fromTo(
         canvas2DRef.current,
-        { opacity: 0, y: 50, scale: 2.2, rotate: 15 },
+        { opacity: 0, y: 50, scale: 1.8, rotate: 15 },
         {
           opacity: 1,
           y: 0,
-          scale: 2.5,
+          scale: 2.0,
           rotate: 15,
           duration: 1.5,
           ease: "power3.out",
@@ -119,10 +119,10 @@ export default function Home() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=400%",
+          end: "+=250%",
           pin: true,
           pinSpacing: true,
-          scrub: 0.6,
+          scrub: 1.5,
           refreshPriority: 3,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -178,18 +178,19 @@ export default function Home() {
         className="relative flex h-screen w-full items-center justify-center overflow-hidden"
         style={{ background: "#0a0a09" }}
       >
-        {/* 2D Sequence Background Container: z-1, scale 2.5 (massif), rotate 15deg, radial gradient mask */}
+        {/* 2D Sequence Background Container: z-1, scale 2.0, rotate 15deg, tightened ellipse gradient mask */}
         <div
           ref={canvas2DRef}
           data-testid="sequence-2d"
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
           style={{
             zIndex: 1,
-            transform: "scale(2.5) rotate(15deg)",
+            transform: "scale(2.0) rotate(15deg)",
+            filter: "contrast(1.15) saturate(1.1)",
             maskImage:
-              "radial-gradient(circle at center, black 40%, transparent 80%)",
+              "radial-gradient(ellipse at center, black 10%, transparent 60%)",
             WebkitMaskImage:
-              "radial-gradient(circle at center, black 40%, transparent 80%)",
+              "radial-gradient(ellipse at center, black 10%, transparent 60%)",
           }}
         >
           <canvas

@@ -128,7 +128,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         trigger: sectionRef.current,
         start: "top bottom",
         end: "top top",
-        scrub: 0.5,
+        scrub: 1.5,
         refreshPriority: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -141,15 +141,28 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         },
       });
 
-      // ── 2. Master Pinned Climax Timeline (Heavy 3D drop + text reveal) ──
+      // ── 2. Early Drop Animation Trigger (starts as soon as section reaches top 80%) ──
+      const dropTrigger = ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top 80%",
+        end: () => `+=${window.innerHeight * 0.8 + window.innerHeight * 1.4}`,
+        scrub: 1.5,
+        refreshPriority: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          dropProgressRef.current = self.progress;
+        },
+      });
+
+      // ── 3. Master Pinned Climax Timeline (Lock position + typography reveal) ──
       const pinTl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=220%",
+          end: "+=180%",
           pin: true,
           pinSpacing: true,
-          scrub: 0.7,
+          scrub: 1.5,
           refreshPriority: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -167,13 +180,9 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               );
             }
 
-            // Drop animation (0.0 -> 0.65)
-            const dropP = Math.max(0, Math.min(1, p / 0.65));
-            dropProgressRef.current = dropP;
-
-            // Text content reveal (0.30 -> 0.80)
+            // Fast, punchy text content reveal (0.10 -> 0.65)
             if (textContentRef.current) {
-              const textP = Math.max(0, Math.min(1, (p - 0.3) / 0.5));
+              const textP = Math.max(0, Math.min(1, (p - 0.1) / 0.55));
               textContentRef.current.style.opacity = String(textP);
               textContentRef.current.style.transform = `translateY(${25 * (1 - textP)}px)`;
             }
@@ -183,6 +192,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
 
       return () => {
         clipTrigger.kill();
+        dropTrigger.kill();
         pinTl.kill();
       };
     },
@@ -194,7 +204,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       ref={sectionRef}
       aria-label="Climax Burger 3D"
       onPointerMove={handlePointerMove}
-      className="relative h-screen w-full overflow-hidden select-none"
+      className="relative h-screen w-full overflow-hidden select-none -mt-[15vh]"
       style={{ background: "#0a0a09" }}
     >
       {/* ── Circular Clip-path Transition Wrapper ───────────────── */}
