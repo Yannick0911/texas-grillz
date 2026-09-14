@@ -13,9 +13,10 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Only dishes with real photos
+// Dishes with photos, excluding Texas Monster Burger which is reserved for Act 4 Climax
 const FEATURED_ITEMS = menuItems.filter(
-  (item): item is MenuItem & { image: string } => Boolean(item.image)
+  (item): item is MenuItem & { image: string } =>
+    Boolean(item.image) && item.id !== "texas-monster-burger"
 );
 
 function formatPrice(price: MenuItem["price"], locale: "fr" | "en"): string {
@@ -34,6 +35,7 @@ export function MenuHorizontal() {
   const { addItem } = useCart();
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const articleRefs = useRef<(HTMLElement | null)[]>([]);
   const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
 
@@ -59,7 +61,7 @@ export function MenuHorizontal() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=400%",
+          end: "+=300%",
           pin: true,
           scrub: 0.8,
           invalidateOnRefresh: true,
@@ -72,15 +74,46 @@ export function MenuHorizontal() {
         ease: "none",
       });
 
-      // Floating parallax movement on the dish images independent from the main axis
+      // 3D Coverflow rotateY effect based on scroll progression
+      articleRefs.current.forEach((art, idx) => {
+        if (!art) return;
+        if (idx === 0) {
+          // Panel 0: Starts facing camera (0deg) and rotates away (-25deg)
+          tl.to(
+            art,
+            {
+              rotateY: -25,
+              transformOrigin: "center right",
+              ease: "none",
+            },
+            0
+          );
+        } else if (idx === 1) {
+          // Panel 1: Starts angled (25deg) and rotates to face camera (0deg)
+          tl.fromTo(
+            art,
+            {
+              rotateY: 25,
+              transformOrigin: "center left",
+            },
+            {
+              rotateY: 0,
+              ease: "none",
+            },
+            0
+          );
+        }
+      });
+
+      // Floating parallax on images independent of the main translation
       imageRefs.current.forEach((imgEl, idx) => {
         if (!imgEl) return;
         tl.to(
           imgEl,
           {
-            xPercent: idx % 2 === 0 ? 20 : -20,
-            yPercent: idx % 2 === 0 ? -10 : 10,
-            rotation: idx % 2 === 0 ? 8 : -8,
+            xPercent: idx % 2 === 0 ? 15 : -15,
+            yPercent: idx % 2 === 0 ? -8 : 8,
+            rotation: idx % 2 === 0 ? 6 : -6,
             ease: "none",
           },
           0
@@ -95,7 +128,10 @@ export function MenuHorizontal() {
       ref={sectionRef}
       aria-label="Menu Signature"
       className="relative h-screen w-full overflow-hidden"
-      style={{ background: "#0a0a09" }}
+      style={{
+        background: "#0a0a09",
+        perspective: "1400px",
+      }}
     >
       {/* ── Subtitle / Act Label ─────────────────────────────────── */}
       <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center gap-3 sm:left-16 sm:top-12">
@@ -105,20 +141,25 @@ export function MenuHorizontal() {
         </span>
       </div>
 
-      {/* ── Horizontal Track (width 100vw, items overflow freely) ─ */}
+      {/* ── Horizontal Track with 3D Preservation ───────────────── */}
       <div
         ref={trackRef}
         data-testid="menu-horizontal-track"
         className="flex h-full w-screen will-change-transform"
+        style={{ transformStyle: "preserve-3d" }}
       >
         {FEATURED_ITEMS.map((item, index) => {
           const isAdded = addedItemId === item.id;
           return (
             <article
               key={item.id}
+              ref={(el) => {
+                articleRefs.current[index] = el;
+              }}
               aria-label={item.name[locale]}
               data-testid={`menu-item-${item.id}`}
-              className="relative flex h-full w-screen shrink-0 items-center justify-between px-8 sm:px-16 md:px-24 overflow-hidden select-none"
+              className="relative flex h-full w-screen shrink-0 items-center justify-between px-8 sm:px-16 md:px-24 overflow-hidden select-none will-change-transform"
+              style={{ transformStyle: "preserve-3d" }}
             >
               {/* Giant watermark number */}
               <span
@@ -172,20 +213,20 @@ export function MenuHorizontal() {
                 </div>
               </div>
 
-              {/* Floating Dish Image (No frame, no border, floating in negative space) */}
+              {/* Floating Dish Image with Screen/Lighten Blend Mode */}
               <div
                 ref={(el) => {
                   imageRefs.current[index] = el;
                 }}
                 data-testid={`menu-image-${item.id}`}
-                className="relative z-10 pointer-events-none hidden md:flex items-center justify-center shrink-0 w-[380px] lg:w-[480px] xl:w-[560px] aspect-square drop-shadow-[0_35px_50px_rgba(0,0,0,0.85)] filter"
+                className="relative z-10 pointer-events-none hidden md:flex items-center justify-center shrink-0 w-[380px] lg:w-[480px] xl:w-[560px] aspect-square filter"
               >
                 <Image
                   src={item.image}
                   alt={item.name[locale]}
                   fill
                   sizes="(max-width: 1024px) 380px, (max-width: 1280px) 480px, 560px"
-                  className="object-contain"
+                  className="object-contain mix-blend-screen"
                   priority={index === 0}
                 />
               </div>
@@ -200,7 +241,7 @@ export function MenuHorizontal() {
           SCROLL TO EXPLORE
         </span>
         <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-          3 SIGNATURES
+          2 SIGNATURES
         </span>
       </div>
     </section>

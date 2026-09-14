@@ -1,0 +1,116 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Providers } from "@/components/Providers";
+import { useCart } from "@/lib/cart/CartContext";
+import { ClimaxBurger3D } from "./ClimaxBurger3D";
+
+const mockState = { invalidate: vi.fn() };
+
+vi.mock("@react-three/fiber", () => ({
+  Canvas: ({ children }: { children?: React.ReactNode }) => (
+    <div data-testid="climax-r3f-canvas">{children}</div>
+  ),
+  useThree: (selector?: (s: typeof mockState) => unknown) =>
+    typeof selector === "function" ? selector(mockState) : mockState,
+  useFrame: vi.fn(),
+}));
+
+vi.mock("@react-three/drei", () => ({
+  useGLTF: Object.assign(vi.fn(() => ({ scene: {} })), {
+    preload: vi.fn(),
+  }),
+}));
+
+vi.mock("gsap", () => {
+  const tl = {
+    kill: vi.fn(),
+    to: vi.fn().mockReturnThis(),
+    from: vi.fn().mockReturnThis(),
+    fromTo: vi.fn().mockReturnThis(),
+    scrollTrigger: null,
+  };
+  return {
+    default: {
+      registerPlugin: vi.fn(),
+      timeline: vi.fn(() => tl),
+      to: vi.fn(),
+      from: vi.fn(),
+      set: vi.fn(),
+      ticker: {
+        add: vi.fn(),
+        remove: vi.fn(),
+        lagSmoothing: vi.fn(),
+      },
+    },
+  };
+});
+
+vi.mock("gsap/ScrollTrigger", () => ({
+  ScrollTrigger: {
+    create: vi.fn(() => ({ kill: vi.fn() })),
+    refresh: vi.fn(),
+  },
+}));
+
+vi.mock("@gsap/react", () => ({
+  useGSAP: vi.fn(),
+}));
+
+function CartProbe() {
+  const { totalQuantity } = useCart();
+  return <div data-testid="cart-total">{totalQuantity()}</div>;
+}
+
+function renderClimax() {
+  return render(
+    <Providers>
+      <CartProbe />
+      <ClimaxBurger3D />
+    </Providers>
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
+  it("renders the Climax Burger section with clip wrapper and watermark", () => {
+    renderClimax();
+
+    expect(screen.getByLabelText("Climax Burger 3D")).toBeInTheDocument();
+    expect(screen.getByTestId("climax-clip-wrapper")).toBeInTheDocument();
+    expect(screen.getByText("MONSTER")).toBeInTheDocument();
+  });
+
+  it("renders the 3D canvas wrapper for the burger", () => {
+    renderClimax();
+
+    expect(screen.getByTestId("climax-3d-canvas-wrapper")).toBeInTheDocument();
+    expect(screen.getByTestId("climax-r3f-canvas")).toBeInTheDocument();
+  });
+
+  it("renders the Texas Monster title, act badge and price", () => {
+    renderClimax();
+
+    expect(screen.getByText(/ACTE 4 — LE CLIMAX/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /TEXAS MONSTER/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText("6 500 FCFA")).toBeInTheDocument();
+  });
+
+  it("adds the Texas Monster burger to the cart on button click", () => {
+    renderClimax();
+
+    const probe = screen.getByTestId("cart-total");
+    expect(probe).toHaveTextContent("0");
+
+    const orderButton = screen.getByRole("button", {
+      name: /Commander le Texas Monster Burger/i,
+    });
+    fireEvent.click(orderButton);
+
+    expect(probe).toHaveTextContent("1");
+  });
+});

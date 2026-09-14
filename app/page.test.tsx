@@ -73,8 +73,8 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
-describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
-  it("renders the Hero section with TEXAS GRILLZ title", () => {
+describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
+  it("renders the Hero section with TEXAS GRILLZ title and NO 3D canvas in Hero", () => {
     render(
       <Providers>
         <Home />
@@ -86,20 +86,12 @@ describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
 
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveTextContent("TEXAS GRILLZ");
+
+    // Hero 3D canvas wrapper must NOT be in the Hero
+    expect(screen.queryByTestId("r3f-canvas-wrapper")).not.toBeInTheDocument();
   });
 
-  it("renders the 3D canvas wrapper", () => {
-    render(
-      <Providers>
-        <Home />
-      </Providers>
-    );
-
-    expect(screen.getByTestId("r3f-canvas-wrapper")).toBeInTheDocument();
-    expect(screen.getByTestId("r3f-canvas")).toBeInTheDocument();
-  });
-
-  it("renders the 2D sequence container (initially invisible)", () => {
+  it("renders the 2D background sequence container with mask-image and scale", () => {
     render(
       <Providers>
         <Home />
@@ -108,10 +100,11 @@ describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
 
     const seq2D = screen.getByTestId("sequence-2d");
     expect(seq2D).toBeInTheDocument();
-    expect(seq2D.style.opacity).toBe("0");
+    expect(seq2D.style.transform).toContain("scale(1.5)");
+    expect(seq2D.style.maskImage).toContain("radial-gradient");
   });
 
-  it("renders all 3 ingredient annotations (initially invisible)", () => {
+  it("renders all 3 ingredient annotations", () => {
     render(
       <Providers>
         <Home />
@@ -120,15 +113,12 @@ describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
 
     const annotations = screen.getAllByTestId("annotation");
     expect(annotations).toHaveLength(3);
-    for (const ann of annotations) {
-      expect(ann.style.opacity).toBe("0");
-    }
     expect(annotations[0]).toHaveTextContent("Double steak haché 180 g");
     expect(annotations[1]).toHaveTextContent("Cheddar affiné fondant");
     expect(annotations[2]).toHaveTextContent("Bacon fumé croustillant");
   });
 
-  it("renders the Act 3 Menu Signature section", () => {
+  it("renders the Act 3 Menu Signature section with exactly 2 items", () => {
     render(
       <Providers>
         <Home />
@@ -137,5 +127,20 @@ describe("Home page (Awwwards Reboot — Acts 1 & 2)", () => {
 
     expect(screen.getByLabelText("Menu Signature")).toBeInTheDocument();
     expect(screen.getByTestId("menu-horizontal-track")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-item-poulet-braise-texas")).toBeInTheDocument();
+    expect(screen.getByTestId("menu-item-travers-porc-fume")).toBeInTheDocument();
+    expect(screen.queryByTestId("menu-item-texas-monster-burger")).not.toBeInTheDocument();
+  });
+
+  it("renders the Act 4 Climax Burger 3D section", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByLabelText("Climax Burger 3D")).toBeInTheDocument();
+    expect(screen.getByTestId("climax-3d-canvas-wrapper")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /TEXAS MONSTER/i })).toBeInTheDocument();
   });
 });

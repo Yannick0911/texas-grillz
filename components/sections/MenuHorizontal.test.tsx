@@ -66,7 +66,7 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     expect(screen.getByText(/ACTE 3 — SÉLECTION SIGNATURE/i)).toBeInTheDocument();
   });
 
-  it("renders the 3 featured dishes with images", () => {
+  it("renders the 2 featured dishes with images (excluding Texas Monster Burger)", () => {
     renderMenuHorizontal();
 
     expect(
@@ -76,8 +76,8 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
       screen.getByTestId("menu-item-travers-porc-fume")
     ).toBeInTheDocument();
     expect(
-      screen.getByTestId("menu-item-texas-monster-burger")
-    ).toBeInTheDocument();
+      screen.queryByTestId("menu-item-texas-monster-burger")
+    ).not.toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", { name: /Poulet Braisé Texas/i })
@@ -86,20 +86,18 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
       screen.getByRole("heading", { name: /Travers de Porc Fumé/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: /Texas Monster Burger/i })
-    ).toBeInTheDocument();
+      screen.queryByRole("heading", { name: /Texas Monster Burger/i })
+    ).not.toBeInTheDocument();
   });
 
-  it("renders the prices for all 3 featured items", () => {
+  it("renders the prices for the 2 featured items", () => {
     renderMenuHorizontal();
 
     const poulet = screen.getByTestId("menu-item-poulet-braise-texas");
     const ribs = screen.getByTestId("menu-item-travers-porc-fume");
-    const burger = screen.getByTestId("menu-item-texas-monster-burger");
 
     expect(within(poulet).getByText(/3\s?500.*6\s?500.*FCFA/i)).toBeInTheDocument();
     expect(within(ribs).getByText(/7\s?500 FCFA/i)).toBeInTheDocument();
-    expect(within(burger).getByText(/6\s?500 FCFA/i)).toBeInTheDocument();
   });
 
   it("adds a dish to the cart when clicking the minimalist add button", () => {
@@ -111,18 +109,19 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
     const addButtons = screen.getAllByRole("button", {
       name: /ajouter au panier/i,
     });
-    expect(addButtons).toHaveLength(3);
+    expect(addButtons).toHaveLength(2);
 
-    // Click on Texas Monster Burger add button
-    fireEvent.click(addButtons[2]);
+    // Click on ribs add button
+    fireEvent.click(addButtons[1]);
 
     expect(probe).toHaveTextContent("1");
   });
 
-  it("renders floating image containers with the correct images", () => {
+  it("renders floating image containers with mix-blend-screen", () => {
     renderMenuHorizontal();
 
-    const burgerImg = screen.getByAltText(/Texas Monster Burger/i);
-    expect(burgerImg).toBeInTheDocument();
+    const chickenImg = screen.getByAltText(/Poulet Braisé Texas/i);
+    expect(chickenImg).toBeInTheDocument();
+    expect(chickenImg.className).toContain("mix-blend-screen");
   });
 });

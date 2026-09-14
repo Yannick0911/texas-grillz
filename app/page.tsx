@@ -1,15 +1,15 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import { Mesh, MeshStandardMaterial, type Group } from "three";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
+import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -18,102 +18,22 @@ const FRAME_COUNT = 45;
 const frameUrl = (i: number) =>
   `/sequence-burger-alpha/burger_${String(i).padStart(3, "0")}.webp`;
 
-// Scroll phases (fraction of master ScrollTrigger progress 0–1)
-const PHASE_A_END = 0.15; // 3D fade-out + title exit
-const PHASE_B_END = 0.80; // 2D frame scrub
-// Phase C = 0.80–1.0  : 2D frozen + annotation reveals
-
-// Preload the burger GLB
-useGLTF.preload("/models/texas-monster-burger.glb");
-
-// Ingredient annotations that appear in the negative space during Phase C
+// Ingredient annotations appearing behind / around the title during max explosion
 const ANNOTATIONS = [
-  { text: "Double steak haché 180 g", x: "8%", y: "30%" },
-  { text: "Cheddar affiné fondant", x: "78%", y: "22%" },
-  { text: "Bacon fumé croustillant", x: "10%", y: "68%" },
+  { text: "Double steak haché 180 g", x: "8%", y: "28%" },
+  { text: "Cheddar affiné fondant", x: "76%", y: "22%" },
+  { text: "Bacon fumé croustillant", x: "12%", y: "72%" },
 ];
 
 // ---------------------------------------------------------------------------
-// HeroBurger3D — idle rotation, scroll-driven opacity via imperative ref
-// ---------------------------------------------------------------------------
-interface HeroBurger3DProps {
-  visibleRef: React.RefObject<boolean>;
-  opacityRef: React.RefObject<number>;
-}
-
-function HeroBurger3D({ visibleRef, opacityRef }: HeroBurger3DProps) {
-  const { scene } = useGLTF("/models/texas-monster-burger.glb");
-  const groupRef = useRef<Group>(null);
-  const invalidate = useThree((s) => s.invalidate);
-
-  useEffect(() => {
-    const group = groupRef.current;
-    if (!group) return;
-
-    group.scale?.setScalar(2.5);
-    group.position?.set(0, -0.3, 0);
-
-    if (typeof group.traverse === "function") {
-      group.traverse((child) => {
-        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-          child.material.transparent = true;
-        }
-      });
-    }
-
-    invalidate();
-  }, [invalidate]);
-
-  useFrame((_, delta) => {
-    const group = groupRef.current;
-    if (!group) return;
-
-    // Hide the group entirely when invisible to skip GPU draw calls
-    const shouldBeVisible = visibleRef.current ?? true;
-    if (group.visible !== shouldBeVisible) {
-      group.visible = shouldBeVisible;
-    }
-
-    if (!shouldBeVisible) {
-      invalidate();
-      return;
-    }
-
-    // Sync opacity from the imperative ref driven by ScrollTrigger
-    const targetOpacity = opacityRef.current ?? 1;
-    if (typeof group.traverse === "function") {
-      group.traverse((child) => {
-        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-          child.material.opacity = targetOpacity;
-        }
-      });
-    }
-
-    // Idle rotation only when visible
-    if (group.rotation) {
-      group.rotation.y += delta * 0.1;
-    }
-
-    invalidate();
-  });
-
-  return <primitive ref={groupRef} object={scene} />;
-}
-
-// ---------------------------------------------------------------------------
-// Home — Act 1 + Act 2 unified scroll sequence
+// Home — Hero (Pure 2D massive background explosion) + Act 3 + Act 4
 // ---------------------------------------------------------------------------
 export default function Home() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const canvas3DRef = useRef<HTMLDivElement>(null);
   const canvas2DRef = useRef<HTMLDivElement>(null);
   const annotationsRef = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Imperative refs for the 3D layer — avoids re-renders on every scroll tick
-  const burger3DVisibleRef = useRef(true);
-  const burger3DOpacityRef = useRef(1);
 
   const [framesReady, setFramesReady] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
@@ -135,7 +55,9 @@ export default function Home() {
     }
     imagesRef.current = imgs;
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ── Draw a specific frame on the 2D canvas ───────────────────
@@ -151,102 +73,90 @@ export default function Home() {
     ctx.drawImage(img, 0, 0);
   }, []);
 
-  // ── Master ScrollTrigger ──────────────────────────────────────
-  useGSAP(() => {
-    if (!sectionRef.current || !framesReady) return;
+  // ── Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
+  useGSAP(
+    () => {
+      if (!sectionRef.current || !framesReady) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "+=350%",
-        pin: true,
-        scrub: 0.6,
-        onUpdate: (self) => {
-          const p = self.progress;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=300%",
+          pin: true,
+          scrub: 0.6,
+          onUpdate: (self) => {
+            const p = self.progress;
 
-          // ── Phase A: 3D fade-out + title exit (0 → 0.15) ──────
-          if (p <= PHASE_A_END) {
-            const local = p / PHASE_A_END; // 0→1
-
-            // Title: fade + translate up
+            // Parallax / subtle fade on the giant title
             if (titleRef.current) {
-              titleRef.current.style.opacity = String(1 - local);
-              titleRef.current.style.transform = `translateY(${-60 * local}px)`;
+              const titleP = Math.min(1, p / 0.6);
+              titleRef.current.style.opacity = String(1 - titleP * 0.7);
+              titleRef.current.style.transform = `translateY(${-45 * titleP}px)`;
             }
 
-            // 3D burger: stays visible, opacity fades
-            burger3DOpacityRef.current = 1 - local;
-            burger3DVisibleRef.current = local < 1;
-
-            // 2D canvas: hidden
-            if (canvas2DRef.current) canvas2DRef.current.style.opacity = "0";
-
-            // Annotations: hidden
-            for (const el of annotationsRef.current) {
-              if (el) el.style.opacity = "0";
-            }
-            return;
-          }
-
-          // ── Phase B: 2D frame scrub (0.15 → 0.80) ────────────
-          // 3D fully hidden
-          burger3DOpacityRef.current = 0;
-          burger3DVisibleRef.current = false;
-          if (titleRef.current) {
-            titleRef.current.style.opacity = "0";
-          }
-
-          if (p <= PHASE_B_END) {
-            const local = (p - PHASE_A_END) / (PHASE_B_END - PHASE_A_END);
-
-            // 2D canvas: fully visible, scrub frames
-            if (canvas2DRef.current) canvas2DRef.current.style.opacity = "1";
+            // Scrub frames from 0 to 44 across scroll
+            const scrubP = Math.min(1, p / 0.85);
             const frame = Math.min(
               FRAME_COUNT - 1,
-              Math.round(local * (FRAME_COUNT - 1))
+              Math.round(scrubP * (FRAME_COUNT - 1))
             );
             drawFrame(frame);
 
-            // Annotations: hidden
-            for (const el of annotationsRef.current) {
-              if (el) el.style.opacity = "0";
-            }
-            return;
-          }
-
-          // ── Phase C: frozen final frame + annotations (0.80 → 1.0)
-          if (canvas2DRef.current) canvas2DRef.current.style.opacity = "1";
-          drawFrame(FRAME_COUNT - 1);
-
-          const localC = (p - PHASE_B_END) / (1 - PHASE_B_END);
-          annotationsRef.current.forEach((el, i) => {
-            if (!el) return;
-            // Stagger each annotation's appearance
-            const stagger = i * 0.25;
-            const annotLocal = Math.max(0, Math.min(1, (localC - stagger) / 0.4));
-            el.style.opacity = String(annotLocal);
-            el.style.transform = `translateY(${12 * (1 - annotLocal)}px)`;
-          });
+            // Annotations reveal during maximum explosion (0.70 -> 1.0)
+            const annotP = Math.max(0, Math.min(1, (p - 0.7) / 0.3));
+            annotationsRef.current.forEach((el, i) => {
+              if (!el) return;
+              const stagger = i * 0.2;
+              const local = Math.max(0, Math.min(1, (annotP - stagger) / 0.6));
+              el.style.opacity = String(local);
+              el.style.transform = `translateY(${14 * (1 - local)}px)`;
+            });
+          },
         },
-      },
-    });
+      });
 
-    // Draw frame 0 immediately so the canvas isn't blank
-    drawFrame(0);
+      // Draw initial frame 0 immediately
+      drawFrame(0);
 
-    return () => { tl.kill(); };
-  }, { dependencies: [framesReady, drawFrame], scope: sectionRef });
+      return () => {
+        tl.kill();
+      };
+    },
+    { dependencies: [framesReady, drawFrame], scope: sectionRef }
+  );
 
   return (
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
+      {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
         ref={sectionRef}
         aria-label="Hero"
         className="relative flex h-screen w-full items-center justify-center overflow-hidden"
         style={{ background: "#0a0a09" }}
       >
-        {/* ── H1 title (z-0) ──────────────────────────────────────── */}
+        {/* 2D Sequence Background Container: z-1, scale 1.5, rotate 15deg, radial gradient mask */}
+        <div
+          ref={canvas2DRef}
+          data-testid="sequence-2d"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          style={{
+            zIndex: 1,
+            transform: "scale(1.5) rotate(15deg)",
+            maskImage:
+              "radial-gradient(circle at center, black 40%, transparent 80%)",
+            WebkitMaskImage:
+              "radial-gradient(circle at center, black 40%, transparent 80%)",
+          }}
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label="Burger éclaté en arrière-plan"
+            className="h-full w-full object-contain"
+          />
+        </div>
+
+        {/* Giant H1 Title: z-10 (Over the 2D burger explosion) ──── */}
         <h1
           ref={titleRef}
           className="font-clash pointer-events-none select-none whitespace-nowrap font-semibold uppercase tracking-tighter"
@@ -254,57 +164,19 @@ export default function Home() {
             fontSize: "clamp(3rem, 14vw, 18rem)",
             lineHeight: 0.85,
             color: "#f4f4f0",
-            zIndex: 0,
+            zIndex: 10,
           }}
         >
           TEXAS GRILLZ
         </h1>
 
-        {/* ── 2D exploded-burger canvas (z-5, initially transparent) ─ */}
-        <div
-          ref={canvas2DRef}
-          data-testid="sequence-2d"
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: 5, opacity: 0 }}
-        >
-          <canvas
-            ref={canvasRef}
-            aria-label="Burger éclaté, ingrédients séparés"
-            className="h-full w-full object-contain"
-          />
-        </div>
-
-        {/* ── 3D burger canvas (z-10) ────────────────────────────── */}
-        <div
-          ref={canvas3DRef}
-          aria-hidden="true"
-          data-testid="r3f-canvas-wrapper"
-          className="pointer-events-none absolute inset-0"
-          style={{ zIndex: 10 }}
-        >
-          <Canvas
-            dpr={[1, 1.5]}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-            camera={{ position: [0, 0, 7], fov: 45 }}
-            frameloop="demand"
-          >
-            <ambientLight intensity={0.85} color="#fff4e0" />
-            <directionalLight position={[-3, 2, 5]} intensity={1.8} color="#ff4500" />
-            <directionalLight position={[2, 0, 4]} intensity={2.4} color="#fff4e0" />
-            <Suspense fallback={null}>
-              <HeroBurger3D
-                visibleRef={burger3DVisibleRef}
-                opacityRef={burger3DOpacityRef}
-              />
-            </Suspense>
-          </Canvas>
-        </div>
-
-        {/* ── Annotations (z-15, Phase C reveals) ───────────────── */}
+        {/* Annotations (z-15, revealed on full explosion) ──────── */}
         {ANNOTATIONS.map((ann, i) => (
           <div
             key={ann.text}
-            ref={(el) => { annotationsRef.current[i] = el; }}
+            ref={(el) => {
+              annotationsRef.current[i] = el;
+            }}
             data-testid="annotation"
             className="font-plex-mono pointer-events-none absolute text-xs tracking-widest uppercase sm:text-sm"
             style={{
@@ -320,8 +192,11 @@ export default function Home() {
         ))}
       </section>
 
-      {/* ── Act 3: Anti-Card Horizontal Menu ───────────────────────── */}
+      {/* ── Act 3: Anti-Card Horizontal Menu (Coverflow 3D + Screen Blend) ── */}
       <MenuHorizontal />
+
+      {/* ── Act 4: Climax Burger 3D (Clip-Path Reveal + Heavy Drop + Mouse Tilt) ── */}
+      <ClimaxBurger3D />
     </main>
   );
 }
