@@ -28,6 +28,8 @@ export interface FloatingDishProps {
   modelPath: string;
   /** Resting position in the shared scene, in Three.js world units. */
   basePosition: [number, number, number];
+  /** Uniform scale multiplier applied to the model (default 1 = native .glb size). */
+  scale?: number;
   /** How far (world units) the dish drifts from basePosition across its scroll range. */
   parallaxMultiplier: number;
   /** CSS selector for the DOM section that drives this dish's scroll-linked visibility and drift. */
@@ -42,6 +44,7 @@ export interface FloatingDishProps {
 export function FloatingDish({
   modelPath,
   basePosition,
+  scale = 1,
   parallaxMultiplier,
   sectionSelector,
   scrollStart = "top bottom",
@@ -60,6 +63,7 @@ export function FloatingDish({
       if (!group || !trigger) return;
 
       group.position.set(...basePosition);
+      group.scale.setScalar(scale);
 
       const materials: MeshStandardMaterial[] = [];
       group.traverse((child) => {
@@ -79,6 +83,13 @@ export function FloatingDish({
         return;
       }
 
+      const applyProgress = (progress: number) => {
+        const fade = fadeFactorFromProgress(progress);
+        group.visible = fade > 0;
+        setOpacity(fade);
+        group.position.y = basePosition[1] + (progress - 0.5) * parallaxMultiplier;
+      };
+
       group.visible = false;
       const scrollTrigger = ScrollTrigger.create({
         trigger,
@@ -86,10 +97,7 @@ export function FloatingDish({
         end: scrollEnd,
         scrub: true,
         onUpdate: (self) => {
-          const fade = fadeFactorFromProgress(self.progress);
-          group.visible = fade > 0;
-          setOpacity(fade);
-          group.position.y = basePosition[1] + (self.progress - 0.5) * parallaxMultiplier;
+          applyProgress(self.progress);
           invalidate();
         },
         onLeave: () => {
@@ -102,9 +110,37 @@ export function FloatingDish({
         },
       });
 
+      // frameloop="demand" only paints in response to invalidate(): without
+      // this, a page loaded at a scroll position already inside the trigger's
+      // active range (e.g. the Hero dish on a fresh load) never gets its
+      // first frame, since onUpdate only fires on a later scroll event.
+      // scrollTrigger.progress read right after create() reflects whatever
+      // start/end GSAP computed at that instant, which can be stale until a
+      // real scroll/resize prompts it to recompute — without one (a page
+      // load with no user scroll yet), that stale progress never corrects
+      // itself. refresh() forces the recompute; deferring one frame lets all
+      // dishes finish creating their own triggers first.
+      requestAnimationFrame(() => {
+        scrollTrigger.refresh();
+        applyProgress(scrollTrigger.progress);
+        invalidate();
+      });
+
       return () => scrollTrigger.kill();
     },
-    { dependencies: [reducedMotion, modelPath, sectionSelector], scope: groupRef }
+    {
+      dependencies: [
+        reducedMotion,
+        modelPath,
+        sectionSelector,
+        basePosition,
+        scale,
+        parallaxMultiplier,
+        scrollStart,
+        scrollEnd,
+      ],
+      scope: groupRef,
+    }
   );
 
   // The Canvas runs in frameloop="demand": nothing re-renders on its own, so
