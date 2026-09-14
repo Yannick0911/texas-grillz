@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { CartButton } from "@/components/order/CartButton";
@@ -9,13 +11,38 @@ export function Header() {
   const { t } = useLanguage();
 
   return (
-    <header className="flex items-center justify-between border-b border-border bg-background-alt px-6 py-4">
-      <Logo />
-      <nav className="flex items-center gap-4 font-plex-mono text-sm">
-        <a href="#catalogue" className="px-2 py-2">{t.nav.menu}</a>
-        <a href="#succursales" className="px-2 py-2">{t.nav.succursales}</a>
-        <LanguageToggle />
-        <CartButton />
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-3 backdrop-blur-md bg-[#0a0a09]/50 border-b border-white/5 transition-all duration-300">
+      <Link href="/" className="flex items-center gap-3 group">
+        <div className="relative h-10 w-10 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
+          <Image
+            src="/images/brand/texas-grillz-badge.png"
+            alt="Texas Grillz Badge Officiel"
+            fill
+            sizes="40px"
+            className="object-contain"
+            priority
+          />
+        </div>
+        <Logo className="text-xl sm:text-2xl" />
+      </Link>
+
+      <nav className="flex items-center gap-4 sm:gap-6 font-plex-mono text-xs sm:text-sm tracking-wider uppercase">
+        <a
+          href="#catalogue"
+          className="text-neutral-300 hover:text-white transition-colors py-1"
+        >
+          {t.nav.menu}
+        </a>
+        <a
+          href="#succursales"
+          className="text-neutral-300 hover:text-white transition-colors py-1"
+        >
+          {t.nav.succursales}
+        </a>
+        <div className="flex items-center gap-2 pl-2 border-l border-white/10">
+          <LanguageToggle />
+          <CartButton />
+        </div>
       </nav>
     </header>
   );

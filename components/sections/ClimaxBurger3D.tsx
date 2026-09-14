@@ -128,7 +128,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         trigger: sectionRef.current,
         start: "top bottom",
         end: "top top",
-        scrub: 1.5,
+        scrub: 2.5,
         refreshPriority: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -146,7 +146,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         trigger: sectionRef.current,
         start: "top 80%",
         end: () => `+=${window.innerHeight * 0.8 + window.innerHeight * 1.4}`,
-        scrub: 1.5,
+        scrub: 2.5,
         refreshPriority: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -162,7 +162,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           end: "+=180%",
           pin: true,
           pinSpacing: true,
-          scrub: 1.5,
+          scrub: 2.5,
           refreshPriority: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {

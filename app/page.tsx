@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { Header } from "@/components/layout/Header";
+import { Loader } from "@/components/ui/Loader";
+import { Storytelling } from "@/components/sections/Storytelling";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
 import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
-import { Loader } from "@/components/ui/Loader";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+gsap.registerPlugin(ScrollTrigger);
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -19,15 +19,57 @@ const FRAME_COUNT = 45;
 const frameUrl = (i: number) =>
   `/sequence-burger-alpha/burger_${String(i).padStart(3, "0")}.webp`;
 
-// Ingredient annotations appearing behind / around the title during max explosion
-const ANNOTATIONS = [
-  { text: "Double steak haché 180 g", x: "8%", y: "28%" },
-  { text: "Cheddar affiné fondant", x: "76%", y: "22%" },
-  { text: "Bacon fumé croustillant", x: "12%", y: "72%" },
+// Key ingredient annotations pointing to burger layers during explosion
+const INGREDIENT_ANNOTATIONS = [
+  {
+    id: "pain",
+    text: "Pain brioché artisanal toasté",
+    x: "8%",
+    y: "18%",
+    // Polyline points in 1000x1000 viewBox: Text anchor -> Elbow -> Target layer
+    points: "180,180 360,180 470,220",
+    targetX: 470,
+    targetY: 220,
+    // Vertical explosion direction: Top bun flies UP
+    directionY: -45,
+  },
+  {
+    id: "cheddar",
+    text: "Cheddar affiné fondant",
+    x: "74%",
+    y: "28%",
+    points: "740,280 620,280 540,380",
+    targetX: 540,
+    targetY: 380,
+    // Mid layer moves slightly UP
+    directionY: -15,
+  },
+  {
+    id: "steak",
+    text: "Double steak haché 180 g",
+    x: "8%",
+    y: "54%",
+    points: "180,540 330,540 430,520",
+    targetX: 430,
+    targetY: 520,
+    // Main patty shifts slightly DOWN
+    directionY: 15,
+  },
+  {
+    id: "bacon",
+    text: "Bacon fumé croustillant",
+    x: "10%",
+    y: "76%",
+    points: "180,760 350,760 480,720",
+    targetX: 480,
+    targetY: 720,
+    // Bottom bun/bacon flies DOWN
+    directionY: 45,
+  },
 ];
 
 // ---------------------------------------------------------------------------
-// Home — Hero (Pure 2D massive background explosion) + Act 3 + Act 4
+// Home — Hero (Pure 2D massive background explosion) + Act 2.5 + Act 3 + Act 4
 // ---------------------------------------------------------------------------
 export default function Home() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -35,6 +77,7 @@ export default function Home() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const canvas2DRef = useRef<HTMLDivElement>(null);
   const annotationsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const svgLinesRef = useRef<(SVGGElement | null)[]>([]);
 
   const [framesReady, setFramesReady] = useState(false);
   const [isAppReady, setIsAppReady] = useState(false);
@@ -83,7 +126,7 @@ export default function Home() {
     }
   }, [framesReady, isAppReady, drawFrame]);
 
-  // ── Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
+  // ── Master Hero ScrollTrigger (Pure 2D Background Explosion + SVG Tracking) ──
   useGSAP(
     () => {
       if (!isAppReady || !sectionRef.current) return;
@@ -114,7 +157,7 @@ export default function Home() {
         }
       );
 
-      // ── 2. Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
+      // ── 2. Master Hero ScrollTrigger (Nerveux + Inertie 2.5s) ──
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -122,7 +165,7 @@ export default function Home() {
           end: "+=250%",
           pin: true,
           pinSpacing: true,
-          scrub: 1.5,
+          scrub: 2.5,
           refreshPriority: 3,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -143,14 +186,27 @@ export default function Home() {
             );
             drawFrame(frame);
 
-            // Annotations reveal during maximum explosion (0.70 -> 1.0)
-            const annotP = Math.max(0, Math.min(1, (p - 0.7) / 0.3));
-            annotationsRef.current.forEach((el, i) => {
-              if (!el) return;
-              const stagger = i * 0.2;
-              const local = Math.max(0, Math.min(1, (annotP - stagger) / 0.6));
-              el.style.opacity = String(local);
-              el.style.transform = `translateY(${14 * (1 - local)}px)`;
+            // Dynamic SVG annotations tracking burger layers (0.65 -> 1.0)
+            const annotP = Math.max(0, Math.min(1, (p - 0.65) / 0.35));
+            INGREDIENT_ANNOTATIONS.forEach((ann, i) => {
+              const textEl = annotationsRef.current[i];
+              const svgGroupEl = svgLinesRef.current[i];
+
+              const stagger = i * 0.12;
+              const localProgress = Math.max(0, Math.min(1, (annotP - stagger) / 0.7));
+
+              // Physical vertical separation accompanying layer flight
+              const currentShiftY = ann.directionY * localProgress;
+
+              if (textEl) {
+                textEl.style.opacity = String(localProgress);
+                textEl.style.transform = `translateY(${currentShiftY}px)`;
+              }
+
+              if (svgGroupEl) {
+                svgGroupEl.style.opacity = String(localProgress);
+                svgGroupEl.style.transform = `translateY(${currentShiftY}px)`;
+              }
             });
           },
         },
@@ -168,9 +224,13 @@ export default function Home() {
 
   return (
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
+      {/* ── Fixed Minimalist Brand Header ── */}
+      <Header />
+
       {!isAppReady && (
         <Loader framesReady={framesReady} onReady={() => setIsAppReady(true)} />
       )}
+
       {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
         ref={sectionRef}
@@ -188,9 +248,9 @@ export default function Home() {
             transform: "scale(2.0) rotate(15deg)",
             filter: "contrast(1.15) saturate(1.1)",
             maskImage:
-              "radial-gradient(ellipse at center, black 10%, transparent 60%)",
+              "radial-gradient(ellipse 55% 55% at 50% 50%, black 15%, transparent 65%)",
             WebkitMaskImage:
-              "radial-gradient(ellipse at center, black 10%, transparent 60%)",
+              "radial-gradient(ellipse 55% 55% at 50% 50%, black 15%, transparent 65%)",
           }}
         >
           <canvas
@@ -214,10 +274,49 @@ export default function Home() {
           TEXAS GRILLZ
         </h1>
 
-        {/* Annotations (z-15, revealed on full explosion) ──────── */}
-        {ANNOTATIONS.map((ann, i) => (
+        {/* ── Dynamic SVG Annotations Layer (z-15) ───────────── */}
+        <svg
+          data-testid="hero-svg-annotations"
+          viewBox="0 0 1000 1000"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          style={{ zIndex: 15 }}
+          preserveAspectRatio="none"
+        >
+          {INGREDIENT_ANNOTATIONS.map((ann, i) => (
+            <g
+              key={`svg-${ann.id}`}
+              ref={(el) => {
+                svgLinesRef.current[i] = el;
+              }}
+              className="transition-opacity duration-150"
+              style={{ opacity: 0 }}
+            >
+              {/* Leader Polyline */}
+              <polyline
+                points={ann.points}
+                fill="none"
+                stroke="#f4f4f0"
+                strokeWidth="1.5"
+                strokeOpacity="0.6"
+                strokeDasharray="4 2"
+              />
+              {/* Target Indicator Dot */}
+              <circle
+                cx={ann.targetX}
+                cy={ann.targetY}
+                r="3.5"
+                fill="#ff5722"
+                stroke="#f4f4f0"
+                strokeWidth="1"
+              />
+            </g>
+          ))}
+        </svg>
+
+        {/* ── Annotations Text Badges (z-20) ─────────────────── */}
+        {INGREDIENT_ANNOTATIONS.map((ann, i) => (
           <div
-            key={ann.text}
+            key={ann.id}
             ref={(el) => {
               annotationsRef.current[i] = el;
             }}
@@ -228,13 +327,19 @@ export default function Home() {
               top: ann.y,
               color: "#f4f4f0",
               opacity: 0,
-              zIndex: 15,
+              zIndex: 20,
             }}
           >
-            {ann.text}
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#ff5722]" />
+              <span>{ann.text}</span>
+            </div>
           </div>
         ))}
       </section>
+
+      {/* ── Act 2.5: Storytelling (Feu de Bois & Marinades 24h) ───── */}
+      <Storytelling isAppReady={isAppReady} />
 
       {/* ── Act 3: Anti-Card Horizontal Menu (Coverflow 3D + Screen Blend) ── */}
       <MenuHorizontal isAppReady={isAppReady} />

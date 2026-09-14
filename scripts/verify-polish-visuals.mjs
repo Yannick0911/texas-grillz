@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import fs from "fs";
 import path from "path";
 
-const ARTIFACTS_DIR = "/home/sycy0911/.gemini/antigravity-ide/brain/51b574db-e947-4efe-ab8d-91a6f7c54a71";
+const ARTIFACTS_DIR = "/home/sycy0911/.gemini/antigravity-ide/brain/97d6b61f-cb99-42ce-9676-2ad227f8d127";
 const SCREENSHOTS_DIR = path.join(ARTIFACTS_DIR, "screenshots");
 if (!fs.existsSync(SCREENSHOTS_DIR)) {
   fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
@@ -34,62 +34,41 @@ async function runVerification() {
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-01-hero-intro.png") });
   console.log("✓ Capture sauvegardée : desktop-01-hero-intro.png");
 
-  // Vérification Hero CSS (scale, filter, mask)
-  const heroStyles = await page.evaluate(() => {
-    const s2d = document.querySelector('[data-testid="sequence-2d"]');
-    if (!s2d) return null;
-    return {
-      styleTransform: s2d.style.transform,
-      styleFilter: s2d.style.filter,
-      styleMaskImage: s2d.style.maskImage,
-      styleWebkitMask: s2d.style.webkitMaskImage,
-    };
-  });
-  console.log("Hero Styles:", JSON.stringify(heroStyles, null, 2));
-
   // Scroll dans le Hero (+250% = ~2250px)
-  console.log("Simulation scroll à la molette dans le Hero...");
+  console.log("Simulation scroll à la molette dans le Hero (Explosion & Annotations SVG)...");
   for (let i = 0; i < 5; i++) {
     await page.mouse.wheel(0, 450);
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
   }
   await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-02-hero-explosion.png") });
   console.log("✓ Capture sauvegardée : desktop-02-hero-explosion.png");
 
+  // Scroll vers Storytelling (Acte 2.5)
+  console.log("Scroll vers Acte 2.5 Storytelling...");
+  for (let i = 0; i < 2; i++) {
+    await page.mouse.wheel(0, 450);
+    await page.waitForTimeout(350);
+  }
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-03-storytelling.png") });
+  console.log("✓ Capture sauvegardée : desktop-03-storytelling.png");
+
   // Scroll vers MenuHorizontal
   console.log("Scroll vers MenuHorizontal...");
-  for (let i = 0; i < 4; i++) {
-    await page.mouse.wheel(0, 400);
-    await page.waitForTimeout(200);
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.wheel(0, 450);
+    await page.waitForTimeout(350);
   }
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-03-menu-horizontal-start.png") });
-  console.log("✓ Capture sauvegardée : desktop-03-menu-horizontal-start.png");
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-04-menu-horizontal.png") });
+  console.log("✓ Capture sauvegardée : desktop-04-menu-horizontal.png");
 
-  // Scroll dans le MenuHorizontal track
-  console.log("Scroll dans le MenuHorizontal track...");
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.wheel(0, 400);
-    await page.waitForTimeout(200);
-  }
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-04-menu-horizontal-scrolled.png") });
-  console.log("✓ Capture sauvegardée : desktop-04-menu-horizontal-scrolled.png");
-
-  // Scroll vers Acte 4 (ClimaxBurger3D) & test du déclenchement précoce
+  // Scroll vers Acte 4 (ClimaxBurger3D)
   console.log("Scroll vers Acte 4 (ClimaxBurger3D)...");
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.wheel(0, 350);
-    await page.waitForTimeout(200);
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
   }
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-05-climax-early-drop.png") });
-  console.log("✓ Capture sauvegardée : desktop-05-climax-early-drop.png");
-
-  // Scroll final dans ClimaxBurger3D
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.wheel(0, 350);
-    await page.waitForTimeout(200);
-  }
-  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-06-climax-revealed.png") });
-  console.log("✓ Capture sauvegardée : desktop-06-climax-revealed.png");
+  await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "desktop-05-climax.png") });
+  console.log("✓ Capture sauvegardée : desktop-05-climax.png");
 
   await contextDesktop.close();
 
@@ -116,28 +95,36 @@ async function runVerification() {
   console.log("✓ Capture mobile sauvegardée : mobile-01-hero-intro.png");
 
   // Scroll molette / touch scroll simulation sur Hero
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await pageMobile.mouse.wheel(0, 350);
-    await pageMobile.waitForTimeout(200);
+    await pageMobile.waitForTimeout(300);
   }
   await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-02-hero-explosion.png") });
   console.log("✓ Capture mobile sauvegardée : mobile-02-hero-explosion.png");
 
-  // Scroll vers Menu
-  for (let i = 0; i < 5; i++) {
+  // Scroll vers Storytelling
+  for (let i = 0; i < 4; i++) {
     await pageMobile.mouse.wheel(0, 350);
-    await pageMobile.waitForTimeout(200);
+    await pageMobile.waitForTimeout(300);
   }
-  await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-03-menu-horizontal.png") });
-  console.log("✓ Capture mobile sauvegardée : mobile-03-menu-horizontal.png");
+  await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-03-storytelling.png") });
+  console.log("✓ Capture mobile sauvegardée : mobile-03-storytelling.png");
+
+  // Scroll vers Menu
+  for (let i = 0; i < 6; i++) {
+    await pageMobile.mouse.wheel(0, 350);
+    await pageMobile.waitForTimeout(300);
+  }
+  await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-04-menu-horizontal.png") });
+  console.log("✓ Capture mobile sauvegardée : mobile-04-menu-horizontal.png");
 
   // Scroll vers Climax
   for (let i = 0; i < 8; i++) {
     await pageMobile.mouse.wheel(0, 350);
-    await pageMobile.waitForTimeout(200);
+    await pageMobile.waitForTimeout(300);
   }
-  await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-04-climax.png") });
-  console.log("✓ Capture mobile sauvegardée : mobile-04-climax.png");
+  await pageMobile.screenshot({ path: path.join(SCREENSHOTS_DIR, "mobile-05-climax.png") });
+  console.log("✓ Capture mobile sauvegardée : mobile-05-climax.png");
 
   await contextMobile.close();
   await browser.close();

@@ -105,18 +105,33 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(seq2D.style.maskImage).toContain("radial-gradient");
   });
 
-  it("renders all 3 ingredient annotations", () => {
+  it("renders all ingredient annotations and dynamic SVG layer", () => {
     render(
       <Providers>
         <Home />
       </Providers>
     );
 
+    const svgLayer = screen.getByTestId("hero-svg-annotations");
+    expect(svgLayer).toBeInTheDocument();
+
     const annotations = screen.getAllByTestId("annotation");
-    expect(annotations).toHaveLength(3);
-    expect(annotations[0]).toHaveTextContent("Double steak haché 180 g");
+    expect(annotations).toHaveLength(4);
+    expect(annotations[0]).toHaveTextContent("Pain brioché artisanal toasté");
     expect(annotations[1]).toHaveTextContent("Cheddar affiné fondant");
-    expect(annotations[2]).toHaveTextContent("Bacon fumé croustillant");
+    expect(annotations[2]).toHaveTextContent("Double steak haché 180 g");
+    expect(annotations[3]).toHaveTextContent("Bacon fumé croustillant");
+  });
+
+  it("renders the Act 2.5 Storytelling section", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.getByRole("region", { name: /storytelling/i })).toBeInTheDocument();
+    expect(screen.getByTestId("storytelling-video")).toBeInTheDocument();
   });
 
   it("renders the Act 3 Menu Signature section with exactly 2 items", () => {

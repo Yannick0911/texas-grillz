@@ -14,7 +14,12 @@ export function SmoothScroll() {
   useEffect(() => {
     if (reducedMotion) return;
 
-    const lenis = new Lenis();
+    const lenis = new Lenis({
+      lerp: 0.04,
+      duration: 2.0,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
     lenis.on("scroll", ScrollTrigger.update);
 
     const onRefresh = () => {

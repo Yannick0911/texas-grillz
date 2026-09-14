@@ -68,7 +68,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           end: () => `+=${trackRef.current?.scrollWidth ?? window.innerWidth * 2}`,
           pin: true,
           pinSpacing: true,
-          scrub: 1.5,
+          scrub: 2.5,
           refreshPriority: 2,
           invalidateOnRefresh: true,
         },
