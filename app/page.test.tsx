@@ -100,7 +100,7 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
 
     const seq2D = screen.getByTestId("sequence-2d");
     expect(seq2D).toBeInTheDocument();
-    expect(seq2D.style.transform).toContain("scale(1.5)");
+    expect(seq2D.style.transform).toContain("scale(2.5)");
     expect(seq2D.style.maskImage).toContain("radial-gradient");
   });
 

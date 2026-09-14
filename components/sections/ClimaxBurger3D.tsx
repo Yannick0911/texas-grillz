@@ -31,8 +31,8 @@ function BurgerClimaxModel({ dropProgressRef, mouseRef }: BurgerClimaxModelProps
     const group = groupRef.current;
     if (!group) return;
 
-    group.scale?.setScalar(2.3);
-    group.position?.set(0, 5, 0); // Start high for drop
+    group.scale?.setScalar(3.8);
+    group.position?.set(0, 6, 0); // Start high for heavy drop
 
     if (typeof group.traverse === "function") {
       group.traverse((child) => {
@@ -52,15 +52,14 @@ function BurgerClimaxModel({ dropProgressRef, mouseRef }: BurgerClimaxModelProps
     const group = groupRef.current;
     if (!group) return;
 
-    // Drop progress (0 = high at y=5, 1 = settled at y=-0.3)
+    // Drop progress (0 = high at y=6, 1 = settled at y=-0.4)
     const p = dropProgressRef.current ?? 0;
 
     // Heavy fall + bounce simulation based on scroll progress p (0 -> 1)
-    // When p is near 1, bounce settle
-    let targetY = 5 - p * 5.3;
-    if (p > 0.7) {
-      const bouncePhase = (p - 0.7) / 0.3; // 0 to 1
-      const bounceDamp = Math.sin(bouncePhase * Math.PI * 3) * (1 - bouncePhase) * 0.35;
+    let targetY = 6 - p * 6.4;
+    if (p > 0.65) {
+      const bouncePhase = (p - 0.65) / 0.35; // 0 to 1
+      const bounceDamp = Math.sin(bouncePhase * Math.PI * 3) * (1 - bouncePhase) * 0.4;
       targetY += bounceDamp;
     }
 
@@ -124,27 +123,28 @@ export function ClimaxBurger3D() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=350%",
+          end: "+=220%",
           pin: true,
+          pinSpacing: true,
           scrub: 0.7,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
 
-            // 1. Clip-path reveal (0.0 -> 0.35)
-            const clipP = Math.min(1, p / 0.35);
+            // 1. Rapid clip-path reveal (0.0 -> 0.12, no void before content)
+            const clipP = Math.min(1, p / 0.12);
             const radius = clipP * 150;
             if (clipWrapperRef.current) {
               clipWrapperRef.current.style.clipPath = `circle(${radius}% at 50% 50%)`;
             }
 
-            // 2. Drop animation (0.15 -> 0.75)
-            const dropP = Math.max(0, Math.min(1, (p - 0.15) / 0.6));
+            // 2. Drop animation (0.0 -> 0.65)
+            const dropP = Math.max(0, Math.min(1, p / 0.65));
             dropProgressRef.current = dropP;
 
-            // 3. Text content reveal (0.55 -> 0.95)
+            // 3. Text content reveal (0.35 -> 0.80)
             if (textContentRef.current) {
-              const textP = Math.max(0, Math.min(1, (p - 0.55) / 0.4));
+              const textP = Math.max(0, Math.min(1, (p - 0.35) / 0.45));
               textContentRef.current.style.opacity = String(textP);
               textContentRef.current.style.transform = `translateY(${25 * (1 - textP)}px)`;
             }
@@ -194,7 +194,7 @@ export function ClimaxBurger3D() {
           <Canvas
             dpr={[1, 1.5]}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-            camera={{ position: [0, 0, 7], fov: 45 }}
+            camera={{ position: [0, 0, 8.2], fov: 45 }}
             frameloop="demand"
           >
             <ambientLight intensity={1.1} color="#fff4e0" />
@@ -214,27 +214,27 @@ export function ClimaxBurger3D() {
         <div
           ref={textContentRef}
           data-testid="climax-text-content"
-          className="pointer-events-auto relative z-20 flex flex-col items-center text-center px-6 max-w-3xl"
+          className="pointer-events-auto relative z-20 flex flex-col items-center text-center px-6 max-w-4xl"
           style={{ opacity: 0 }}
         >
-          <div className="inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-[0.3em] text-[#ff5e1a] mb-3">
+          <div className="inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-[0.3em] text-[#ff5e1a] mb-4">
             <span className="h-1.5 w-1.5 rounded-full bg-[#ff5e1a] animate-ping" />
             ACTE 4 — LE CLIMAX
           </div>
 
           <h2
-            className="font-clash text-4xl sm:text-6xl md:text-8xl font-semibold uppercase leading-[0.9] tracking-tighter"
+            className="font-clash text-5xl sm:text-7xl md:text-9xl font-semibold uppercase leading-[0.88] tracking-tighter"
             style={{ color: "#f4f4f0" }}
           >
             TEXAS MONSTER
           </h2>
 
-          <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/70 max-w-lg mt-5 leading-relaxed">
+          <p className="font-satoshi text-sm sm:text-base md:text-xl text-[#f4f4f0]/70 max-w-xl mt-6 leading-relaxed">
             {burgerItem?.description[locale] ??
               "Double steak de bœuf braisé 180g, cheddar fondu coulant, bacon croustillant, sauce fumée maison."}
           </p>
 
-          <div className="font-plex-mono text-2xl sm:text-3xl text-[#f4f4f0] tracking-wider mt-5 font-semibold">
+          <div className="font-plex-mono text-3xl sm:text-5xl text-[#f4f4f0] tracking-wider mt-6 font-bold">
             6 500 FCFA
           </div>
 
@@ -242,7 +242,7 @@ export function ClimaxBurger3D() {
             type="button"
             onClick={handleAddToCart}
             aria-label="Commander le Texas Monster Burger"
-            className="mt-8 group relative inline-flex items-center gap-3 font-plex-mono text-xs uppercase tracking-[0.25em] transition-all duration-300 py-4 px-8 rounded-full border border-white/30 hover:border-[#ff5e1a] bg-black/40 hover:bg-[#ff5e1a]/10 backdrop-blur-md cursor-pointer"
+            className="mt-10 group relative inline-flex items-center gap-4 font-plex-mono text-sm sm:text-base font-bold uppercase tracking-[0.25em] transition-all duration-300 py-5 px-10 sm:py-6 sm:px-14 rounded-full border-2 border-white/30 hover:border-[#ff5e1a] bg-black/50 hover:bg-[#ff5e1a]/15 backdrop-blur-md cursor-pointer"
             style={{
               color: isAdded ? "#ff5e1a" : "#f4f4f0",
               borderColor: isAdded ? "#ff5e1a" : undefined,

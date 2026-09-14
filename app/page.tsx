@@ -73,10 +73,18 @@ export default function Home() {
     ctx.drawImage(img, 0, 0);
   }, []);
 
+  // ── Refresh ScrollTrigger once frames are loaded ──────────────
+  useEffect(() => {
+    if (framesReady) {
+      drawFrame(0);
+      ScrollTrigger.refresh();
+    }
+  }, [framesReady, drawFrame]);
+
   // ── Master Hero ScrollTrigger (Pure 2D Background Explosion) ──
   useGSAP(
     () => {
-      if (!sectionRef.current || !framesReady) return;
+      if (!sectionRef.current) return;
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -84,7 +92,9 @@ export default function Home() {
           start: "top top",
           end: "+=300%",
           pin: true,
+          pinSpacing: true,
           scrub: 0.6,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
 
@@ -123,7 +133,7 @@ export default function Home() {
         tl.kill();
       };
     },
-    { dependencies: [framesReady, drawFrame], scope: sectionRef }
+    { dependencies: [drawFrame], scope: sectionRef }
   );
 
   return (
@@ -135,14 +145,14 @@ export default function Home() {
         className="relative flex h-screen w-full items-center justify-center overflow-hidden"
         style={{ background: "#0a0a09" }}
       >
-        {/* 2D Sequence Background Container: z-1, scale 1.5, rotate 15deg, radial gradient mask */}
+        {/* 2D Sequence Background Container: z-1, scale 2.5 (massif), rotate 15deg, radial gradient mask */}
         <div
           ref={canvas2DRef}
           data-testid="sequence-2d"
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
           style={{
             zIndex: 1,
-            transform: "scale(1.5) rotate(15deg)",
+            transform: "scale(2.5) rotate(15deg)",
             maskImage:
               "radial-gradient(circle at center, black 40%, transparent 80%)",
             WebkitMaskImage:

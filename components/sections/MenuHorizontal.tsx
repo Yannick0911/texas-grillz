@@ -61,8 +61,9 @@ export function MenuHorizontal() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=300%",
+          end: "+=200%",
           pin: true,
+          pinSpacing: true,
           scrub: 0.8,
           invalidateOnRefresh: true,
         },
@@ -226,7 +227,13 @@ export function MenuHorizontal() {
                   alt={item.name[locale]}
                   fill
                   sizes="(max-width: 1024px) 380px, (max-width: 1280px) 480px, 560px"
-                  className="object-contain mix-blend-screen"
+                  className="object-contain mix-blend-screen contrast-125 brightness-75"
+                  style={{
+                    maskImage:
+                      "radial-gradient(circle at center, black 50%, transparent 80%)",
+                    WebkitMaskImage:
+                      "radial-gradient(circle at center, black 50%, transparent 80%)",
+                  }}
                   priority={index === 0}
                 />
               </div>
