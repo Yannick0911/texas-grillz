@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Header } from "@/components/layout/Header";
 import { Loader } from "@/components/ui/Loader";
 import { Storytelling } from "@/components/sections/Storytelling";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
@@ -240,9 +239,6 @@ export default function Home() {
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
       {/* ── Ambient Embers Particle Layer (Fixed z-0) ── */}
       <EmbersBackground />
-
-      {/* ── Fixed Minimalist Brand Header ── */}
-      <Header />
 
       {/* ── Seamless Initial Preloader (Unmounted cleanly on app ready) ── */}
       {!isAppReady && (

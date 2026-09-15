@@ -402,7 +402,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       ref={sectionRef}
       aria-label="Climax Burger 3D"
       onPointerMove={handlePointerMove}
-      className="relative h-screen w-full overflow-hidden"
+      className="relative z-10 h-screen w-full overflow-hidden"
       style={{ background: "#0a0a09" }}
     >
       {/* ── Circular Expanding Mask Container ── */}
@@ -425,33 +425,32 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           }}
         />
 
-        {/* ── Monumental Hollow Typography BEHIND 3D Canvas (z-5) ───────────── */}
+        {/* ── COUCHE 1 (Arrière-plan, z-0) : Texte Monumental Creux ───── */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none z-5 overflow-hidden px-4"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none z-0 overflow-hidden px-4"
         >
-          <h2
+          <span
             ref={bgTitleRef}
             className="font-clash font-black uppercase text-center tracking-tighter text-transparent whitespace-nowrap leading-none select-none transition-transform will-change-[transform,opacity]"
             style={{
-              fontSize: "clamp(4.5rem, 15vw, 19rem)",
+              fontSize: "clamp(5rem, 16vw, 20rem)",
               WebkitTextStroke: "1.5px #ff4500",
-              textShadow: "0 0 50px rgba(255, 69, 0, 0.25)",
-              opacity: 0.45,
+              textShadow: "0 0 60px rgba(255, 69, 0, 0.25)",
+              opacity: 0.4,
             }}
           >
             {currentItem.bgTitle}
-          </h2>
+          </span>
         </div>
 
-        {/* Accessible SEO Heading */}
-        <h2 className="sr-only">TEXAS MONSTER</h2>
+        {/* Accessible SEO Watermark Text */}
         <span className="sr-only">MONSTER</span>
 
-        {/* ── 3D Canvas Layer with Preloaded Switcher (z-20) ───────── */}
+        {/* ── COUCHE 2 (Milieu, z-10) : Canvas 3D R3F Burger ─────────── */}
         <div
           data-testid="climax-3d-canvas-wrapper"
-          className="pointer-events-none absolute inset-0 z-20"
+          className="pointer-events-none absolute inset-0 z-10"
         >
           <Canvas
             dpr={[1, 1.5]}
@@ -470,78 +469,88 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           </Canvas>
         </div>
 
-        {/* ── Top Best-Sellers Navigation Pills (z-30) ─────────────── */}
-        <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/50 backdrop-blur-md">
-          {BEST_SELLERS.map((item, idx) => {
-            const isActive = activeItemIndex === idx;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  activeItemIndexRef.current = idx;
-                  setActiveItemIndex(idx);
-                }}
-                className="px-4 py-1.5 rounded-full font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
-                style={{
-                  background: isActive ? "#ff4500" : "transparent",
-                  color: isActive ? "#ffffff" : "rgba(244, 244, 240, 0.5)",
-                  fontWeight: isActive ? 700 : 500,
-                }}
-              >
-                {`0${idx + 1} // ${item.id.split("-")[0]}`}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── Synchronized Bottom Description Overlay (z-30) ───────── */}
+        {/* ── COUCHE 3 (Premier plan, z-20) : Texte Solide par-dessus le Burger ─ */}
         <div
           ref={bottomContentRef}
           data-testid="climax-text-content"
-          className="pointer-events-auto absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center text-center px-6 max-w-xl w-full will-change-[transform,opacity]"
+          className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between items-center py-16 sm:py-20 px-6 select-none"
         >
-          <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1">
-            ACTE 4 — LE CLIMAX // 3D SWITCHER
+          {/* Top Best-Sellers Navigation Pills */}
+          <div className="pointer-events-auto flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/60 backdrop-blur-md mt-2">
+            {BEST_SELLERS.map((item, idx) => {
+              const isActive = activeItemIndex === idx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    activeItemIndexRef.current = idx;
+                    setActiveItemIndex(idx);
+                  }}
+                  className="px-4 py-1.5 rounded-full font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
+                  style={{
+                    background: isActive ? "#ff4500" : "transparent",
+                    color: isActive ? "#ffffff" : "rgba(244, 244, 240, 0.6)",
+                    fontWeight: isActive ? 700 : 500,
+                  }}
+                >
+                  {`0${idx + 1} // ${item.id.split("-")[0]}`}
+                </button>
+              );
+            })}
           </div>
-          <div className="font-plex-mono text-[9px] uppercase tracking-widest text-[#ff5e1a] mb-1">
-            {currentItem.badge}
+
+          {/* Central Foreground Solid Text (Pardessus le Burger 3D) */}
+          <div className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto">
+            <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+              ACTE 4 — LE CLIMAX // 3D SWITCHER
+            </div>
+            <h2
+              className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-[#f4f4f0] tracking-tighter leading-none drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
+            >
+              {currentItem.bgTitle}
+            </h2>
+            <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              {currentItem.name[locale]} // {currentItem.badge}
+            </div>
+            <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+              {currentItem.description[locale]}
+            </p>
           </div>
 
-          <p className="font-satoshi text-xs sm:text-sm text-[#f4f4f0]/80 leading-relaxed max-w-md">
-            {currentItem.description[locale]}
-          </p>
+          {/* Bottom Price & Order CTA */}
+          <div className="flex flex-col items-center text-center max-w-xl w-full mb-2">
+            <div className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]">
+              {currentItem.price}
+            </div>
 
-          <div className="font-plex-mono text-xl sm:text-3xl text-[#f4f4f0] tracking-wider mt-2 font-bold">
-            {currentItem.price}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              aria-label={
+                currentItem.id === "texas-monster-burger"
+                  ? "Commander le Texas Monster Burger"
+                  : `Commander le ${currentItem.name.fr}`
+              }
+              className="pointer-events-auto mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
+            >
+              <span>
+                {isAdded
+                  ? locale === "en"
+                    ? "Added to Cart ✓"
+                    : "Ajouté au Panier ✓"
+                  : locale === "en"
+                  ? "Order this Best-Seller →"
+                  : "Commander ce Best-Seller →"}
+              </span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            aria-label={
-              currentItem.id === "texas-monster-burger"
-                ? "Commander le Texas Monster Burger"
-                : `Commander le ${currentItem.name.fr}`
-            }
-            className="mt-3.5 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/80 hover:bg-[#ff4500]/20 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
-          >
-            <span>
-              {isAdded
-                ? locale === "en"
-                  ? "Added to Cart ✓"
-                  : "Ajouté au Panier ✓"
-                : locale === "en"
-                ? "Order this Best-Seller →"
-                : "Commander ce Best-Seller →"}
-            </span>
-          </button>
-        </div>
-
-        {/* Bottom indicator hint */}
-        <div className="pointer-events-none absolute bottom-4 left-8 right-8 z-20 hidden md:flex items-center justify-between font-plex-mono text-[10px] uppercase tracking-widest text-white/30">
-          <span>SCROLL TO EJECT &amp; SWITCH</span>
-          <span>3 BEST-SELLERS TEXAS GRILLZ</span>
+          {/* Bottom indicator hint */}
+          <div className="pointer-events-none absolute bottom-4 left-8 right-8 hidden md:flex items-center justify-between font-plex-mono text-[10px] uppercase tracking-widest text-white/30">
+            <span>SCROLL TO EJECT &amp; SWITCH</span>
+            <span>3 BEST-SELLERS TEXAS GRILLZ</span>
+          </div>
         </div>
       </div>
     </section>
