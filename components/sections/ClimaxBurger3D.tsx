@@ -47,7 +47,7 @@ export const BEST_SELLERS: BestSellerItem[] = [
     price: "6 500 FCFA",
     modelPath: "/models/texas-monster-burger.glb",
     scale: 3.8, // Gigantesque format restauré
-    initialY: -0.4,
+    initialY: -2.0,
   },
   {
     id: "poulet-bbq-texan",
@@ -64,7 +64,7 @@ export const BEST_SELLERS: BestSellerItem[] = [
     price: "4 500 FCFA",
     modelPath: "/models/poulet-braise.glb",
     scale: 3.2,
-    initialY: -0.3,
+    initialY: -2.0,
   },
   {
     id: "smokey-bbq-ribs",
@@ -81,7 +81,7 @@ export const BEST_SELLERS: BestSellerItem[] = [
     price: "7 500 FCFA",
     modelPath: "/models/smokey-bbq-ribs.glb",
     scale: 4.2,
-    initialY: -0.25,
+    initialY: -2.0,
   },
 ];
 
@@ -135,7 +135,7 @@ function SwitcherCanvasScene({
         g0.position,
         { y: 6 },
         {
-          y: -0.4,
+          y: -2.0,
           duration: 1.5,
           ease: "bounce.out",
           overwrite: "auto",
@@ -264,7 +264,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               g0.position,
               { y: 6 },
               {
-                y: -0.4,
+                y: -2.0,
                 duration: 1.5,
                 ease: "bounce.out",
                 overwrite: "auto",
@@ -501,7 +501,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           </div>
 
           {/* Central Foreground Solid Text (Pardessus le Burger 3D) */}
-          <div className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto">
+          <div className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-6 sm:translate-y-8">
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               ACTE 4 — LE CLIMAX // 3D SWITCHER
             </div>
@@ -511,7 +511,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               {currentItem.bgTitle}
             </h2>
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-              {currentItem.name[locale]} // {currentItem.badge}
+              {`${currentItem.name[locale]} // ${currentItem.badge}`}
             </div>
             <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               {currentItem.description[locale]}
