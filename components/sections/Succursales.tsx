@@ -33,7 +33,7 @@ export function Succursales() {
           <article
             key={succursale.id}
             aria-label={succursale.name}
-            className="flex flex-col gap-2 rounded border border-border border-t-2 border-t-accent-braise bg-gradient-to-br from-surface to-background-alt p-4"
+            className="flex flex-col gap-2 rounded border border-border/80 hover:border-accent-braise/50 bg-gradient-to-br from-surface to-background-alt p-4 transition-colors"
           >
             <h3 className="font-clash text-lg">{succursale.name}</h3>
             <p className="font-satoshi text-sm">{succursale.ambiance[locale]}</p>

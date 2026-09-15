@@ -30,7 +30,7 @@ function MenuItemCard({ item }: { item: MenuItem }) {
 
   const cardClassName = item.image
     ? "flex flex-col gap-2 rounded border border-border bg-surface p-4"
-    : "flex flex-col gap-2 rounded border border-border border-t-2 border-t-accent-braise bg-gradient-to-br from-surface to-background-alt p-4";
+    : "flex flex-col gap-2 rounded border border-border/80 hover:border-accent-braise/50 bg-gradient-to-br from-surface to-background-alt p-4 transition-colors";
 
   return (
     <article aria-label={item.name[locale]} className={cardClassName}>
