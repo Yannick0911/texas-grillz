@@ -23,8 +23,8 @@ export interface BestSellerItem {
   id: string;
   name: { fr: string; en: string };
   badge: string;
-  price: string;
   description: { fr: string; en: string };
+  price: string;
   modelPath: string;
   scale: number;
   initialY: number;
@@ -33,39 +33,48 @@ export interface BestSellerItem {
 export const BEST_SELLERS: BestSellerItem[] = [
   {
     id: "texas-monster-burger",
-    name: { fr: "TEXAS MONSTER (BURGER CRUNCH)", en: "TEXAS MONSTER (CRUNCH BURGER)" },
-    badge: "01 // LE HIT 3D",
-    price: "6 500 FCFA",
-    description: {
-      fr: "Double steak de bœuf braisé 180g, cheddar fondu coulant, bacon croustillant, oignons caramélisés, sauce barbecue fumée maison.",
-      en: "Double 180g braised beef patty, melted cheddar, crispy bacon, caramelized onions, house smoked BBQ sauce.",
+    name: {
+      fr: "Burger Crunch Double Steak",
+      en: "Crunch Double Patty Burger",
     },
+    badge: "01 // CRUNCH SIGNATURE",
+    description: {
+      fr: "Double steak Black Angus 180g grillé sur flamme vive, double cheddar affiné coulant, bacon fumé croustillant au bois de hêtre et sauce secrète Texas Smoke.",
+      en: "Double flame-grilled 180g Black Angus patty, aged melting cheddar, beechwood-smoked crispy bacon and Texas Smoke secret sauce.",
+    },
+    price: "6 500 FCFA",
     modelPath: "/models/texas-monster-burger.glb",
-    scale: 3.6,
+    scale: 2.2,
+    initialY: -0.4,
+  },
+  {
+    id: "poulet-bbq-texan",
+    name: {
+      fr: "Poulet Braisé BBQ Texan",
+      en: "Texas BBQ Braised Chicken",
+    },
+    badge: "02 // MARINADE 24H",
+    description: {
+      fr: "Demi-poulet fermier mariné 24h au piment doux et ail des bois, laqué à la flamme au miel épicé. Peau caramélisée et chair ultra-fondante.",
+      en: "Half farm chicken marinated 24h with sweet pepper and wild garlic, fire-glazed with spiced honey. Crispy skin and tender juicy meat.",
+    },
+    price: "4 500 FCFA",
+    modelPath: "/models/poulet-braise.glb",
+    scale: 2.0,
     initialY: -0.3,
   },
   {
-    id: "poulet-braise-texas",
-    name: { fr: "POULET BBQ TEXAN", en: "TEXAS BBQ CHICKEN" },
-    badge: "02 // BRAISE LÉGENDAIRE",
-    price: "3 500 / 6 500 FCFA",
-    description: {
-      fr: "Poulet fermier mariné 24h aux épices fumées Texas, grillé à la flamme vive. Peau croustillante, chair fondante et jus scellé.",
-      en: "Free-range chicken marinated 24h in Texas smoked spices, seared over live flame. Crispy skin and tender, juicy meat.",
+    id: "smokey-bbq-ribs",
+    name: {
+      fr: "Ribs Fumés BBQ",
+      en: "Smokey BBQ Ribs",
     },
-    modelPath: "/models/poulet-braise.glb",
-    scale: 3.2,
-    initialY: -0.2,
-  },
-  {
-    id: "travers-porc-fume",
-    name: { fr: "RIBS FUMÉS BBQ", en: "SMOKED BBQ RIBS" },
     badge: "03 // SLOW & LOW 6H",
-    price: "7 500 FCFA",
     description: {
       fr: "Travers de porc cuits à basse température au bois de hêtre, caramélisés à la sauce barbecue miel-piment. Fondant absolu.",
-      en: "Pork ribs slow-cooked over beechwood, caramelized in sweet honey-chili barbecue glaze. Pure melt-in-mouth texture.",
+      en: "Beechwood slow-smoked pork ribs, caramelized with sweet-chili barbecue glaze. Tender fall-off-the-bone texture.",
     },
+    price: "7 500 FCFA",
     modelPath: "/models/smokey-bbq-ribs.glb",
     scale: 3.4,
     initialY: -0.25,
@@ -75,39 +84,28 @@ export const BEST_SELLERS: BestSellerItem[] = [
 interface SwitcherModelInstanceProps {
   modelPath: string;
   scale: number;
-  initialY: number;
-  groupRef: React.RefObject<Group | null>;
 }
 
 function SwitcherModelInstance({
   modelPath,
   scale,
-  initialY,
-  groupRef,
 }: SwitcherModelInstanceProps) {
   const { scene } = useGLTF(modelPath);
   const invalidate = useThree((s) => s.invalidate);
 
   useEffect(() => {
-    const group = groupRef.current;
-    if (!group) return;
-
-    group.scale?.setScalar(scale);
-    group.position?.set(0, initialY, 0);
-
-    if (typeof group.traverse === "function") {
-      group.traverse((child) => {
+    if (typeof scene.traverse === "function") {
+      scene.traverse((child) => {
         if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
           child.material.transparent = true;
           child.material.roughness = 0.38;
         }
       });
     }
-
     if (typeof invalidate === "function") invalidate();
-  }, [scale, initialY, groupRef, invalidate]);
+  }, [scene, invalidate]);
 
-  return <primitive ref={groupRef} object={scene} dispose={null} />;
+  return <primitive object={scene} scale={scale} dispose={null} />;
 }
 
 interface SwitcherCanvasSceneProps {
@@ -152,15 +150,13 @@ function SwitcherCanvasScene({ mouseRef, groupRefs }: SwitcherCanvasSceneProps) 
       {BEST_SELLERS.map((item, index) => (
         <group
           key={item.id}
-          // Position items 1 and 2 far right initially (x: 15)
-          position={[index === 0 ? 0 : 15, 0, 0]}
+          // Only model 0 is placed at x: 0; models 1 & 2 are placed at x: 25 offscreen
+          position={[index === 0 ? 0 : 25, item.initialY, 0]}
           ref={groupRefs[index]}
         >
           <SwitcherModelInstance
             modelPath={item.modelPath}
             scale={item.scale}
-            initialY={item.initialY}
-            groupRef={groupRefs[index]}
           />
         </group>
       ))}
@@ -175,9 +171,11 @@ interface ClimaxBurger3DProps {
 export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
   const { locale } = useLanguage();
   const { addItem } = useCart();
+
   const sectionRef = useRef<HTMLDivElement>(null);
   const clipWrapperRef = useRef<HTMLDivElement>(null);
-  const textContentRef = useRef<HTMLDivElement>(null);
+  const bottomContentRef = useRef<HTMLDivElement>(null);
+  const bgTitleRef = useRef<HTMLHeadingElement>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
 
   const model0Ref = useRef<Group>(null);
@@ -257,39 +255,45 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             if (activeItemIndexRef.current !== targetIdx) {
               activeItemIndexRef.current = targetIdx;
               setActiveItemIndex(targetIdx);
-              if (textContentRef.current) {
+              if (bottomContentRef.current) {
                 gsap.fromTo(
-                  textContentRef.current,
-                  { scale: 0.94, opacity: 0.2 },
-                  { scale: 1, opacity: 1, duration: 0.3, ease: "power4.out" }
+                  bottomContentRef.current,
+                  { y: 15, opacity: 0.3 },
+                  { y: 0, opacity: 1, duration: 0.35, ease: "power4.out" }
+                );
+              }
+              if (bgTitleRef.current) {
+                gsap.fromTo(
+                  bgTitleRef.current,
+                  { scale: 0.95, opacity: 0 },
+                  { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }
                 );
               }
             }
 
-            // Entry reveal on text (0 -> 0.2)
-            if (textContentRef.current && p <= 0.25) {
+            // Entry reveal on bottom content (0 -> 0.2)
+            if (bottomContentRef.current && p <= 0.25) {
               const textP = Math.min(1, p / 0.2);
-              textContentRef.current.style.opacity = String(textP);
-              textContentRef.current.style.transform = `translate3d(0, ${20 * (1 - textP)}px, 0)`;
+              bottomContentRef.current.style.opacity = String(textP);
+              bottomContentRef.current.style.transform = `translate3d(0, ${15 * (1 - textP)}px, 0)`;
             }
           },
         },
       });
 
-      // ── Switcher Animations: Eject x: -15 (power4.in) & Arrive x: 15 -> 0 (power4.out) ──
+      // ── 3. Rigorous 3D Ejection Switcher Logic (x: 0 -> -25 & x: 25 -> 0) ──
       const g0 = model0Ref.current;
       const g1 = model1Ref.current;
       const g2 = model2Ref.current;
 
-      // ── 3. Vertical Drop with Bounce (Separated Entry Animation) ──
       let hasDropped = false;
       let dropTrigger: ScrollTrigger | null = null;
 
       if (g0 && g1 && g2) {
-        // Initial placement: Burger Crunch suspended at y: 5 waiting for pin
+        // Initial setup: model 0 at x: 0 (y: 5 awaiting vertical drop bounce); models 1 & 2 at x: 25
         gsap.set(g0.position, { x: 0, y: 5 });
-        gsap.set(g1.position, { x: 15 });
-        gsap.set(g2.position, { x: 15 });
+        gsap.set(g1.position, { x: 25, y: -0.3 });
+        gsap.set(g2.position, { x: 25, y: -0.25 });
 
         dropTrigger = ScrollTrigger.create({
           trigger: sectionRef.current,
@@ -312,12 +316,12 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           },
         });
 
-        // Phase 1 -> 2: Eject 0 to -15, Bring 1 from 15 to 0
+        // Phase 1 -> 2: Model 0 ejects to x: -25, Model 1 arrives from x: 25 to 0
         pinTl
           .to(
             g0.position,
             {
-              x: -15,
+              x: -25,
               ease: "power4.in",
               duration: 0.25,
             },
@@ -325,7 +329,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           )
           .fromTo(
             g1.position,
-            { x: 15 },
+            { x: 25 },
             {
               x: 0,
               ease: "power4.out",
@@ -334,12 +338,12 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             0.45
           );
 
-        // Phase 2 -> 3: Eject 1 to -15, Bring 2 from 15 to 0
+        // Phase 2 -> 3: Model 1 ejects to x: -25, Model 2 arrives from x: 25 to 0
         pinTl
           .to(
             g1.position,
             {
-              x: -15,
+              x: -25,
               ease: "power4.in",
               duration: 0.25,
             },
@@ -347,7 +351,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           )
           .fromTo(
             g2.position,
-            { x: 15 },
+            { x: 25 },
             {
               x: 0,
               ease: "power4.out",
@@ -385,7 +389,10 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           background: "radial-gradient(ellipse at center, #1a1512 0%, #0a0a09 75%)",
         }}
       >
-        {/* Giant Watermark Background */}
+        {/* Accessible section heading (screen-readers) */}
+        <h2 className="sr-only">TEXAS MONSTER</h2>
+
+        {/* Giant Watermark Background (z-0) */}
         <span
           aria-hidden="true"
           className="font-clash pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[26vw] font-bold text-white/[0.03] select-none leading-none z-0 whitespace-nowrap"
@@ -393,10 +400,26 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           MONSTER
         </span>
 
-        {/* ── 3D Canvas Layer with Preloaded Switcher ─────────────── */}
+        {/* ── Background Dish Name BEHIND 3D Canvas (z-5) ───────────── */}
+        <div
+          ref={bgTitleRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[20%] flex flex-col items-center text-center z-5 select-none px-4"
+        >
+          <span className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] mb-2 font-semibold">
+            {currentItem.badge}
+          </span>
+          <h2
+            className="font-clash text-5xl sm:text-7xl md:text-9xl font-black uppercase leading-[0.85] tracking-tighter text-white/[0.08] whitespace-nowrap"
+          >
+            {currentItem.name[locale]}
+          </h2>
+        </div>
+
+        {/* ── 3D Canvas Layer with Preloaded Switcher (z-20) ───────── */}
         <div
           data-testid="climax-3d-canvas-wrapper"
-          className="pointer-events-none absolute inset-0 z-10"
+          className="pointer-events-none absolute inset-0 z-20"
         >
           <Canvas
             dpr={[1, 1.5]}
@@ -413,8 +436,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           </Canvas>
         </div>
 
-        {/* ── Best-Sellers Interactive Navigation Pills ──────────── */}
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/40 backdrop-blur-md">
+        {/* ── Top Best-Sellers Navigation Pills (z-30) ─────────────── */}
+        <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/50 backdrop-blur-md">
           {BEST_SELLERS.map((item, idx) => {
             const isActive = activeItemIndex === idx;
             return (
@@ -438,34 +461,23 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           })}
         </div>
 
-        {/* ── Synchronized Text Content Overlay (z-20) ────────────── */}
+        {/* ── Synchronized Bottom Description Overlay (z-30) ───────── */}
         <div
-          ref={textContentRef}
+          ref={bottomContentRef}
           data-testid="climax-text-content"
-          className="pointer-events-auto relative z-20 flex flex-col items-center text-center px-6 max-w-4xl will-change-[transform,opacity]"
+          className="pointer-events-auto absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center text-center px-6 max-w-2xl w-full will-change-[transform,opacity]"
           style={{ opacity: 0 }}
         >
-          <div className="inline-flex items-center gap-2 font-plex-mono text-xs uppercase tracking-[0.3em] text-[#ff5e1a] mb-4">
+          <div className="inline-flex items-center gap-2 font-plex-mono text-[10px] uppercase tracking-[0.3em] text-[#ff5e1a] mb-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#ff5e1a] animate-ping" />
             ACTE 4 — LE CLIMAX // 3D SWITCHER
           </div>
 
-          <span className="font-plex-mono text-[11px] sm:text-xs uppercase tracking-[0.25em] text-[#ff4500] mb-2 font-semibold">
-            {currentItem.badge}
-          </span>
-
-          <h2
-            className="font-clash text-4xl sm:text-6xl md:text-8xl font-semibold uppercase leading-[0.9] tracking-tighter"
-            style={{ color: "#f4f4f0" }}
-          >
-            {currentItem.name[locale]}
-          </h2>
-
-          <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/70 max-w-xl mt-5 leading-relaxed min-h-[48px]">
+          <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/80 leading-relaxed max-w-lg">
             {currentItem.description[locale]}
           </p>
 
-          <div className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider mt-5 font-bold">
+          <div className="font-plex-mono text-xl sm:text-3xl text-[#f4f4f0] tracking-wider mt-3 font-bold">
             {currentItem.price}
           </div>
 
@@ -477,30 +489,25 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 ? "Commander le Texas Monster Burger"
                 : `Commander le ${currentItem.name.fr}`
             }
-            className="mt-8 group relative inline-flex items-center gap-4 font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.25em] transition-all duration-300 py-4 px-8 sm:py-5 sm:px-12 rounded-full border-2 border-white/30 hover:border-[#ff5e1a] bg-black/60 hover:bg-[#ff5e1a]/15 backdrop-blur-md cursor-pointer"
-            style={{
-              color: isAdded ? "#ff5e1a" : "#f4f4f0",
-              borderColor: isAdded ? "#ff5e1a" : undefined,
-            }}
+            className="mt-4 group relative inline-flex items-center gap-3 font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/30 hover:border-[#ff5e1a] bg-black/70 hover:bg-[#ff5e1a]/20 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
           >
-            <span>{isAdded ? "AJOUTÉ AU PANIER ✓" : "COMMANDER CE BEST-SELLER"}</span>
-            <span
-              aria-hidden="true"
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            >
-              →
+            <span className="h-2 w-2 rounded-full bg-[#ff5e1a] transition-all duration-300 group-hover:scale-125 shadow-[0_0_8px_#ff5e1a]" />
+            <span>
+              {isAdded
+                ? locale === "en"
+                  ? "Added to Cart ✓"
+                  : "Ajouté au Panier ✓"
+                : locale === "en"
+                ? "Order this Best-Seller →"
+                : "Commander ce Best-Seller →"}
             </span>
           </button>
         </div>
 
-        {/* ── Subtitle Indicator ─────────────────────────────────── */}
-        <div className="pointer-events-none absolute bottom-8 left-8 right-8 z-30 flex items-center justify-between sm:left-16 sm:right-16">
-          <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-            SCROLL TO EJECT &amp; SWITCH
-          </span>
-          <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-            3 BEST-SELLERS TEXAS GRILLZ
-          </span>
+        {/* Bottom indicator hint */}
+        <div className="pointer-events-none absolute bottom-4 left-8 right-8 z-20 hidden md:flex items-center justify-between font-plex-mono text-[10px] uppercase tracking-widest text-white/30">
+          <span>SCROLL TO EJECT &amp; SWITCH</span>
+          <span>3 BEST-SELLERS TEXAS GRILLZ</span>
         </div>
       </div>
     </section>
