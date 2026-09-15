@@ -107,7 +107,6 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       >
         <div className="flex flex-wrap items-center gap-4 mb-6">
           <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
             <span>Acte 2.5 — La Règle d&apos;Abidjan</span>
           </div>
           <span className="hidden sm:inline text-white/30">•</span>

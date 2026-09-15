@@ -91,6 +91,10 @@ export default function Home() {
   const [isAppReady, setIsAppReady] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
 
+  const handleAppReady = useCallback(() => {
+    setIsAppReady(true);
+  }, []);
+
   // ── Preload all 45 WebP frames ────────────────────────────────
   useEffect(() => {
     let cancelled = false;
@@ -240,8 +244,10 @@ export default function Home() {
       {/* ── Fixed Minimalist Brand Header ── */}
       <Header />
 
-      {/* ── Seamless Initial Preloader ── */}
-      <Loader framesReady={framesReady} onReady={() => setIsAppReady(true)} />
+      {/* ── Seamless Initial Preloader (Unmounted cleanly on app ready) ── */}
+      {!isAppReady && (
+        <Loader framesReady={framesReady} onReady={handleAppReady} />
+      )}
 
       {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
@@ -277,8 +283,7 @@ export default function Home() {
           ref={titleRef}
           className="pointer-events-none select-none z-10 flex flex-col items-center text-center will-change-[transform,opacity]"
         >
-          <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4 flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
+          <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
             Quand la viande rencontre le vrai goût !
           </span>
           <h1
@@ -354,7 +359,6 @@ export default function Home() {
                 {ann.code}
               </span>
               <div className="flex items-center gap-2">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#ff4500] shadow-[0_0_6px_#ff4500]" />
                 <span className="font-semibold text-white/90">{ann.text}</span>
               </div>
             </div>

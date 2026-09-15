@@ -138,8 +138,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           ref={textRef}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto will-change-transform"
         >
-          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_10px_#ff4500]" />
+          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3">
             Acte 5 — Le Maître Grilladin
           </span>
 

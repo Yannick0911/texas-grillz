@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useProgress } from "@react-three/drei";
 import gsap from "gsap";
 import { menuItems } from "@/lib/data/menu";
@@ -23,13 +23,19 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
   const progressBarRef = useRef<HTMLDivElement>(null);
   const progressTextRef = useRef<HTMLSpanElement>(null);
 
-  const { active, progress, total } = useProgress();
+  const { active, progress: rawThreeProgress, total } = useProgress();
   const [framesLoaded, setFramesLoaded] = useState(false);
   const [imagesLoaded, setImagesLoaded] = useState(imagesToLoad.length === 0);
   const [visible, setVisible] = useState(true);
   const [forceReady, setForceReady] = useState(false);
 
-  // GSAP-interpolated progress tracker (0 -> 100)
+  // Stabilize onReady ref to prevent closures from recreating effects
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
+
+  // GSAP-interpolated progress tracker (10 -> 100)
   const progressTweenRef = useRef({ value: 10 });
   const hasTriggeredExit = useRef(false);
 
@@ -87,77 +93,69 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
     };
   }, []);
 
-  // ── Safety Fallback: ensure loader never hangs if cache is instantaneous ──
+  // ── Safety Fallback: ensure loader never hangs indefinitely ─────────
   useEffect(() => {
     const timer = setTimeout(() => {
       setForceReady(true);
-    }, 2200);
+    }, 2500);
     return () => clearTimeout(timer);
   }, []);
 
   // ── 3. Smooth GSAP Progress Interpolation ────────────────────────
-  const is3DReady = !active || total === 0 || progress >= 100;
+  const is3DReady = !active || total === 0 || (rawThreeProgress != null && rawThreeProgress >= 100);
   const isAllReady = (is3DReady && isFramesReady && imagesReady) || forceReady;
 
   const targetProgress = isAllReady
     ? 100
     : Math.min(
-        100,
+        99,
         Math.round(
-          ((progress || (is3DReady ? 100 : 50)) * 0.5) +
-          ((isFramesReady ? 100 : 0) * 0.4) +
-          (imagesReady ? 10 : 0)
+          ((rawThreeProgress || (is3DReady ? 100 : 40)) * 0.4) +
+          ((isFramesReady ? 100 : 20) * 0.4) +
+          (imagesReady ? 20 : 0)
         )
       );
 
-  useEffect(() => {
-    // Interpolate progress smoothly via GSAP
-    gsap.to(progressTweenRef.current, {
-      value: targetProgress,
-      duration: 0.8,
-      ease: "power2.out",
-      onUpdate: () => {
-        const currentVal = Math.round(progressTweenRef.current.value);
-        if (progressBarRef.current) {
-          progressBarRef.current.style.width = `${Math.max(10, currentVal)}%`;
-        }
-        if (progressTextRef.current) {
-          progressTextRef.current.textContent = `${currentVal}%`;
-        }
-      },
-    });
-  }, [targetProgress]);
+  // Exit trigger function (starts after 0.5s freeze at 100%)
+  const triggerExitSequence = useCallback(() => {
+    if (hasTriggeredExit.current) return;
+    hasTriggeredExit.current = true;
 
-  // ── 4. Seamless Glitch & 100% Freeze Exit Timeline ───────────────
-  useEffect(() => {
-    if (isAllReady && !hasTriggeredExit.current) {
-      hasTriggeredExit.current = true;
+    // Force visual 100%
+    if (progressBarRef.current) {
+      progressBarRef.current.style.width = "100%";
+    }
+    if (progressTextRef.current) {
+      progressTextRef.current.textContent = "100%";
+    }
 
-      // Prime the app immediately so the Hero is mounted and drawn beneath
-      onReady();
+    // 0.5s freeze at 100% to let the user register completion & intense glitch
+    const freezeTimer = setTimeout(() => {
+      if (!containerRef.current) {
+        document.body.style.overflow = "";
+        setVisible(false);
+        onReadyRef.current();
+        return;
+      }
 
-      // Force 0.5s freeze at 100% before triggering seamless curtain reveal
-      const freezeTimer = setTimeout(() => {
-        if (!containerRef.current) {
+      containerRef.current.style.pointerEvents = "none";
+
+      const exitTl = gsap.timeline({
+        onComplete: () => {
+          document.body.style.overflow = "";
           setVisible(false);
-          return;
-        }
+          // IMPÉRATIF : onReady() est appelé dans onComplete pour démonter le loader
+          onReadyRef.current();
+        },
+      });
 
-        // Disable pointer events
-        containerRef.current.style.pointerEvents = "none";
+      const clipProxy = { cut: 0 };
 
-        const exitTl = gsap.timeline({
-          onComplete: () => {
-            setVisible(false);
-          },
-        });
-
-        // Numeric proxy for reliable clip-path interpolation + opacity fade out
-        const clipProxy = { cut: 0 };
-
-        exitTl.to(clipProxy, {
+      exitTl.to(
+        clipProxy,
+        {
           cut: 100,
-          duration: 1.2,
+          duration: 1.0,
           ease: "power4.inOut",
           onUpdate: () => {
             if (containerRef.current) {
@@ -166,18 +164,58 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
               containerRef.current.style.setProperty("-webkit-clip-path", val);
             }
           },
-        }, 0);
+        },
+        0
+      );
 
-        exitTl.to(containerRef.current, {
+      exitTl.to(
+        containerRef.current,
+        {
           opacity: 0,
-          duration: 1.2,
+          duration: 1.0,
           ease: "power4.inOut",
-        }, 0);
-      }, 500);
+        },
+        0
+      );
+    }, 500);
 
-      return () => clearTimeout(freezeTimer);
+    return () => clearTimeout(freezeTimer);
+  }, []);
+
+  // Update progress bar & text with smooth GSAP tween
+  useEffect(() => {
+    gsap.to(progressTweenRef.current, {
+      value: targetProgress,
+      duration: 0.7,
+      ease: "power2.out",
+      overwrite: "auto",
+      onUpdate: () => {
+        const currentVal = Math.round(progressTweenRef.current.value);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.width = `${Math.max(10, currentVal)}%`;
+        }
+        if (progressTextRef.current) {
+          progressTextRef.current.textContent = `${currentVal}%`;
+        }
+        // Robust trigger condition as soon as displayed progress hits 100
+        if (currentVal >= 100) {
+          triggerExitSequence();
+        }
+      },
+      onComplete: () => {
+        if (targetProgress >= 100) {
+          triggerExitSequence();
+        }
+      },
+    });
+  }, [targetProgress, triggerExitSequence]);
+
+  // Robust trigger check if targetProgress hits 100
+  useEffect(() => {
+    if (Math.round(targetProgress) >= 100) {
+      triggerExitSequence();
     }
-  }, [isAllReady, onReady]);
+  }, [targetProgress, triggerExitSequence]);
 
   // Lock body scroll while loader is visible
   useEffect(() => {
@@ -203,10 +241,9 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         WebkitClipPath: "inset(0 0 0% 0)",
       }}
     >
-      {/* ── Exact Hero Title Alignment with Cyber-Grill Glitch Effect ── */}
+      {/* ── Exact Hero Title Alignment with Cyber-Grill Glitch Effect (AI slop dot PURGED) ── */}
       <div className="pointer-events-none select-none z-10 flex flex-col items-center text-center px-4">
-        <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4 flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
+        <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
           Quand la viande rencontre le vrai goût !
         </span>
         <h1

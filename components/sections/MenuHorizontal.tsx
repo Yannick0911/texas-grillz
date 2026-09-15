@@ -190,8 +190,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       }}
     >
       {/* ── Subtitle / Act Label ─────────────────────────────────── */}
-      <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center gap-3 sm:left-16 sm:top-12">
-        <span className="h-2 w-2 rounded-full bg-[#ff5e1a] animate-pulse" />
+      <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center sm:left-16 sm:top-12">
         <span className="font-plex-mono text-xs uppercase tracking-[0.3em] text-[#f4f4f0]/70">
           ACTE 3 — SÉLECTION SIGNATURE
         </span>

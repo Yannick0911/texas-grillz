@@ -234,8 +234,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
       {/* ── Section Header ── */}
       <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-8 sm:mb-12">
-        <div className="inline-flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-3">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse shadow-[0_0_8px_#ff4500]" />
+        <div className="inline-flex items-center font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-3">
           <span>Acte 6 — Carte Tactique d&apos;Abidjan</span>
         </div>
 
@@ -260,7 +259,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
           </div>
 
           <div className="absolute top-6 right-6 z-20 flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase">
-            <span className="text-emerald-400 font-bold animate-pulse">● 5 FOYERS ACTIFS</span>
+            <span className="text-emerald-400 font-bold">5 FOYERS ACTIFS</span>
             <button
               type="button"
               onClick={handleResetZoom}
@@ -447,7 +446,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                     <span
                       className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
                         isSelected
-                          ? "bg-[#ff4500] animate-ping"
+                          ? "bg-[#ff4500] shadow-[0_0_8px_#ff4500]"
                           : "bg-neutral-500 group-hover:bg-[#ff4500]"
                       }`}
                     />
@@ -477,7 +476,6 @@ export function Locations({ isAppReady = true }: LocationsProps) {
           {/* Tactical Left Stream: Identification & Ambiance */}
           <div className="border-l-2 border-[#ff4500] pl-4 sm:pl-6 max-w-2xl">
             <div className="flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-[#ff4500] uppercase tracking-[0.25em] mb-1">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#ff4500] animate-pulse" />
               <span>CIBLAGE HUD // NOEUD {String(activeIdx + 1).padStart(2, "0")}</span>
               <span className="text-white/20">•</span>
               <span className="text-white/50">{activeCoord.gps}</span>

@@ -468,8 +468,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           className="pointer-events-auto absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center text-center px-6 max-w-2xl w-full will-change-[transform,opacity]"
           style={{ opacity: 0 }}
         >
-          <div className="inline-flex items-center gap-2 font-plex-mono text-[10px] uppercase tracking-[0.3em] text-[#ff5e1a] mb-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#ff5e1a] animate-ping" />
+          <div className="font-plex-mono text-[10px] uppercase tracking-[0.3em] text-[#ff5e1a] mb-2">
             ACTE 4 — LE CLIMAX // 3D SWITCHER
           </div>
 
@@ -489,9 +488,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 ? "Commander le Texas Monster Burger"
                 : `Commander le ${currentItem.name.fr}`
             }
-            className="mt-4 group relative inline-flex items-center gap-3 font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/30 hover:border-[#ff5e1a] bg-black/70 hover:bg-[#ff5e1a]/20 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
+            className="mt-4 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/30 hover:border-[#ff5e1a] bg-black/70 hover:bg-[#ff5e1a]/20 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
           >
-            <span className="h-2 w-2 rounded-full bg-[#ff5e1a] transition-all duration-300 group-hover:scale-125 shadow-[0_0_8px_#ff5e1a]" />
             <span>
               {isAdded
                 ? locale === "en"
