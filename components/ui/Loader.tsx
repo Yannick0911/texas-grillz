@@ -116,7 +116,7 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         )
       );
 
-  // Exit trigger function (starts after 0.5s freeze at 100%)
+  // Exit trigger function (starts seamlessly without any flash or style reset)
   const triggerExitSequence = useCallback(() => {
     if (hasTriggeredExit.current) return;
     hasTriggeredExit.current = true;
@@ -129,7 +129,7 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
       progressTextRef.current.textContent = "100%";
     }
 
-    // 0.5s freeze at 100% to let the user register completion & intense glitch
+    // Freeze of 400ms where the brutal glitch maintains full velocity
     const freezeTimer = setTimeout(() => {
       if (!containerRef.current) {
         document.body.style.overflow = "";
@@ -140,11 +140,11 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
 
       containerRef.current.style.pointerEvents = "none";
 
+      // GSAP curtain reveal timeline: raises clip-path instantly without style reset
       const exitTl = gsap.timeline({
         onComplete: () => {
           document.body.style.overflow = "";
           setVisible(false);
-          // IMPÉRATIF : onReady() est appelé dans onComplete pour démonter le loader
           onReadyRef.current();
         },
       });
@@ -155,8 +155,8 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         clipProxy,
         {
           cut: 100,
-          duration: 1.0,
-          ease: "power4.inOut",
+          duration: 0.85,
+          ease: "power3.inOut",
           onUpdate: () => {
             if (containerRef.current) {
               const val = `inset(0 0 ${clipProxy.cut}% 0)`;
@@ -168,16 +168,17 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         0
       );
 
+      // Keep full opacity until the last 30% of the curtain reveal to eliminate any flash
       exitTl.to(
         containerRef.current,
         {
           opacity: 0,
-          duration: 1.0,
-          ease: "power4.inOut",
+          duration: 0.35,
+          ease: "power2.in",
         },
-        0
+        0.5
       );
-    }, 500);
+    }, 400);
 
     return () => clearTimeout(freezeTimer);
   }, []);
@@ -186,7 +187,7 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
   useEffect(() => {
     gsap.to(progressTweenRef.current, {
       value: targetProgress,
-      duration: 0.7,
+      duration: 0.6,
       ease: "power2.out",
       overwrite: "auto",
       onUpdate: () => {
@@ -197,7 +198,6 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         if (progressTextRef.current) {
           progressTextRef.current.textContent = `${currentVal}%`;
         }
-        // Robust trigger condition as soon as displayed progress hits 100
         if (currentVal >= 100) {
           triggerExitSequence();
         }
@@ -241,7 +241,7 @@ export function Loader({ framesReady = false, onReady }: LoaderProps) {
         WebkitClipPath: "inset(0 0 0% 0)",
       }}
     >
-      {/* ── Exact Hero Title Alignment with Cyber-Grill Glitch Effect (AI slop dot PURGED) ── */}
+      {/* ── Exact Hero Title Alignment with Persistent Cyber-Grill Glitch (No Flash) ── */}
       <div className="pointer-events-none select-none z-10 flex flex-col items-center text-center px-4">
         <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
           Quand la viande rencontre le vrai goût !
