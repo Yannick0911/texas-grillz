@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Mesh, MeshStandardMaterial, MathUtils, type Group } from "three";
@@ -111,24 +111,97 @@ function SwitcherModelInstance({
 }
 
 interface SwitcherCanvasSceneProps {
+  activeIndex: number;
   mouseRef: React.RefObject<{ x: number; y: number }>;
-  groupRefs: React.RefObject<Group | null>[];
   hasEnteredPinRef: React.RefObject<boolean>;
   hasDroppedRef: React.RefObject<boolean>;
+  switchTriggerRef: React.MutableRefObject<((targetIdx: number, prevIdx: number) => void) | null>;
 }
 
 function SwitcherCanvasScene({
+  activeIndex,
   mouseRef,
-  groupRefs,
   hasEnteredPinRef,
   hasDroppedRef,
+  switchTriggerRef,
 }: SwitcherCanvasSceneProps) {
+  const model0Ref = useRef<Group>(null);
+  const model1Ref = useRef<Group>(null);
+  const model2Ref = useRef<Group>(null);
+
+  const prevActiveIndexRef = useRef(activeIndex);
+
+  const triggerSwitch = useCallback((targetIdx: number, prevIdx: number) => {
+    if (targetIdx === prevIdx) return;
+
+    const refs = [model0Ref, model1Ref, model2Ref];
+    const gPrev = refs[prevIdx]?.current;
+    const gTarget = refs[targetIdx]?.current;
+    const direction = targetIdx > prevIdx ? 1 : -1;
+
+    if (gPrev) {
+      // Éjection nerveuse : duration: 0.6, ease: "power4.in"
+      gsap.to(gPrev.position, {
+        x: direction > 0 ? -25 : 25,
+        duration: 0.6,
+        ease: "power4.in",
+        overwrite: "auto",
+      });
+    }
+
+    if (gTarget) {
+      // Positionne le modèle entrant hors-champ via gsap.set
+      gsap.set(gTarget.position, {
+        x: direction > 0 ? 25 : -25,
+        y: -2.0,
+      });
+
+      // Entrée lourde au centre : duration: 0.8, ease: "back.out(1.2)"
+      gsap.to(gTarget.position, {
+        x: 0,
+        duration: 0.8,
+        ease: "back.out(1.2)",
+        overwrite: "auto",
+      });
+    }
+
+    // Parquer les modèles inactifs hors champ
+    refs.forEach((ref, idx) => {
+      if (idx !== targetIdx && idx !== prevIdx) {
+        const g = ref.current;
+        if (g) {
+          gsap.set(g.position, {
+            x: idx < targetIdx ? -25 : 25,
+            y: -2.0,
+          });
+        }
+      }
+    });
+  }, []);
+
+  // Expose la transition 3D synchrone au composant parent
+  useEffect(() => {
+    switchTriggerRef.current = triggerSwitch;
+    return () => {
+      switchTriggerRef.current = null;
+    };
+  }, [triggerSwitch, switchTriggerRef]);
+
+  // Synchronisation avec les changements de state React
+  useEffect(() => {
+    if (prevActiveIndexRef.current !== activeIndex) {
+      const prev = prevActiveIndexRef.current;
+      prevActiveIndexRef.current = activeIndex;
+      triggerSwitch(activeIndex, prev);
+    }
+  }, [activeIndex, triggerSwitch]);
+
   useFrame((_, delta) => {
     const mx = mouseRef.current?.x ?? 0;
     const my = mouseRef.current?.y ?? 0;
 
-    // Automatic trigger of the heavy entrance bounce drop once mounted
-    const g0 = groupRefs[0].current;
+    // Déclenchement automatique de la chute lourde du burger à l'entrée dans le pin
+    const g0 = model0Ref.current;
     if (g0 && hasEnteredPinRef.current && !hasDroppedRef.current) {
       hasDroppedRef.current = true;
       gsap.fromTo(
@@ -143,8 +216,9 @@ function SwitcherCanvasScene({
       );
     }
 
-    // Apply interactive mouse tracking tilt + idle spin on each mounted model
-    groupRefs.forEach((ref) => {
+    // Interactive mouse tracking tilt + rotation continue sur le modèle visible
+    const refs = [model0Ref, model1Ref, model2Ref];
+    refs.forEach((ref) => {
       const g = ref.current;
       if (!g) return;
 
@@ -167,19 +241,21 @@ function SwitcherCanvasScene({
       <directionalLight position={[-5, -2, -3]} intensity={2.0} color="#ff4500" />
       <directionalLight position={[0, -5, 2]} intensity={1.5} color="#ff8c00" />
 
-      {BEST_SELLERS.map((item, index) => (
-        <group
-          key={item.id}
-          // Model 0 starts at [0, -0.4, 0] by default (or drops from y: 6)
-          position={[index === 0 ? 0 : 25, item.initialY, 0]}
-          ref={groupRefs[index]}
-        >
-          <SwitcherModelInstance
-            modelPath={item.modelPath}
-            scale={item.scale}
-          />
-        </group>
-      ))}
+      {BEST_SELLERS.map((item, index) => {
+        const targetRef = index === 0 ? model0Ref : index === 1 ? model1Ref : model2Ref;
+        return (
+          <group
+            key={item.id}
+            position={[index === 0 ? 0 : 25, index === 0 ? 6 : item.initialY, 0]}
+            ref={targetRef}
+          >
+            <SwitcherModelInstance
+              modelPath={item.modelPath}
+              scale={item.scale}
+            />
+          </group>
+        );
+      })}
     </>
   );
 }
@@ -194,14 +270,12 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const clipWrapperRef = useRef<HTMLDivElement>(null);
-  const bottomContentRef = useRef<HTMLDivElement>(null);
+  const centralTextRef = useRef<HTMLDivElement>(null);
+  const ctaContainerRef = useRef<HTMLDivElement>(null);
   const bgTitleRef = useRef<HTMLHeadingElement>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
 
-  const model0Ref = useRef<Group>(null);
-  const model1Ref = useRef<Group>(null);
-  const model2Ref = useRef<Group>(null);
-  const groupRefs = [model0Ref, model1Ref, model2Ref];
+  const switchTriggerRef = useRef<((targetIdx: number, prevIdx: number) => void) | null>(null);
 
   const hasEnteredPinRef = useRef(false);
   const hasDroppedRef = useRef(false);
@@ -247,7 +321,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         },
       });
 
-      // ── 2. Independent Entrance Heavy Drop Timeline (Bounce from y: 6 to y: -0.4) ──
+      // ── 2. Independent Entrance Heavy Drop Trigger (Bounce from y: 6 to y: -2.0) ──
       const dropTrigger = ScrollTrigger.create({
         trigger: sectionRef.current,
         start: "top top",
@@ -257,24 +331,10 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             clipWrapperRef.current.style.clipPath = "circle(150% at 50% 50%)";
             clipWrapperRef.current.style.setProperty("-webkit-clip-path", "circle(150% at 50% 50%)");
           }
-          const g0 = model0Ref.current;
-          if (g0 && !hasDroppedRef.current) {
-            hasDroppedRef.current = true;
-            gsap.fromTo(
-              g0.position,
-              { y: 6 },
-              {
-                y: -2.0,
-                duration: 1.5,
-                ease: "bounce.out",
-                overwrite: "auto",
-              }
-            );
-          }
         },
       });
 
-      // ── 3. Master 3D Eject Switcher Timeline (Pinned horizontal scroll) ──
+      // ── 3. Master 3D Pinned Switcher Timeline (Pinned horizontal scroll) ──
       const pinTl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -309,11 +369,15 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               );
             }
 
-            // Sync active item index state
-            const targetIdx = p < 0.38 ? 0 : p < 0.72 ? 1 : 2;
+            // Sync active item index state based on scroll progress
+            const targetIdx = p < 0.35 ? 0 : p < 0.70 ? 1 : 2;
             if (activeItemIndexRef.current !== targetIdx) {
+              const prevIdx = activeItemIndexRef.current;
               activeItemIndexRef.current = targetIdx;
               setActiveItemIndex(targetIdx);
+
+              // Transition 3D synchrone immédiate sans lag
+              switchTriggerRef.current?.(targetIdx, prevIdx);
 
               // Fluid crossfade of background monumental text
               if (bgTitleRef.current) {
@@ -324,69 +388,18 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 );
               }
 
-              // Smooth bottom content update
-              if (bottomContentRef.current) {
+              // Smooth central text update
+              if (centralTextRef.current) {
                 gsap.fromTo(
-                  bottomContentRef.current,
-                  { y: 12, opacity: 0.4 },
-                  { y: 0, opacity: 1, duration: 0.35, ease: "power4.out" }
+                  centralTextRef.current,
+                  { opacity: 0.3 },
+                  { opacity: 1, duration: 0.35, ease: "power4.out" }
                 );
               }
             }
           },
         },
       });
-
-      // ── 4. Seamless 3D Ejection Switcher Logic (x: 0 -> -25 & x: 25 -> 0) ──
-      const g0 = model0Ref.current;
-      const g1 = model1Ref.current;
-      const g2 = model2Ref.current;
-
-      if (g0 && g1 && g2) {
-        // Phase 1 -> 2: Model 0 ejects to x: -25, Model 1 arrives from x: 25 to 0
-        pinTl
-          .to(
-            g0.position,
-            {
-              x: -25,
-              ease: "power4.in",
-              duration: 0.25,
-            },
-            0.35
-          )
-          .fromTo(
-            g1.position,
-            { x: 25 },
-            {
-              x: 0,
-              ease: "power4.out",
-              duration: 0.25,
-            },
-            0.45
-          );
-
-        // Phase 2 -> 3: Model 1 ejects to x: -25, Model 2 arrives from x: 25 to 0
-        pinTl
-          .to(
-            g1.position,
-            {
-              x: -25,
-              ease: "power4.in",
-              duration: 0.25,
-            },
-            0.70
-          )
-          .fromTo(
-            g2.position,
-            { x: 25 },
-            {
-              x: 0,
-              ease: "power4.out",
-              duration: 0.25,
-            },
-            0.80
-          );
-      }
 
       return () => {
         clipTrigger.kill();
@@ -409,7 +422,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       <div
         ref={clipWrapperRef}
         data-testid="climax-clip-wrapper"
-        className="relative h-full w-full will-change-[clip-path]"
+        className="relative flex h-full w-full items-center justify-center overflow-hidden will-change-[clip-path]"
         style={{
           clipPath: "circle(0% at 50% 50%)",
           WebkitClipPath: "circle(0% at 50% 50%)",
@@ -428,7 +441,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         {/* ── COUCHE 1 (Arrière-plan, z-0) : Texte Monumental Creux ───── */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none z-0 overflow-hidden px-4"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none z-0 overflow-hidden px-4 translate-y-[14vh] sm:translate-y-[15vh]"
         >
           <span
             ref={bgTitleRef}
@@ -447,7 +460,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         {/* Accessible SEO Watermark Text */}
         <span className="sr-only">MONSTER</span>
 
-        {/* ── COUCHE 2 (Milieu, z-10) : Canvas 3D R3F Burger ─────────── */}
+        {/* ── COUCHE 2 (Milieu, z-10) : Canvas 3D R3F Switcher ─────────── */}
         <div
           data-testid="climax-3d-canvas-wrapper"
           className="pointer-events-none absolute inset-0 z-10"
@@ -460,20 +473,20 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           >
             <Suspense fallback={null}>
               <SwitcherCanvasScene
+                activeIndex={activeItemIndex}
                 mouseRef={mouseRef}
-                groupRefs={groupRefs}
                 hasEnteredPinRef={hasEnteredPinRef}
                 hasDroppedRef={hasDroppedRef}
+                switchTriggerRef={switchTriggerRef}
               />
             </Suspense>
           </Canvas>
         </div>
 
-        {/* ── COUCHE 3 (Premier plan, z-20) : Texte Solide par-dessus le Burger ─ */}
+        {/* ── COUCHE 3 (Premier plan, z-20) : Texte Solide par-dessus le Modèle ─ */}
         <div
-          ref={bottomContentRef}
           data-testid="climax-text-content"
-          className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between items-center py-16 sm:py-20 px-6 select-none"
+          className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between items-center pt-16 sm:pt-20 pb-8 sm:pb-12 px-6 select-none"
         >
           {/* Top Best-Sellers Navigation Pills */}
           <div className="pointer-events-auto flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/60 backdrop-blur-md mt-2">
@@ -484,8 +497,11 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                   key={item.id}
                   type="button"
                   onClick={() => {
+                    if (activeItemIndexRef.current === idx) return;
+                    const prevIdx = activeItemIndexRef.current;
                     activeItemIndexRef.current = idx;
                     setActiveItemIndex(idx);
+                    switchTriggerRef.current?.(idx, prevIdx);
                   }}
                   className="px-4 py-1.5 rounded-full font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
                   style={{
@@ -500,8 +516,11 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             })}
           </div>
 
-          {/* Central Foreground Solid Text (Pardessus le Burger 3D) */}
-          <div className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-6 sm:translate-y-8">
+          {/* Central Foreground Solid Text (Pardessus le Modèle 3D) */}
+          <div
+            ref={centralTextRef}
+            className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-[14vh] sm:translate-y-[15vh]"
+          >
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               ACTE 4 — LE CLIMAX // 3D SWITCHER
             </div>
@@ -513,13 +532,16 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
               {`${currentItem.name[locale]} // ${currentItem.badge}`}
             </div>
-            <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
               {currentItem.description[locale]}
             </p>
           </div>
 
           {/* Bottom Price & Order CTA */}
-          <div className="flex flex-col items-center text-center max-w-xl w-full mb-2">
+          <div
+            ref={ctaContainerRef}
+            className="flex flex-col items-center text-center max-w-xl w-full mb-2 z-30 pointer-events-auto"
+          >
             <div className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]">
               {currentItem.price}
             </div>
@@ -532,7 +554,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                   ? "Commander le Texas Monster Burger"
                   : `Commander le ${currentItem.name.fr}`
               }
-              className="pointer-events-auto mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
+              className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
             >
               <span>
                 {isAdded
