@@ -75,7 +75,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       ref={sectionRef}
       aria-label="Storytelling - L'art de la braise"
       className="relative min-h-screen w-full overflow-hidden flex flex-col justify-center px-6 py-32 sm:px-12 md:px-20 select-none"
-      style={{ background: "#0a0a09" }}
+      style={{ background: "var(--color-background)" }}
     >
       {/* ── Vidéo de braise incandescente optimisée GPU (mix-blend-screen direct, sans filtre SVG lourd) ── */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -90,7 +90,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           className="h-full w-full object-cover opacity-35 mix-blend-screen will-change-transform"
         />
         {/* Masque dégradé pour fusion absolue dans le noir */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a09] via-black/70 to-[#0a0a09]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-black/70 to-background" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#0a0a09_85%)]" />
       </div>
 
@@ -108,7 +108,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         className="relative z-10 mx-auto w-full max-w-6xl text-left will-change-[transform,opacity]"
       >
         <div className="flex flex-wrap items-center gap-4 mb-6">
-          <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase">
+          <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-accent-braise uppercase">
             <span>La règle d&apos;Abidjan</span>
           </div>
           <span className="hidden sm:inline text-white/30">•</span>
@@ -118,7 +118,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         </div>
 
         {/* Typographie Massive Asymétrique avec texte creux */}
-        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[7vw] font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.88] mb-12">
+        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[7vw] font-black uppercase tracking-tight text-foreground leading-[0.88] mb-12">
           LE CHARBON PARLE.<br />
           <span className="text-transparent [-webkit-text-stroke:1.5px_#ff4500]">
             LA VIANDE ÉCOUTE.
@@ -129,7 +129,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         {/* Grille Asymétrique & Copywriting Percutant avec Manifeste Officiel */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-neutral-300 font-sans text-base sm:text-lg leading-relaxed">
           <div className="md:col-span-7 space-y-6">
-            <p className="border-l-2 border-[#ff4500] pl-5 text-white text-lg sm:text-2xl font-medium leading-snug">
+            <p className="border-l-2 border-accent-braise pl-5 text-white text-lg sm:text-2xl font-medium leading-snug">
               Nous ne faisons pas que griller.<br />
               Nous célébrons le choc thermique originel.
             </p>
@@ -143,10 +143,10 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           </div>
 
           <div className="md:col-span-5 flex flex-col justify-between border-t md:border-t-0 md:border-l border-white/15 pt-6 md:pt-0 md:pl-8">
-            <blockquote className="font-clash text-xl sm:text-2xl text-[#f4f4f0] font-bold uppercase tracking-normal leading-snug">
+            <blockquote className="font-clash text-xl sm:text-2xl text-foreground font-bold uppercase tracking-normal leading-snug">
               « Le fer marque. La fumée pénètre. La braise dicte sa loi. »
             </blockquote>
-            <div className="mt-8 font-plex-mono text-xs uppercase tracking-widest text-[#ff4500]">
+            <div className="mt-8 font-plex-mono text-xs uppercase tracking-widest text-accent-braise">
               — Serment Texas GrillZ Abidjan
             </div>
           </div>

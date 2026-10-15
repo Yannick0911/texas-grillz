@@ -124,7 +124,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
     <section
       ref={sectionRef}
       aria-label="Chef Maxwell - La Loi de la Braise"
-      className="relative min-h-[160vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-32 bg-[#0a0a09] select-none"
+      className="relative min-h-[160vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-32 bg-background select-none"
     >
       {/* ── Background Ambience ── */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(255,69,0,0.1)_0%,transparent_75%)]" />
@@ -147,11 +147,11 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           ref={textRef}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto will-change-transform"
         >
-          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3">
+          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-accent-braise mb-3">
             Le maître grilladin
           </span>
 
-          <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[6vw] font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.9]">
+          <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[6vw] font-black uppercase tracking-tight text-foreground leading-[0.9]">
             CHEF MAXWELL<br />
             <span className="text-transparent [-webkit-text-stroke:1.5px_#ff4500]">
               LA LOI DE LA BRAISE
@@ -168,11 +168,11 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center items-center gap-3 text-xs font-plex-mono tracking-widest uppercase text-ink-muted">
-            <span className="text-[#ff4500]">Fumage Bois Dur</span>
+            <span className="text-accent-braise">Fumage Bois Dur</span>
             <span>•</span>
             <span className="text-white">Coupe Épaisse</span>
             <span>•</span>
-            <span className="text-[#ff4500]">Sel de Braise</span>
+            <span className="text-accent-braise">Sel de Braise</span>
           </div>
         </div>
 
@@ -194,7 +194,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
             />
           </div>
           {/* Laser incandescent blade cut edge */}
-          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
+          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-accent-braise to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
 
         {/* ── Bottom Half Slice with Zoom Parallax ── */}
@@ -215,7 +215,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
             />
           </div>
           {/* Laser incandescent blade cut edge */}
-          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff4500] to-transparent shadow-[0_0_16px_#ff4500]" />
+          <div className="absolute top-[50%] left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-accent-braise to-transparent shadow-[0_0_16px_#ff4500]" />
         </div>
 
         {/* ── Blade Incision Thermal Flash & Sparks Layer (z-30) ── */}

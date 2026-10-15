@@ -235,7 +235,7 @@ export default function Home() {
   );
 
   return (
-    <main className="relative w-full" style={{ background: "#0a0a09" }}>
+    <main className="relative w-full" style={{ background: "var(--color-background)" }}>
       {/* ── Ambient Embers Particle Layer (Fixed z-0) ── */}
       <EmbersBackground />
 
@@ -244,7 +244,7 @@ export default function Home() {
         ref={sectionRef}
         aria-label="Hero"
         className="relative flex h-screen w-full items-center justify-center overflow-hidden"
-        style={{ background: "#0a0a09" }}
+        style={{ background: "var(--color-background)" }}
       >
         {/* 2D Sequence Background Container: z-1, scale 2.0, rotate 15deg, tightened ellipse gradient mask */}
         <div
@@ -281,7 +281,7 @@ export default function Home() {
           ref={titleRef}
           className="pointer-events-none select-none z-10 flex flex-col items-center text-center will-change-[transform,opacity]"
         >
-          <span className="font-plex-mono text-micro sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
+          <span className="font-plex-mono text-micro sm:text-xs md:text-sm tracking-[0.3em] uppercase text-accent-braise mb-2 sm:mb-4">
             Quand la viande rencontre le vrai goût !
           </span>
           <h1
@@ -289,14 +289,14 @@ export default function Home() {
             style={{
               fontSize: "clamp(3rem, 14vw, 18rem)",
               lineHeight: 0.85,
-              color: "#f4f4f0",
+              color: "var(--color-foreground)",
             }}
           >
             TEXAS GRILLZ
           </h1>
           <a
             href="#menu"
-            className="pointer-events-auto mt-8 sm:mt-10 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-[#0a0a09] shadow-[0_0_30px_rgba(255,69,0,0.35)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4f4f0]"
+            className="pointer-events-auto mt-8 sm:mt-10 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-background shadow-[0_0_30px_rgba(255,69,0,0.35)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
           >
             Commander
             <span aria-hidden="true">→</span>
@@ -356,13 +356,13 @@ export default function Home() {
             style={{
               left: ann.x,
               top: ann.y,
-              color: "#f4f4f0",
+              color: "var(--color-foreground)",
               opacity: 0,
               zIndex: 20,
             }}
           >
             <div className="flex flex-col gap-0.5 rounded border border-white/15 bg-black/70 px-2.5 py-1.5 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
-              <span className="text-micro text-[#ff4500] font-bold tracking-widest">
+              <span className="text-micro text-accent-braise font-bold tracking-widest">
                 {ann.code}
               </span>
               <div className="flex items-center gap-2">

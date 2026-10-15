@@ -188,13 +188,13 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       aria-label="Menu Signature"
       className={`relative w-full overflow-hidden ${reducedMotion ? "pt-24" : "h-screen"}`}
       style={{
-        background: "#0a0a09",
+        background: "var(--color-background)",
         perspective: "1400px",
       }}
     >
       {/* ── Subtitle / Act Label ─────────────────────────────────── */}
       <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center sm:left-16 sm:top-12">
-        <span className="font-plex-mono text-xs uppercase tracking-[0.3em] text-[#f4f4f0]/70">
+        <span className="font-plex-mono text-xs uppercase tracking-[0.3em] text-foreground/70">
           Menu signature
         </span>
       </div>
@@ -249,7 +249,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                 >
                   <h2
                     className="font-clash text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold uppercase leading-[0.92] tracking-tighter mt-3"
-                    style={{ color: "#f4f4f0" }}
+                    style={{ color: "var(--color-foreground)" }}
                   >
                     {item.name[locale]}
                   </h2>
@@ -258,7 +258,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     {item.description[locale]}
                   </p>
 
-                  <div className="font-plex-mono text-lg sm:text-2xl text-[#f4f4f0] tracking-wider mt-6 font-medium">
+                  <div className="font-plex-mono text-lg sm:text-2xl text-foreground tracking-wider mt-6 font-medium">
                     {formatPrice(item.price, locale)}
                   </div>
                 </div>
@@ -271,7 +271,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     aria-label={`${t.cart.addToCart} ${item.name[locale]}`}
                     className="group relative inline-flex items-center gap-3 font-plex-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 py-3 px-6 rounded-full border border-white/20 hover:border-[#ff5e1a] backdrop-blur-sm cursor-pointer"
                     style={{
-                      color: isAdded ? "#ff5e1a" : "#f4f4f0",
+                      color: isAdded ? "#ff5e1a" : "var(--color-foreground)",
                       borderColor: isAdded ? "#ff5e1a" : undefined,
                     }}
                   >

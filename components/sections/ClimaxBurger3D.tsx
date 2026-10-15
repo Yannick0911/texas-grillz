@@ -190,7 +190,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
       aria-label="Les incontournables"
       onPointerMove={handlePointerMove}
       className="relative z-10 h-screen w-full overflow-hidden"
-      style={{ background: "#0a0a09" }}
+      style={{ background: "var(--color-background)" }}
     >
       {/* ── Circular Expanding Mask Container ── */}
       <div
@@ -295,8 +295,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                   }}
                   className="min-h-11 px-4 py-1.5 rounded-full font-plex-mono text-micro sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
                   style={{
-                    background: isActive ? "#ff4500" : "transparent",
-                    color: isActive ? "#0a0a09" : "var(--color-ink-muted)",
+                    background: isActive ? "var(--color-accent-braise)" : "transparent",
+                    color: isActive ? "var(--color-background)" : "var(--color-ink-muted)",
                     fontWeight: isActive ? 700 : 500,
                   }}
                 >
@@ -311,18 +311,18 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             ref={centralTextRef}
             className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-[14vh] sm:translate-y-[15vh]"
           >
-            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-[0.3em] text-accent-braise font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               Les incontournables de la maison
             </div>
             <h2
-              className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-[#f4f4f0] tracking-tighter leading-none drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
+              className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-foreground tracking-tighter leading-none drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
             >
               {currentItem.bgTitle}
             </h2>
             <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
               {`${currentItem.name[locale]} · ${currentItem.badge[locale]}`}
             </div>
-            <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
+            <p className="font-satoshi text-xs sm:text-sm md:text-base text-foreground/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
               {currentItem.description[locale]}
             </p>
           </div>
@@ -334,7 +334,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           >
             <div
               data-testid="best-seller-price"
-              className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
+              className="font-plex-mono text-2xl sm:text-4xl text-foreground tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
             >
               {formatBestSellerPrice(currentItem)}
             </div>
@@ -343,7 +343,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               type="button"
               onClick={handleAddToCart}
               aria-label={`${locale === "en" ? "Add to cart" : "Ajouter au panier"} : ${currentItem.name[locale]}`}
-              className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
+              className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-accent-braise bg-black/85 hover:bg-accent-braise/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
             >
               <span>
                 {isAdded

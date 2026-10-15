@@ -11,7 +11,7 @@ export function Header() {
   const { t } = useLanguage();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[9999] isolation-auto flex items-center justify-between px-4 sm:px-6 py-2 sm:py-3 bg-[#0a0a09]/95 md:bg-[#0a0a09]/80 md:backdrop-blur-md border-b border-white/5 transition-all duration-300">
+    <header className="fixed top-0 left-0 right-0 z-[9999] isolation-auto flex items-center justify-between px-4 sm:px-6 py-2 sm:py-3 bg-background/95 md:bg-background/80 md:backdrop-blur-md border-b border-white/5 transition-all duration-300">
       <Link href="/" aria-label="Texas GrillZ, accueil" className="flex items-center gap-3 group">
         <div className="relative h-10 w-10 sm:h-11 sm:w-11 flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
           <Image

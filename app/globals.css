@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #0b0b0c;
+  --color-background: #0a0a09;
   --color-background-alt: #141312;
   --color-surface: #1e1c1a;
   --color-border: #2d2926;
   --color-accent-braise: #ff4500;
   --color-accent-gold: #e65100;
-  --color-foreground: #f5f1ec;
+  --color-foreground: #f4f4f0;
   /* Texte secondaire : ≥ 4,5:1 sur background et surface (P5). */
   --color-ink-muted: #b3ada4;
   /* Plus petite taille de texte autorisée (P5 : ≥ 11 px). */

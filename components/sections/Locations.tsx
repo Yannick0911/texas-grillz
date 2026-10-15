@@ -219,7 +219,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       ref={sectionRef}
       id="succursales"
       aria-label="Succursales Texas Grillz"
-      className="relative min-h-[140vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-28 bg-[#0a0a09] select-none"
+      className="relative min-h-[140vh] w-full overflow-hidden flex flex-col items-center justify-center px-4 sm:px-8 md:px-16 py-28 bg-background select-none"
     >
       {/* ── Background Braise Heat Glow ── */}
       <div
@@ -235,11 +235,11 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
       {/* ── Section Header ── */}
       <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-8 sm:mb-12">
-        <div className="inline-flex items-center font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-3">
+        <div className="inline-flex items-center font-plex-mono text-xs tracking-[0.25em] text-accent-braise uppercase mb-3">
           <span>Nos succursales à Abidjan</span>
         </div>
 
-        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-[#f4f4f0]">
+        <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-foreground">
           LE RÉSEAU TEXAS GRILLZ
         </h2>
 
@@ -254,12 +254,12 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         <div className="relative w-full h-[480px] sm:h-[560px] md:h-[620px] overflow-hidden">
           {/* Coordinates Watermark */}
           <div className="absolute top-6 left-6 z-20 flex flex-col font-plex-mono text-micro sm:text-xs text-ink-muted tracking-widest uppercase pointer-events-none">
-            <span className="text-[#ff4500] font-semibold">Abidjan</span>
+            <span className="text-accent-braise font-semibold">Abidjan</span>
             <span>5°20&apos;N • 4°01&apos;W</span>
           </div>
 
           <div className="absolute top-6 right-6 z-20 flex items-center gap-3 font-plex-mono text-micro sm:text-xs text-ink-muted tracking-widest uppercase">
-            <span className="text-[#f4f4f0] font-bold">5 succursales</span>
+            <span className="text-foreground font-bold">5 succursales</span>
             <button
               type="button"
               onClick={handleResetZoom}
@@ -439,21 +439,21 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                   <div
                     className={`relative flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
                       isSelected
-                        ? "border-[#ff4500] bg-[#ff4500]/25 shadow-[0_0_25px_rgba(255,69,0,0.6)] ring-2 ring-[#ff4500]/40"
-                        : "border-white/20 bg-black/80 hover:border-[#ff4500]/70 hover:bg-black/95"
+                        ? "border-accent-braise bg-accent-braise/25 shadow-[0_0_25px_rgba(255,69,0,0.6)] ring-2 ring-accent-braise/40"
+                        : "border-white/20 bg-black/80 hover:border-accent-braise/70 hover:bg-black/95"
                     }`}
                   >
                     <span
                       className={`h-2.5 w-2.5 rounded-full transition-colors duration-300 ${
                         isSelected
-                          ? "bg-[#ff4500] shadow-[0_0_8px_#ff4500]"
-                          : "bg-neutral-500 group-hover:bg-[#ff4500]"
+                          ? "bg-accent-braise shadow-[0_0_8px_#ff4500]"
+                          : "bg-neutral-500 group-hover:bg-accent-braise"
                       }`}
                     />
-                    <span className="font-plex-mono text-micro sm:text-xs text-[#ff4500] font-bold">
+                    <span className="font-plex-mono text-micro sm:text-xs text-accent-braise font-bold">
                       {num}
                     </span>
-                    <span className="font-clash text-xs sm:text-sm font-semibold tracking-wide text-[#f4f4f0] whitespace-nowrap">
+                    <span className="font-clash text-xs sm:text-sm font-semibold tracking-wide text-foreground whitespace-nowrap">
                       {succursale.name}
                     </span>
                   </div>
@@ -471,11 +471,11 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         {/* ── Tactical HUD Data Visualization Overlay (No AI-Slop Box) ── */}
         <div
           data-testid="hud-data-visualization"
-          className="relative z-30 w-full border-t border-[#ff4500]/30 bg-black/60 backdrop-blur-md p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6"
+          className="relative z-30 w-full border-t border-accent-braise/30 bg-black/60 backdrop-blur-md p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6"
         >
           {/* Tactical Left Stream: Identification & Ambiance */}
-          <div className="border-l-2 border-[#ff4500] pl-4 sm:pl-6 max-w-2xl">
-            <div className="flex items-center gap-3 font-plex-mono text-micro sm:text-xs text-[#ff4500] uppercase tracking-[0.25em] mb-1">
+          <div className="border-l-2 border-accent-braise pl-4 sm:pl-6 max-w-2xl">
+            <div className="flex items-center gap-3 font-plex-mono text-micro sm:text-xs text-accent-braise uppercase tracking-[0.25em] mb-1">
               <span>Succursale {String(activeIdx + 1).padStart(2, "0")}</span>
             </div>
 
@@ -484,17 +484,17 @@ export function Locations({ isAppReady = true }: LocationsProps) {
             </h3>
 
             <p className="mt-2 font-plex-mono text-xs sm:text-sm text-neutral-300 tracking-wide">
-              <span className="text-[#ff4500] font-semibold">Ambiance :</span> «{" "}
+              <span className="text-accent-braise font-semibold">Ambiance :</span> «{" "}
               {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-plex-mono text-xs text-ink-muted">
               <div>
-                <span className="text-[#ff4500] uppercase font-semibold">Livraison : </span>
+                <span className="text-accent-braise uppercase font-semibold">Livraison : </span>
                 <span>{activeBranch.zonesCovered.join(" • ")}</span>
               </div>
               <div>
-                <span className="text-[#ff4500] uppercase font-semibold">Service : </span>
+                <span className="text-accent-braise uppercase font-semibold">Service : </span>
                 <span>11h – 00h, service continu</span>
               </div>
             </div>
@@ -507,7 +507,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                 href={orderHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-plex-mono text-xs font-bold uppercase tracking-widest text-[#ff4500] hover:text-white border border-[#ff4500]/60 hover:border-[#ff4500] hover:bg-[#ff4500]/15 px-6 py-3 transition-colors duration-200 cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.2)]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-plex-mono text-xs font-bold uppercase tracking-widest text-accent-braise hover:text-white border border-accent-braise/60 hover:border-accent-braise hover:bg-accent-braise/15 px-6 py-3 transition-colors duration-200 cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.2)]"
               >
                 <span>Commander sur WhatsApp</span>
                 <span aria-hidden="true" className="text-sm">→</span>
@@ -515,7 +515,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
             ) : (
               <p
                 role="note"
-                className="max-w-xs border border-[#ff4500]/60 px-5 py-3 font-satoshi text-sm leading-snug text-[#f4f4f0]"
+                className="max-w-xs border border-accent-braise/60 px-5 py-3 font-satoshi text-sm leading-snug text-foreground"
               >
                 {t.cart.demoWhatsapp}
               </p>
@@ -535,7 +535,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
               onClick={() => handleSelectBranch(branch.id)}
               className={`min-h-11 font-plex-mono text-xs uppercase tracking-wider px-3.5 py-1.5 border transition-all cursor-pointer ${
                 isSelected
-                  ? "border-[#ff4500] text-[#ff4500] bg-[#ff4500]/15 shadow-[0_0_12px_rgba(255,69,0,0.3)] font-semibold"
+                  ? "border-accent-braise text-accent-braise bg-accent-braise/15 shadow-[0_0_12px_rgba(255,69,0,0.3)] font-semibold"
                   : "border-white/10 text-ink-muted hover:text-white hover:border-white/30"
               }`}
             >
