@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { DemoNotice } from "@/components/DemoNotice";
 import { isDemo } from "@/lib/site-mode";
 import "./globals.css";
 
@@ -29,6 +31,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const demo = isDemo();
   return (
     <html
       lang="fr"
@@ -49,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Header />
           {children}
+          <Footer demo={demo} />
+          {demo && <DemoNotice />}
         </Providers>
       </body>
     </html>

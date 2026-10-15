@@ -21,4 +21,23 @@ describe("Footer", () => {
       "https://www.facebook.com/p/Texas-GrillZ-100068946285002/"
     );
   });
+
+  it("shows the demo line only in demo mode, and no late-night hours", () => {
+    const { rerender } = render(
+      <LanguageProvider>
+        <Footer demo />
+      </LanguageProvider>
+    );
+    expect(
+      screen.getByText("Maquette de démonstration. Contenus et visuels illustratifs.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/02h00/)).not.toBeInTheDocument();
+
+    rerender(
+      <LanguageProvider>
+        <Footer demo={false} />
+      </LanguageProvider>
+    );
+    expect(screen.queryByText(/Maquette de démonstration/)).not.toBeInTheDocument();
+  });
 });
