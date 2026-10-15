@@ -241,7 +241,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
           LE RÉSEAU TEXAS GRILLZ
         </h2>
 
-        <p className="mt-3 font-plex-mono text-xs sm:text-sm uppercase tracking-wider text-neutral-400 max-w-xl mx-auto">
+        <p className="mt-3 font-plex-mono text-xs sm:text-sm uppercase tracking-wider text-ink-muted max-w-xl mx-auto">
           5 foyers allumés autour de la lagune Ébrié. Choisissez le plus proche de chez vous.
         </p>
       </div>
@@ -251,17 +251,17 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         {/* Tactical Map Area */}
         <div className="relative w-full h-[480px] sm:h-[560px] md:h-[620px] overflow-hidden">
           {/* Coordinates Watermark */}
-          <div className="absolute top-6 left-6 z-20 flex flex-col font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase pointer-events-none">
+          <div className="absolute top-6 left-6 z-20 flex flex-col font-plex-mono text-micro sm:text-xs text-ink-muted tracking-widest uppercase pointer-events-none">
             <span className="text-[#ff4500] font-semibold">Abidjan</span>
             <span>5°20&apos;N • 4°01&apos;W</span>
           </div>
 
-          <div className="absolute top-6 right-6 z-20 flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase">
+          <div className="absolute top-6 right-6 z-20 flex items-center gap-3 font-plex-mono text-micro sm:text-xs text-ink-muted tracking-widest uppercase">
             <span className="text-[#f4f4f0] font-bold">5 succursales</span>
             <button
               type="button"
               onClick={handleResetZoom}
-              className="text-neutral-400 hover:text-white border border-white/10 px-2 py-0.5 rounded cursor-pointer transition-colors"
+              className="min-h-11 text-ink-muted hover:text-white border border-white/10 px-3 rounded cursor-pointer transition-colors"
             >
               Vue d&apos;ensemble
             </button>
@@ -448,7 +448,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                           : "bg-neutral-500 group-hover:bg-[#ff4500]"
                       }`}
                     />
-                    <span className="font-plex-mono text-[10px] sm:text-xs text-[#ff4500] font-bold">
+                    <span className="font-plex-mono text-micro sm:text-xs text-[#ff4500] font-bold">
                       {num}
                     </span>
                     <span className="font-clash text-xs sm:text-sm font-semibold tracking-wide text-[#f4f4f0] whitespace-nowrap">
@@ -457,7 +457,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                   </div>
 
                   {/* Sub-district label below tag */}
-                  <span className="mt-1 font-plex-mono text-[9px] sm:text-[10px] text-neutral-400 uppercase tracking-widest opacity-80 group-hover:opacity-100 whitespace-nowrap bg-black/40 px-2 py-0.5 rounded-md">
+                  <span className="mt-1 font-plex-mono text-micro text-ink-muted uppercase tracking-widest whitespace-nowrap bg-black/40 px-2 py-0.5 rounded-md">
                     {coord.subDistrict}
                   </span>
                 </button>
@@ -473,7 +473,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         >
           {/* Tactical Left Stream: Identification & Ambiance */}
           <div className="border-l-2 border-[#ff4500] pl-4 sm:pl-6 max-w-2xl">
-            <div className="flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-[#ff4500] uppercase tracking-[0.25em] mb-1">
+            <div className="flex items-center gap-3 font-plex-mono text-micro sm:text-xs text-[#ff4500] uppercase tracking-[0.25em] mb-1">
               <span>Succursale {String(activeIdx + 1).padStart(2, "0")}</span>
             </div>
 
@@ -486,7 +486,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
               {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
             </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-plex-mono text-[11px] text-neutral-400">
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-plex-mono text-xs text-ink-muted">
               <div>
                 <span className="text-[#ff4500] uppercase font-semibold">Livraison : </span>
                 <span>{activeBranch.zonesCovered.join(" • ")}</span>
@@ -531,10 +531,10 @@ export function Locations({ isAppReady = true }: LocationsProps) {
               key={branch.id}
               type="button"
               onClick={() => handleSelectBranch(branch.id)}
-              className={`font-plex-mono text-[11px] uppercase tracking-wider px-3.5 py-1.5 border transition-all cursor-pointer ${
+              className={`min-h-11 font-plex-mono text-xs uppercase tracking-wider px-3.5 py-1.5 border transition-all cursor-pointer ${
                 isSelected
                   ? "border-[#ff4500] text-[#ff4500] bg-[#ff4500]/15 shadow-[0_0_12px_rgba(255,69,0,0.3)] font-semibold"
-                  : "border-white/10 text-neutral-400 hover:text-white hover:border-white/30"
+                  : "border-white/10 text-ink-muted hover:text-white hover:border-white/30"
               }`}
             >
               {String(idx + 1).padStart(2, "0")} • {branch.name}

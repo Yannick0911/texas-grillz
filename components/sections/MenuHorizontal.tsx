@@ -25,7 +25,7 @@ function formatPrice(price: MenuItem["price"], locale: "fr" | "en"): string {
   return price
     .map(
       (variant: PriceVariant) =>
-        `${variant.label[locale]}: ${variant.price.toLocaleString("fr-FR")} FCFA`
+        `${variant.label[locale]}${locale === "fr" ? "\u00a0:" : ":"} ${variant.price.toLocaleString("fr-FR")} FCFA`
     )
     .join(" / ");
 }
@@ -252,7 +252,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     {item.name[locale]}
                   </h2>
 
-                  <p className="font-satoshi text-sm sm:text-base md:text-lg text-[#f4f4f0]/60 max-w-xl mt-6 leading-relaxed">
+                  <p className="font-satoshi text-sm sm:text-base md:text-lg text-ink-muted max-w-xl mt-6 leading-relaxed">
                     {item.description[locale]}
                   </p>
 
@@ -314,10 +314,10 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
 
       {/* ── Minimalist Bottom Progress Indicator ───────────────── */}
       <div className="pointer-events-none absolute bottom-8 left-8 right-8 z-30 flex items-center justify-between sm:left-16 sm:right-16">
-        <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
+        <span className="font-plex-mono text-xs tracking-widest text-ink-muted uppercase">
           Faites défiler
         </span>
-        <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
+        <span className="font-plex-mono text-xs tracking-widest text-ink-muted uppercase">
           {FEATURED_ITEMS.length} plats signature
         </span>
       </div>

@@ -290,10 +290,10 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                     setActiveItemIndex(idx);
                     switchTriggerRef.current?.(idx, prevIdx);
                   }}
-                  className="px-4 py-1.5 rounded-full font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
+                  className="min-h-11 px-4 py-1.5 rounded-full font-plex-mono text-micro sm:text-xs uppercase tracking-widest transition-all duration-300 cursor-pointer"
                   style={{
                     background: isActive ? "#ff4500" : "transparent",
-                    color: isActive ? "#ffffff" : "rgba(244, 244, 240, 0.6)",
+                    color: isActive ? "#0a0a09" : "var(--color-ink-muted)",
                     fontWeight: isActive ? 700 : 500,
                   }}
                 >
@@ -308,7 +308,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             ref={centralTextRef}
             className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-[14vh] sm:translate-y-[15vh]"
           >
-            <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               Les incontournables de la maison
             </div>
             <h2
@@ -316,7 +316,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             >
               {currentItem.bgTitle}
             </h2>
-            <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
               {`${currentItem.name[locale]} · ${currentItem.badge[locale]}`}
             </div>
             <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
@@ -355,7 +355,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           </div>
 
           {/* Bottom indicator hint */}
-          <div className="pointer-events-none absolute bottom-4 left-8 right-8 hidden md:flex items-center justify-between font-plex-mono text-[10px] uppercase tracking-widest text-white/30">
+          <div className="pointer-events-none absolute bottom-4 left-8 right-8 hidden md:flex items-center justify-between font-plex-mono text-micro uppercase tracking-widest text-ink-muted">
             <span>Faites défiler pour changer de plat</span>
             <span>3 incontournables Texas GrillZ</span>
           </div>

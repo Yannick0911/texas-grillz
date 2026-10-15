@@ -10,6 +10,8 @@
   --color-foreground: #f5f1ec;
   /* Texte secondaire : ≥ 4,5:1 sur background et surface (P5). */
   --color-ink-muted: #b3ada4;
+  /* Plus petite taille de texte autorisée (P5 : ≥ 11 px). */
+  --text-micro: 0.6875rem;
 
   --font-clash: "Clash Display", sans-serif;
   --font-satoshi: "Satoshi", sans-serif;

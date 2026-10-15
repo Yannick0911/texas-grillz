@@ -281,7 +281,7 @@ export default function Home() {
           ref={titleRef}
           className="pointer-events-none select-none z-10 flex flex-col items-center text-center will-change-[transform,opacity]"
         >
-          <span className="font-plex-mono text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
+          <span className="font-plex-mono text-micro sm:text-xs md:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-2 sm:mb-4">
             Quand la viande rencontre le vrai goût !
           </span>
           <h1
@@ -352,7 +352,7 @@ export default function Home() {
               annotationsRef.current[i] = el;
             }}
             data-testid="annotation"
-            className="font-plex-mono pointer-events-none absolute text-[10px] sm:text-xs tracking-widest uppercase will-change-[transform,opacity]"
+            className="font-plex-mono pointer-events-none absolute text-micro sm:text-xs tracking-widest uppercase will-change-[transform,opacity]"
             style={{
               left: ann.x,
               top: ann.y,
@@ -362,7 +362,7 @@ export default function Home() {
             }}
           >
             <div className="flex flex-col gap-0.5 rounded border border-white/15 bg-black/70 px-2.5 py-1.5 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
-              <span className="text-[9px] text-[#ff4500] font-bold tracking-widest">
+              <span className="text-micro text-[#ff4500] font-bold tracking-widest">
                 {ann.code}
               </span>
               <div className="flex items-center gap-2">

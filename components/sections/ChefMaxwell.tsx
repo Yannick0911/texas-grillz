@@ -153,12 +153,12 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
             « L&apos;acier sépare la fibre. La flamme verrouille le jus. Zéro compromis. »
           </p>
 
-          <p className="mt-3 max-w-md font-satoshi text-xs sm:text-sm text-neutral-400 normal-case">
+          <p className="mt-3 max-w-md font-satoshi text-xs sm:text-sm text-ink-muted normal-case">
             Découpe brute au couteau de forge. Bois dur d&apos;ébène. 
             À Abidjan, on ne discute pas avec la chaleur : on la dompte.
           </p>
 
-          <div className="mt-6 flex flex-wrap justify-center items-center gap-3 text-xs font-plex-mono tracking-widest uppercase text-neutral-400">
+          <div className="mt-6 flex flex-wrap justify-center items-center gap-3 text-xs font-plex-mono tracking-widest uppercase text-ink-muted">
             <span className="text-[#ff4500]">Fumage Bois Dur</span>
             <span>•</span>
             <span className="text-white">Coupe Épaisse</span>
