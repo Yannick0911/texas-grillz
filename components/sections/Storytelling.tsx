@@ -4,6 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { useReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,10 +16,11 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
 
   useGSAP(
     () => {
-      if (!isAppReady || !sectionRef.current) return;
+      if (!isAppReady || reducedMotion || !sectionRef.current) return;
 
       // ── Inverted Video Parallax ──
       if (videoRef.current) {
@@ -65,7 +67,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         );
       }
     },
-    { scope: sectionRef, dependencies: [isAppReady] }
+    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
   );
 
   return (

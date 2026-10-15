@@ -11,6 +11,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { unitPriceOf } from "@/lib/data/menu";
 import { BEST_SELLERS, type BestSellerItem } from "@/lib/data/best-sellers";
 import { useExperienceEnabled } from "@/lib/capabilities";
+import { useReducedMotion } from "@/lib/motion";
 
 const ClimaxScene3D = dynamic(() => import("@/components/three/ClimaxScene3D"), { ssr: false });
 
@@ -48,6 +49,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
 
   const currentItem = BEST_SELLERS[activeItemIndex] ?? BEST_SELLERS[0];
   const experienceEnabled = useExperienceEnabled();
+  const reducedMotion = useReducedMotion();
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -73,7 +75,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
 
   useGSAP(
     () => {
-      if (!isAppReady || !sectionRef.current || !clipWrapperRef.current) return;
+      if (!isAppReady || reducedMotion || !sectionRef.current || !clipWrapperRef.current) return;
 
       // ── 1. Circular Clip-path transition (Early start top 85% to top top) ──
       const clipTrigger = ScrollTrigger.create({
@@ -179,7 +181,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         pinTl.kill();
       };
     },
-    { dependencies: [isAppReady], scope: sectionRef }
+    { dependencies: [isAppReady, reducedMotion], scope: sectionRef }
   );
 
   return (
@@ -196,8 +198,9 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         data-testid="climax-clip-wrapper"
         className="relative flex h-full w-full items-center justify-center overflow-hidden will-change-[clip-path]"
         style={{
-          clipPath: "circle(0% at 50% 50%)",
-          WebkitClipPath: "circle(0% at 50% 50%)",
+          // Sans mouvement : section ouverte d'emblée (pas de révélation circulaire).
+          clipPath: reducedMotion ? "none" : "circle(0% at 50% 50%)",
+          WebkitClipPath: reducedMotion ? "none" : "circle(0% at 50% 50%)",
         }}
       >
         {/* Subtle Radial Glow in Center */}

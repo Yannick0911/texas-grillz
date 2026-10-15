@@ -8,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { menuItems, type MenuItem, type PriceVariant } from "@/lib/data/menu";
 import { useCart } from "@/lib/cart/CartContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useReducedMotion } from "@/lib/motion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -43,6 +44,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
   const imageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const titlePriceRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [addedItemId, setAddedItemId] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
 
   const handleAddToCart = (item: MenuItem) => {
     const defaultVariant = Array.isArray(item.price)
@@ -57,7 +59,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
 
   useGSAP(
     () => {
-      if (!isAppReady || !sectionRef.current || !trackRef.current) return;
+      if (!isAppReady || reducedMotion || !sectionRef.current || !trackRef.current) return;
 
       const itemsCount = FEATURED_ITEMS.length;
       if (itemsCount <= 1) return;
@@ -176,7 +178,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
         tl.kill();
       };
     },
-    { scope: sectionRef, dependencies: [isAppReady] }
+    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
   );
 
   return (
@@ -184,7 +186,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       ref={sectionRef}
       id="menu"
       aria-label="Menu Signature"
-      className="relative h-screen w-full overflow-hidden"
+      className={`relative w-full overflow-hidden ${reducedMotion ? "pt-24" : "h-screen"}`}
       style={{
         background: "#0a0a09",
         perspective: "1400px",
@@ -201,7 +203,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       <div
         ref={trackRef}
         data-testid="menu-horizontal-track"
-        className="flex h-full w-max will-change-transform"
+        className={reducedMotion ? "flex flex-col" : "flex h-full w-max will-change-transform"}
         style={{ transformStyle: "preserve-3d" }}
       >
         {FEATURED_ITEMS.map((item, index) => {
@@ -214,7 +216,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
               }}
               aria-label={item.name[locale]}
               data-testid={`menu-item-${item.id}`}
-              className="relative flex h-full w-screen shrink-0 items-center justify-between px-8 sm:px-16 md:px-24 overflow-hidden select-none will-change-transform"
+              className={`relative flex ${reducedMotion ? "min-h-[80vh] w-full" : "h-full w-screen"} shrink-0 items-center justify-between px-8 sm:px-16 md:px-24 overflow-hidden select-none will-change-transform`}
               style={{ transformStyle: "preserve-3d" }}
             >
               {/* Giant watermark number */}
@@ -240,7 +242,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                   className="will-change-[clip-path,opacity]"
                   style={{
                     clipPath:
-                      index === 0
+                      index === 0 || reducedMotion
                         ? "inset(0% 0% 0% 0%)"
                         : "inset(0% 0% 100% 0%)",
                   }}

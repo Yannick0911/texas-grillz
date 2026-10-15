@@ -5,6 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { useReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,10 +23,18 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
   const textRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const sparksRef = useRef<SVGSVGElement>(null);
+  const reducedMotion = useReducedMotion();
 
   useGSAP(
     () => {
       if (!isAppReady || !sectionRef.current || !topSliceRef.current || !bottomSliceRef.current) return;
+
+      // Sans mouvement : état final posé d'emblée (photo ouverte, texte lisible).
+      if (reducedMotion) {
+        gsap.set(topSliceRef.current, { yPercent: -42 });
+        gsap.set(bottomSliceRef.current, { yPercent: 42 });
+        return;
+      }
 
       // ── Scroll-triggered Slicing with Depth Parallax & Blade Flash ──
       const tl = gsap.timeline({
@@ -108,7 +117,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         );
       }
     },
-    { scope: sectionRef, dependencies: [isAppReady] }
+    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
   );
 
   return (

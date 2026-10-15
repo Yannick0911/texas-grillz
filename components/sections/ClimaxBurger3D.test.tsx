@@ -143,4 +143,18 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
       expect(screen.getByTestId("cart-price")).toHaveTextContent(String(expected));
     });
   });
+
+  it("opens the section without circular reveal under reduced motion", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    })) as typeof window.matchMedia;
+    try {
+      renderClimax();
+      expect(screen.getByTestId("climax-clip-wrapper").style.clipPath).toBe("none");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -9,7 +10,7 @@ export function CustomCursor() {
   useEffect(() => {
     // Only activate cursor for devices with mouse/trackpad pointer
     const hasPointer = window.matchMedia("(pointer: fine)").matches;
-    if (!hasPointer) return;
+    if (!hasPointer || prefersReducedMotion()) return;
 
     const cursor = cursorRef.current;
     if (!cursor) return;

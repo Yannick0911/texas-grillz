@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { succursales } from "@/lib/data/succursales";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { waHref } from "@/lib/contact";
+import { useReducedMotion } from "@/lib/motion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -68,6 +69,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
   const nodesRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [activeBranchId, setActiveBranchId] = useState<string>("zone-4");
+  const reducedMotion = useReducedMotion();
 
   const activeBranch =
     succursales.find((s) => s.id === activeBranchId) ?? succursales[0];
@@ -90,7 +92,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
   useGSAP(
     () => {
-      if (!isAppReady || !sectionRef.current || !glowRef.current) return;
+      if (!isAppReady || reducedMotion || !sectionRef.current || !glowRef.current) return;
 
       // ── Ambient Braise Glow Pulse ──
       gsap.fromTo(
@@ -125,13 +127,13 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         sectionEl.removeEventListener("mousemove", onMouseMove);
       };
     },
-    { scope: sectionRef, dependencies: [isAppReady] }
+    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
   );
 
   // ── Tactical Vector Path Animation (stroke-dashoffset lock-on) ──
   useGSAP(
     () => {
-      if (!hudPathRef.current) return;
+      if (!hudPathRef.current || reducedMotion) return;
       const pathEl = hudPathRef.current;
       let pathLength = 500;
       try {
@@ -152,7 +154,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         }
       );
     },
-    { dependencies: [activeBranchId] }
+    { dependencies: [activeBranchId, reducedMotion] }
   );
 
   const handleSelectBranch = (id: string) => {
