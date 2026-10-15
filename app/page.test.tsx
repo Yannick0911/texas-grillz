@@ -112,6 +112,18 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(seq2D.style.maskImage).toContain("radial-gradient");
   });
 
+  it("offers a Commander call to action in the hero pointing to an existing menu anchor", () => {
+    const { container } = render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    const cta = within(screen.getByLabelText("Hero")).getByRole("link", { name: /commander/i });
+    expect(cta).toHaveAttribute("href", "#menu");
+    expect(container.querySelector("#menu")).toBeInTheDocument();
+  });
+
   it("shows the hero poster immediately, without loader nor annotations on mobile", () => {
     render(
       <Providers>

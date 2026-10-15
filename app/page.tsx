@@ -294,6 +294,13 @@ export default function Home() {
           >
             TEXAS GRILLZ
           </h1>
+          <a
+            href="#menu"
+            className="pointer-events-auto mt-8 sm:mt-10 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-[#0a0a09] shadow-[0_0_30px_rgba(255,69,0,0.35)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4f4f0]"
+          >
+            Commander
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
 
         {/* ── Annotations : bureau uniquement (elles suivent la séquence) ── */}

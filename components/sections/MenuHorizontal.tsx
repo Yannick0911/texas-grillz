@@ -182,6 +182,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
   return (
     <section
       ref={sectionRef}
+      id="menu"
       aria-label="Menu Signature"
       className="relative h-screen w-full overflow-hidden"
       style={{

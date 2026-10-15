@@ -15,7 +15,7 @@ describe("Header", () => {
     );
 
     expect(screen.getByText(/TEXAS/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "#catalogue");
+    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "#menu");
     expect(screen.getByRole("link", { name: "Succursales" })).toHaveAttribute("href", "#succursales");
     expect(screen.getByRole("button", { name: /changer de langue/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /ouvrir le panier/i })).toBeInTheDocument();

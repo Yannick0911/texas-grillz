@@ -10,7 +10,7 @@ export function LanguageToggle() {
       type="button"
       onClick={toggleLocale}
       aria-label="Changer de langue / Change language"
-      className="font-plex-mono text-sm"
+      className="inline-flex h-11 min-w-11 items-center justify-center font-plex-mono text-sm"
     >
       {locale === "fr" ? "EN" : "FR"}
     </button>
