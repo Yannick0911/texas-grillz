@@ -270,7 +270,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     type="button"
                     onClick={() => handleAddToCart(item)}
                     aria-label={`${t.cart.addToCart} ${item.name[locale]}`}
-                    className="group relative inline-flex items-center gap-3 font-plex-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 py-3 px-6 rounded-full border border-white/20 hover:border-[#ff5e1a] backdrop-blur-sm cursor-pointer"
+                    className="group relative inline-flex items-center gap-3 font-plex-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 py-3 px-6 rounded-full border border-white/20 hover:border-[#ff5e1a] cursor-pointer"
                     style={{
                       color: isAdded ? "#ff5e1a" : "var(--color-foreground)",
                       borderColor: isAdded ? "#ff5e1a" : undefined,

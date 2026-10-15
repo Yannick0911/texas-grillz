@@ -8,6 +8,7 @@ import { succursales } from "@/lib/data/succursales";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { waHref } from "@/lib/contact";
 import { useReducedMotion } from "@/lib/motion";
+import { useRichMotion } from "@/lib/capabilities";
 import { COURBE, DUREE } from "@/lib/motion-tokens";
 
 if (typeof window !== "undefined") {
@@ -71,6 +72,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
   const [activeBranchId, setActiveBranchId] = useState<string>("zone-4");
   const reducedMotion = useReducedMotion();
+  const richMotion = useRichMotion();
 
   const activeBranch =
     succursales.find((s) => s.id === activeBranchId) ?? succursales[0];
@@ -93,7 +95,8 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
   useGSAP(
     () => {
-      if (!isAppReady || reducedMotion || !sectionRef.current || !glowRef.current) return;
+      // Halo pulsé et suiveur de souris : bureau seulement (boucle GSAP infinie sinon, même au défilement).
+      if (!isAppReady || !richMotion || !sectionRef.current || !glowRef.current) return;
 
       // ── Ambient Braise Glow Pulse ──
       gsap.fromTo(
@@ -128,7 +131,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         sectionEl.removeEventListener("mousemove", onMouseMove);
       };
     },
-    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
+    { scope: sectionRef, dependencies: [isAppReady, richMotion] }
   );
 
   // ── Tactical Vector Path Animation (stroke-dashoffset lock-on) ──
@@ -227,10 +230,10 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         ref={glowRef}
         data-testid="braise-glow"
         aria-hidden="true"
-        className="pointer-events-none absolute h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] will-change-transform"
+        className="pointer-events-none absolute h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 69, 0, 0.45) 0%, rgba(139, 0, 0, 0.25) 60%, transparent 100%)",
+            "radial-gradient(circle, rgba(255, 69, 0, 0.4) 0%, rgba(139, 0, 0, 0.18) 35%, rgba(139, 0, 0, 0.06) 55%, transparent 70%)",
         }}
       />
 
@@ -246,7 +249,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       </div>
 
       {/* ── Abidjan SVG Map & HUD Viewport ── */}
-      <div className="relative z-10 flex flex-col items-center justify-between w-full max-w-5xl rounded-3xl border border-white/10 bg-[#0d0d0c]/85 backdrop-blur-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+      <div className="relative z-10 flex flex-col items-center justify-between w-full max-w-5xl rounded-3xl border border-white/10 bg-[#0d0d0c]/95 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
         {/* Tactical Map Area */}
         <div className="relative w-full h-[480px] sm:h-[560px] md:h-[620px] overflow-hidden">
           {/* Coordinates Watermark */}
@@ -434,7 +437,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
                 >
                   {/* Pulsing Beacon Hotspot */}
                   <div
-                    className={`relative flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition-all duration-300 backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
+                    className={`relative flex items-center gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
                       isSelected
                         ? "border-accent-braise bg-accent-braise/25 shadow-[0_0_25px_rgba(255,69,0,0.6)] ring-2 ring-accent-braise/40"
                         : "border-white/20 bg-black/80 hover:border-accent-braise/70 hover:bg-black/95"
@@ -468,7 +471,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         {/* ── Tactical HUD Data Visualization Overlay (No AI-Slop Box) ── */}
         <div
           data-testid="hud-data-visualization"
-          className="relative z-30 w-full border-t border-accent-braise/30 bg-black/60 backdrop-blur-md p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6"
+          className="relative z-30 w-full border-t border-accent-braise/30 bg-black/80 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6"
         >
           {/* Tactical Left Stream: Identification & Ambiance */}
           <div className="border-l-2 border-accent-braise pl-4 sm:pl-6 max-w-2xl">

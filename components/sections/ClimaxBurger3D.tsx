@@ -207,10 +207,10 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         {/* Subtle Radial Glow in Center */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[750px] w-[750px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[140px] opacity-25"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[750px] w-[750px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25"
           style={{
             background:
-              "radial-gradient(circle, #ff4500 0%, #ff5e1a 40%, transparent 75%)",
+              "radial-gradient(circle, rgba(255,69,0,0.85) 0%, rgba(255,94,26,0.35) 30%, rgba(255,94,26,0.1) 50%, transparent 68%)",
           }}
         />
 
@@ -278,7 +278,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between items-center pt-16 sm:pt-20 pb-8 sm:pb-12 px-6 select-none"
         >
           {/* Top Best-Sellers Navigation Pills */}
-          <div className="pointer-events-auto flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/60 backdrop-blur-md mt-2">
+          <div className="pointer-events-auto flex items-center gap-2 p-1 rounded-full border border-white/10 bg-black/80 mt-2">
             {BEST_SELLERS.map((item, idx) => {
               const isActive = activeItemIndex === idx;
               return (
@@ -312,18 +312,18 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             ref={centralTextRef}
             className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-[14vh] sm:translate-y-[15vh]"
           >
-            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-[0.3em] text-accent-braise font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-[0.3em] text-accent-braise font-semibold mb-1 text-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               Les incontournables de la maison
             </div>
             <h2
-              className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-foreground tracking-tighter leading-none drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
+              className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-foreground tracking-tighter leading-none text-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
             >
               {currentItem.bgTitle}
             </h2>
-            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            <div className="font-plex-mono text-micro sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 text-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
               {`${currentItem.name[locale]} · ${currentItem.badge[locale]}`}
             </div>
-            <p className="font-satoshi text-xs sm:text-sm md:text-base text-foreground/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
+            <p className="font-satoshi text-xs sm:text-sm md:text-base text-foreground/90 max-w-md text-center mt-3 leading-relaxed text-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
               {currentItem.description[locale]}
             </p>
           </div>
@@ -335,7 +335,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           >
             <div
               data-testid="best-seller-price"
-              className="font-plex-mono text-2xl sm:text-4xl text-foreground tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
+              className="font-plex-mono text-2xl sm:text-4xl text-foreground tracking-wider font-bold text-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
             >
               {formatBestSellerPrice(currentItem)}
             </div>
@@ -344,7 +344,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               type="button"
               onClick={handleAddToCart}
               aria-label={`${locale === "en" ? "Add to cart" : "Ajouter au panier"} : ${currentItem.name[locale]}`}
-              className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-accent-braise bg-black/85 hover:bg-accent-braise/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
+              className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-accent-braise bg-black/85 hover:bg-accent-braise/25 cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
             >
               <span>
                 {isAdded
