@@ -307,7 +307,6 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                     WebkitMaskImage:
                       "radial-gradient(circle at center, black 50%, transparent 80%)",
                   }}
-                  priority={index === 0}
                 />
               </div>
             </article>

@@ -36,9 +36,9 @@ describe("menu data", () => {
     const paths = withImages.map((item) => item.image).sort();
     expect(paths).toEqual(
       [
-        "/images/menu/brochettes-boeuf.png",
-        "/images/menu/cotelettes-agneau.png",
-        "/images/menu/poisson-capitaine.png",
+        "/images/menu/brochettes-boeuf.webp",
+        "/images/menu/cotelettes-agneau.webp",
+        "/images/menu/poisson-capitaine.webp",
         "/images/menu/poulet-braise.jpg",
         "/images/menu/smokey-bbq-ribs.jpg",
         "/images/menu/texas-monster-burger.jpg",

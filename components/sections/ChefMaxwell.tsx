@@ -186,7 +186,6 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
               alt="Chef Maxwell à la découpe"
               fill
               sizes="(max-width: 1280px) 100vw, 1200px"
-              priority
               className="object-cover brightness-95"
             />
           </div>
@@ -207,7 +206,6 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
               alt="Chef Maxwell à la découpe"
               fill
               sizes="(max-width: 1280px) 100vw, 1200px"
-              priority
               className="object-cover brightness-95"
             />
           </div>
