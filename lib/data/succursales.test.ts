@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { succursales, getSuccursaleById, PHONE_PLACEHOLDER } from "./succursales";
+import { waHref } from "@/lib/contact";
+import { succursales, getSuccursaleById } from "./succursales";
 
 describe("succursales data", () => {
   it("has exactly 5 succursales", () => {
     expect(succursales).toHaveLength(5);
   });
 
-  it("every succursale has a name, at least one zone, and a placeholder phone", () => {
+  it("every succursale has a name, at least one zone, and no invented phone", () => {
     for (const succursale of succursales) {
       expect(succursale.name).toBeTruthy();
       expect(succursale.zonesCovered.length).toBeGreaterThan(0);
-      expect(succursale.whatsappPhone).toBe(PHONE_PLACEHOLDER);
+      // Aucun numéro sourcé : la cible reste vide, le site affiche le message de démo.
+      expect(waHref(succursale.whatsappPhone)).toBeNull();
       expect(succursale.ambiance.fr).toBeTruthy();
       expect(succursale.ambiance.en).toBeTruthy();
     }

@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { succursales } from "@/lib/data/succursales";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { waHref } from "@/lib/contact";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -63,7 +64,7 @@ interface LocationsProps {
 }
 
 export function Locations({ isAppReady = true }: LocationsProps) {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const mapWrapperRef = useRef<HTMLDivElement>(null);
@@ -76,6 +77,10 @@ export function Locations({ isAppReady = true }: LocationsProps) {
   const activeBranch =
     succursales.find((s) => s.id === activeBranchId) ?? succursales[0];
   const activeIdx = succursales.findIndex((s) => s.id === activeBranch.id);
+  const orderHref = waHref(
+    activeBranch.whatsappPhone,
+    `Bonjour Texas GrillZ ${activeBranch.name}, je souhaite passer commande.`
+  );
   const activeCoord = BRANCH_COORDINATES[activeBranch.id] ?? {
     x: 54,
     y: 72,
@@ -504,15 +509,24 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
           {/* Tactical Right Stream: WhatsApp Action & Telemetry */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
-            <a
-              href="https://wa.me/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-plex-mono text-xs font-bold uppercase tracking-widest text-[#ff4500] hover:text-white border border-[#ff4500]/60 hover:border-[#ff4500] hover:bg-[#ff4500]/15 px-6 py-3 transition-colors duration-200 cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.2)]"
-            >
-              <span>[ COMMANDER SUR WHATSAPP ]</span>
-              <span className="text-sm">→</span>
-            </a>
+            {orderHref ? (
+              <a
+                href={orderHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-plex-mono text-xs font-bold uppercase tracking-widest text-[#ff4500] hover:text-white border border-[#ff4500]/60 hover:border-[#ff4500] hover:bg-[#ff4500]/15 px-6 py-3 transition-colors duration-200 cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.2)]"
+              >
+                <span>Commander sur WhatsApp</span>
+                <span aria-hidden="true" className="text-sm">→</span>
+              </a>
+            ) : (
+              <p
+                role="note"
+                className="max-w-xs border border-[#ff4500]/60 px-5 py-3 font-satoshi text-sm leading-snug text-[#f4f4f0]"
+              >
+                {t.cart.demoWhatsapp}
+              </p>
+            )}
           </div>
         </div>
       </div>

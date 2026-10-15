@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { formatOrderMessage } from "./formatOrderMessage";
 import type { CartLine } from "./CartContext";
 import type { Succursale } from "@/lib/data/succursales";
-import { PHONE_PLACEHOLDER } from "@/lib/data/succursales";
 
 const succursale: Succursale = {
   id: "riviera-jardin",
   name: "Riviera Jardin (Cocody)",
   zonesCovered: ["Riviera 1"],
-  whatsappPhone: PHONE_PLACEHOLDER,
+  whatsappPhone: "",
   ambiance: { fr: "Test", en: "Test" },
 };
 

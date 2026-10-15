@@ -70,4 +70,14 @@ describe("Locations component (Act 6)", () => {
 
     expect(screen.getByText(/Ambiance braise festive/i)).toBeInTheDocument();
   });
+
+  it("never renders a WhatsApp link without a recipient and shows the demo message", () => {
+    renderLocations();
+
+    const links = Array.from(document.querySelectorAll("a"));
+    expect(links.some((a) => a.getAttribute("href")?.startsWith("https://wa.me/"))).toBe(false);
+    expect(
+      screen.getByText(/En version finale, ce bouton ouvrira la commande WhatsApp de la succursale/i)
+    ).toBeInTheDocument();
+  });
 });

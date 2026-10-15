@@ -55,6 +55,6 @@ export function formatOrderMessage(
     `💰 *TOTAL COMMANDE* : ${formatFcfa(total)}`,
     "💳 *Mode de Règlement* : Wave / Mobile Money à la livraison",
     "----------------------------------------",
-    "⚡ *Commande transmise depuis le site officiel Texas GrillZ*",
+    "⚡ *Commande transmise depuis le site Texas GrillZ*",
   ].join("\n");
 }
