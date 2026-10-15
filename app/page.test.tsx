@@ -200,7 +200,7 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
       </Providers>
     );
 
-    expect(screen.getByLabelText("Climax Burger 3D")).toBeInTheDocument();
+    expect(screen.getByLabelText("Les incontournables")).toBeInTheDocument();
     expect(screen.getByTestId("climax-3d-canvas-wrapper")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /TEXAS MONSTER/i })).toBeInTheDocument();
   });

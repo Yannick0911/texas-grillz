@@ -86,7 +86,7 @@ export const menuItems: MenuItem[] = [
   {
     id: "texas-monster-burger",
     category: "burgers",
-    name: { fr: "Texas Monster Burger (Le Hit 3D)", en: "Texas Monster Burger (The 3D Hit)" },
+    name: { fr: "Texas Monster Burger", en: "Texas Monster Burger" },
     description: {
       fr: "Double steak de bœuf braisé 180g, cheddar fondu coulant, bacon croustillant, oignons caramélisés, sauce barbecue fumée maison.",
       en: "Double 180g braised beef steak, melted cheddar, crispy bacon, caramelized onions, house smoked BBQ sauce.",

@@ -52,6 +52,6 @@ describe("Storytelling component (Act 2.5)", () => {
 
     expect(screen.getByText(/Serment Texas GrillZ Abidjan/i)).toBeInTheDocument();
     expect(screen.getByText(/Le fer marque\. La fumée pénètre\. La braise dicte sa loi\./i)).toBeInTheDocument();
-    expect(screen.getByText(/400°C \/\/ FLAMME VIVE/i)).toBeInTheDocument();
+    expect(screen.getByText(/FLAMME VIVE/i)).toBeInTheDocument();
   });
 });

@@ -97,7 +97,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         aria-hidden="true"
         className="font-clash pointer-events-none absolute -top-8 left-4 right-4 z-[1] select-none overflow-hidden text-[13vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-25 mix-blend-screen whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500] will-change-transform"
       >
-        400°C // FLAMME VIVE
+        400 °C · FLAMME VIVE
       </div>
 
       {/* ── Contenu Brut & Asymétrique épuré ── */}
@@ -107,7 +107,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       >
         <div className="flex flex-wrap items-center gap-4 mb-6">
           <div className="flex items-center gap-3 font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase">
-            <span>Acte 2.5 — La Règle d&apos;Abidjan</span>
+            <span>La règle d&apos;Abidjan</span>
           </div>
           <span className="hidden sm:inline text-white/30">•</span>
           <span className="font-plex-mono text-xs uppercase tracking-widest text-neutral-300 font-medium">

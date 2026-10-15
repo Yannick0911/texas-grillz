@@ -28,7 +28,7 @@ describe("formatOrderMessage", () => {
     expect(message).toContain("0700000000");
     expect(message).toContain("Riviera 3, Synthèse");
     // Note: The separator is U+202F (narrow no-break space) from toLocaleString("fr-FR")
-    expect(message).toContain(`1x Texas Monster Burger (Le Hit 3D) (6${String.fromCharCode(0x202f)}500 FCFA)`);
+    expect(message).toContain(`1x Texas Monster Burger (6${String.fromCharCode(0x202f)}500 FCFA)`);
     expect(message).toContain(`2x Poulet Braisé Texas (Demi / Entier) (Demi) (7${String.fromCharCode(0x202f)}000 FCFA)`);
     expect(message).toContain(`13${String.fromCharCode(0x202f)}500 FCFA`);
   });

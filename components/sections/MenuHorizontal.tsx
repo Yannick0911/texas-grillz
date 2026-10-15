@@ -193,7 +193,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       {/* ── Subtitle / Act Label ─────────────────────────────────── */}
       <div className="pointer-events-none absolute left-8 top-8 z-30 flex items-center sm:left-16 sm:top-12">
         <span className="font-plex-mono text-xs uppercase tracking-[0.3em] text-[#f4f4f0]/70">
-          ACTE 3 — SÉLECTION SIGNATURE
+          Menu signature
         </span>
       </div>
 
@@ -315,10 +315,10 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
       {/* ── Minimalist Bottom Progress Indicator ───────────────── */}
       <div className="pointer-events-none absolute bottom-8 left-8 right-8 z-30 flex items-center justify-between sm:left-16 sm:right-16">
         <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-          SCROLL TO EXPLORE
+          Faites défiler
         </span>
         <span className="font-plex-mono text-xs tracking-widest text-[#f4f4f0]/40 uppercase">
-          {FEATURED_ITEMS.length} SIGNATURES
+          {FEATURED_ITEMS.length} plats signature
         </span>
       </div>
     </section>

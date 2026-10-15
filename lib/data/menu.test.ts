@@ -48,7 +48,7 @@ describe("menu data", () => {
 
   it("finds an item by id", () => {
     expect(getMenuItemById("texas-monster-burger")?.name.fr).toBe(
-      "Texas Monster Burger (Le Hit 3D)"
+      "Texas Monster Burger"
     );
     expect(getMenuItemById("does-not-exist")).toBeUndefined();
   });

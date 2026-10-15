@@ -185,7 +185,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
   return (
     <section
       ref={sectionRef}
-      aria-label="Climax Burger 3D"
+      aria-label="Les incontournables"
       onPointerMove={handlePointerMove}
       className="relative z-10 h-screen w-full overflow-hidden"
       style={{ background: "#0a0a09" }}
@@ -228,9 +228,6 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             {currentItem.bgTitle}
           </span>
         </div>
-
-        {/* Accessible SEO Watermark Text */}
-        <span className="sr-only">MONSTER</span>
 
         {/* ── COUCHE 2 (Milieu, z-10) : Canvas 3D R3F Switcher ─────────── */}
         <div
@@ -312,7 +309,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             className="flex flex-col items-center text-center max-w-2xl px-4 mt-auto mb-auto translate-y-[14vh] sm:translate-y-[15vh]"
           >
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#ff4500] font-semibold mb-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-              ACTE 4 — LE CLIMAX // 3D SWITCHER
+              Les incontournables de la maison
             </div>
             <h2
               className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-[#f4f4f0] tracking-tighter leading-none drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)]"
@@ -342,25 +339,25 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             <button
               type="button"
               onClick={handleAddToCart}
-              aria-label={`Commander le ${currentItem.name.fr}`}
+              aria-label={`${locale === "en" ? "Add to cart" : "Ajouter au panier"} : ${currentItem.name[locale]}`}
               className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
             >
               <span>
                 {isAdded
                   ? locale === "en"
-                    ? "Added to Cart ✓"
-                    : "Ajouté au Panier ✓"
+                    ? "Added to cart ✓"
+                    : "Ajouté au panier ✓"
                   : locale === "en"
-                  ? "Order this Best-Seller →"
-                  : "Commander ce Best-Seller →"}
+                  ? "Add to cart →"
+                  : "Ajouter au panier →"}
               </span>
             </button>
           </div>
 
           {/* Bottom indicator hint */}
           <div className="pointer-events-none absolute bottom-4 left-8 right-8 hidden md:flex items-center justify-between font-plex-mono text-[10px] uppercase tracking-widest text-white/30">
-            <span>SCROLL TO EJECT &amp; SWITCH</span>
-            <span>3 BEST-SELLERS TEXAS GRILLZ</span>
+            <span>Faites défiler pour changer de plat</span>
+            <span>3 incontournables Texas GrillZ</span>
           </div>
         </div>
       </div>

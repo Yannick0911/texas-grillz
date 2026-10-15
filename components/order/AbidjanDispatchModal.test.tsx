@@ -9,7 +9,7 @@ function Harness() {
   const { toggleLocale } = useLanguage();
   return (
     <div>
-      <button onClick={() => addItem("texas-monster-burger")}>seed</button>
+      <button onClick={() => addItem("travers-porc-fume")}>seed</button>
       <button onClick={openCartModal}>open</button>
       <button onClick={toggleLocale}>toggle-locale</button>
       <AbidjanDispatchModal />
@@ -91,12 +91,12 @@ describe("AbidjanDispatchModal", () => {
     fireEvent.click(screen.getByText("seed"));
     fireEvent.click(screen.getByText("open"));
 
-    expect(screen.getByText(/Texas Monster Burger \(Le Hit 3D\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Travers de Porc Fumé/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("toggle-locale"));
 
-    expect(screen.getByText(/Texas Monster Burger \(The 3D Hit\)/)).toBeInTheDocument();
-    expect(screen.queryByText(/Texas Monster Burger \(Le Hit 3D\)/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Smoked Pork Ribs/)).toBeInTheDocument();
+    expect(screen.queryByText(/Travers de Porc Fumé/)).not.toBeInTheDocument();
   });
 
   it("closes when the Escape key is pressed", () => {

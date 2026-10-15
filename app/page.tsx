@@ -28,7 +28,7 @@ const frameUrl = (i: number) =>
 const INGREDIENT_ANNOTATIONS = [
   {
     id: "pain",
-    code: "01 // BUN",
+    code: "01 · Pain",
     text: "BRIOCHE TOASTÉE AU BEURRE DE BRAISE",
     x: "6%",
     y: "16%",
@@ -41,7 +41,7 @@ const INGREDIENT_ANNOTATIONS = [
   },
   {
     id: "cheddar",
-    code: "02 // MELT",
+    code: "02 · Cheddar",
     text: "CHEDDAR DU TEXAS AFFINÉ 12 MOIS",
     x: "64%",
     y: "28%",
@@ -53,7 +53,7 @@ const INGREDIENT_ANNOTATIONS = [
   },
   {
     id: "steak",
-    code: "03 // SEAR",
+    code: "03 · Steak",
     text: "DOUBLE STEAK BLACK ANGUS 180G",
     x: "6%",
     y: "54%",
@@ -65,7 +65,7 @@ const INGREDIENT_ANNOTATIONS = [
   },
   {
     id: "bacon",
-    code: "04 // SMOKE",
+    code: "04 · Bacon",
     text: "BACON CROUSTILLANT BOIS DE HÊTRE",
     x: "8%",
     y: "76%",

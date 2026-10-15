@@ -11,7 +11,7 @@ export const succursales: Succursale[] = [
   {
     id: "zone-4",
     name: "Zone 4 (Marcory)",
-    zonesCovered: ["Bietry", "Zone 4C", "Treichville", "Koumassi"],
+    zonesCovered: ["Biétry", "Zone 4C", "Treichville", "Koumassi"],
     whatsappPhone: "",
     ambiance: {
       fr: "Steakhouse & Lounge, terrasse extérieure.",

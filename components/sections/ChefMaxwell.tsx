@@ -125,7 +125,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         aria-hidden="true"
         className="font-clash pointer-events-none absolute top-12 left-0 right-0 z-0 select-none overflow-hidden text-center text-[12vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-20 whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500] will-change-transform"
       >
-        MAXWELL // TRANCHANT PUR
+        MAXWELL · TRANCHANT PUR
       </div>
 
       {/* ── Pinned/Scrubbed Slicing Container ── */}
@@ -139,7 +139,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto will-change-transform"
         >
           <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-[#ff4500] mb-3">
-            Acte 5 — Le Maître Grilladin
+            Le maître grilladin
           </span>
 
           <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[6vw] font-black uppercase tracking-tight text-[#f4f4f0] leading-[0.9]">

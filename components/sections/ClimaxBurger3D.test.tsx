@@ -85,9 +85,8 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
   it("renders the Climax Burger section with clip wrapper and watermark", () => {
     renderClimax();
 
-    expect(screen.getByLabelText("Climax Burger 3D")).toBeInTheDocument();
+    expect(screen.getByLabelText("Les incontournables")).toBeInTheDocument();
     expect(screen.getByTestId("climax-clip-wrapper")).toBeInTheDocument();
-    expect(screen.getByText("MONSTER")).toBeInTheDocument();
   });
 
   it("renders the 2D posters and no WebGL canvas without desktop capabilities", () => {
@@ -101,7 +100,7 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
   it("renders the Texas Monster title, act badge and price", () => {
     renderClimax();
 
-    expect(screen.getByText(/ACTE 4 — LE CLIMAX/i)).toBeInTheDocument();
+    expect(screen.getByText(/Les incontournables de la maison/i)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /TEXAS MONSTER/i })
     ).toBeInTheDocument();
@@ -115,7 +114,7 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
     expect(probe).toHaveTextContent("0");
 
     const orderButton = screen.getByRole("button", {
-      name: /Commander le Texas Monster Burger/i,
+      name: /Ajouter au panier : Texas Monster Burger/i,
     });
     fireEvent.click(orderButton);
 
@@ -140,7 +139,7 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
       const displayed = Number(priceText.replace(/\D/g, ""));
       expect(displayed).toBeGreaterThan(0);
       expected += displayed;
-      fireEvent.click(screen.getByRole("button", { name: /^Commander le / }));
+      fireEvent.click(screen.getByRole("button", { name: /^Ajouter au panier : / }));
       expect(screen.getByTestId("cart-price")).toHaveTextContent(String(expected));
     });
   });

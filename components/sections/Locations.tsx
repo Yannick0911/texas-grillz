@@ -15,13 +15,12 @@ if (typeof window !== "undefined") {
 // ── Realistic Abidjan Map Coordinates (%) & Tactical Anchors ────────────────
 const BRANCH_COORDINATES: Record<
   string,
-  { x: number; y: number; subDistrict: string; gps: string; hudX: number; hudY: number }
+  { x: number; y: number; subDistrict: string; hudX: number; hudY: number }
 > = {
   "zone-4": {
     x: 54,
     y: 72,
     subDistrict: "Marcory • Biétry",
-    gps: "05°17'58\"N 03°59'32\"W",
     hudX: 840,
     hudY: 490,
   },
@@ -29,7 +28,6 @@ const BRANCH_COORDINATES: Record<
     x: 80,
     y: 34,
     subDistrict: "Cocody • Riviera 1",
-    gps: "05°21'45\"N 03°57'12\"W",
     hudX: 620,
     hudY: 150,
   },
@@ -37,7 +35,6 @@ const BRANCH_COORDINATES: Record<
     x: 55,
     y: 22,
     subDistrict: "Cocody • Vallon",
-    gps: "05°22'18\"N 03°59'50\"W",
     hudX: 790,
     hudY: 260,
   },
@@ -45,7 +42,6 @@ const BRANCH_COORDINATES: Record<
     x: 20,
     y: 38,
     subDistrict: "Maroc • Niangon",
-    gps: "05°20'10\"N 04°05'22\"W",
     hudX: 380,
     hudY: 170,
   },
@@ -53,7 +49,6 @@ const BRANCH_COORDINATES: Record<
     x: 48,
     y: 46,
     subDistrict: "Cocody • Université",
-    gps: "05°20'35\"N 04°00'15\"W",
     hudX: 720,
     hudY: 420,
   },
@@ -85,7 +80,6 @@ export function Locations({ isAppReady = true }: LocationsProps) {
     x: 54,
     y: 72,
     subDistrict: "Abidjan Sud",
-    gps: "05°18'00\"N 04°00'00\"W",
     hudX: 840,
     hudY: 490,
   };
@@ -240,7 +234,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       {/* ── Section Header ── */}
       <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-8 sm:mb-12">
         <div className="inline-flex items-center font-plex-mono text-xs tracking-[0.25em] text-[#ff4500] uppercase mb-3">
-          <span>Acte 6 — Carte Tactique d&apos;Abidjan</span>
+          <span>Nos succursales à Abidjan</span>
         </div>
 
         <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-[#f4f4f0]">
@@ -248,7 +242,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         </h2>
 
         <p className="mt-3 font-plex-mono text-xs sm:text-sm uppercase tracking-wider text-neutral-400 max-w-xl mx-auto">
-          5 foyers incandescents connectés sur la lagune Ébrié • Système de visée en temps réel
+          5 foyers allumés autour de la lagune Ébrié. Choisissez le plus proche de chez vous.
         </p>
       </div>
 
@@ -258,19 +252,18 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         <div className="relative w-full h-[480px] sm:h-[560px] md:h-[620px] overflow-hidden">
           {/* Coordinates Watermark */}
           <div className="absolute top-6 left-6 z-20 flex flex-col font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase pointer-events-none">
-            <span className="text-[#ff4500] font-semibold">SECTEUR ABIDJAN</span>
+            <span className="text-[#ff4500] font-semibold">Abidjan</span>
             <span>5°20&apos;N • 4°01&apos;W</span>
-            <span className="mt-1 text-white/20">DATUM WGS84 // GRID EPSG:4326</span>
           </div>
 
           <div className="absolute top-6 right-6 z-20 flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-white/40 tracking-widest uppercase">
-            <span className="text-emerald-400 font-bold">5 FOYERS ACTIFS</span>
+            <span className="text-[#f4f4f0] font-bold">5 succursales</span>
             <button
               type="button"
               onClick={handleResetZoom}
               className="text-neutral-400 hover:text-white border border-white/10 px-2 py-0.5 rounded cursor-pointer transition-colors"
             >
-              [ VUE GLOBALE ]
+              Vue d&apos;ensemble
             </button>
           </div>
 
@@ -481,9 +474,7 @@ export function Locations({ isAppReady = true }: LocationsProps) {
           {/* Tactical Left Stream: Identification & Ambiance */}
           <div className="border-l-2 border-[#ff4500] pl-4 sm:pl-6 max-w-2xl">
             <div className="flex items-center gap-3 font-plex-mono text-[10px] sm:text-xs text-[#ff4500] uppercase tracking-[0.25em] mb-1">
-              <span>CIBLAGE HUD // NOEUD {String(activeIdx + 1).padStart(2, "0")}</span>
-              <span className="text-white/20">•</span>
-              <span className="text-white/50">{activeCoord.gps}</span>
+              <span>Succursale {String(activeIdx + 1).padStart(2, "0")}</span>
             </div>
 
             <h3 className="font-clash text-2xl sm:text-4xl md:text-5xl font-black uppercase text-white tracking-tight leading-none">
@@ -491,18 +482,18 @@ export function Locations({ isAppReady = true }: LocationsProps) {
             </h3>
 
             <p className="mt-2 font-plex-mono text-xs sm:text-sm text-neutral-300 tracking-wide">
-              <span className="text-[#ff4500] font-semibold">{"// AMBIANCE :"}</span> «{" "}
+              <span className="text-[#ff4500] font-semibold">Ambiance :</span> «{" "}
               {activeBranch.ambiance[locale] ?? activeBranch.ambiance.fr} »
             </p>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-plex-mono text-[11px] text-neutral-400">
               <div>
-                <span className="text-[#ff4500] uppercase font-semibold">COUVERTURE : </span>
+                <span className="text-[#ff4500] uppercase font-semibold">Livraison : </span>
                 <span>{activeBranch.zonesCovered.join(" • ")}</span>
               </div>
               <div>
-                <span className="text-[#ff4500] uppercase font-semibold">SERVICE : </span>
-                <span>11H00 – 00H00 (VEN/SAM : 02H00)</span>
+                <span className="text-[#ff4500] uppercase font-semibold">Service : </span>
+                <span>11h – 00h, service continu</span>
               </div>
             </div>
           </div>

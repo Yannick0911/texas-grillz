@@ -39,7 +39,7 @@ describe("Catalogue", () => {
 
   it("adds the item to the cart when its button is clicked", () => {
     renderCatalogue();
-    const burgerCard = screen.getByRole("article", { name: "Texas Monster Burger (Le Hit 3D)" });
+    const burgerCard = screen.getByRole("article", { name: "Texas Monster Burger" });
     fireEvent.click(within(burgerCard).getByRole("button", { name: /ajouter au panier/i }));
     expect(screen.getByTestId("quantity")).toHaveTextContent("1");
   });

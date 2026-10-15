@@ -63,7 +63,7 @@ describe("MenuHorizontal (Act 3 — Anti-Card Menu)", () => {
 
     const section = screen.getByLabelText("Menu Signature");
     expect(section).toBeInTheDocument();
-    expect(screen.getByText(/ACTE 3 — SÉLECTION SIGNATURE/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Menu signature$/i)).toBeInTheDocument();
   });
 
   it("renders the 5 featured dishes with images (excluding Texas Monster Burger)", () => {
