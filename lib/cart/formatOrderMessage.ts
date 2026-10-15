@@ -1,4 +1,4 @@
-import { getMenuItemById, type PriceVariant } from "@/lib/data/menu";
+import { getMenuItemById, unitPriceOf } from "@/lib/data/menu";
 import type { Succursale } from "@/lib/data/succursales";
 import type { CartLine } from "./CartContext";
 
@@ -9,14 +9,6 @@ export interface CustomerInfo {
 }
 
 const NOT_PROVIDED = "Non renseigné — à préciser sur WhatsApp";
-
-function unitPriceOf(itemId: string, variantLabel?: string): number {
-  const item = getMenuItemById(itemId);
-  if (!item || item.price === undefined) return 0;
-  if (typeof item.price === "number") return item.price;
-  const variant = (item.price as PriceVariant[]).find((v) => v.label.fr === variantLabel);
-  return variant?.price ?? 0;
-}
 
 function formatFcfa(amount: number): string {
   return `${amount.toLocaleString("fr-FR")} FCFA`;

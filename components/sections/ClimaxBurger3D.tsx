@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useCart } from "@/lib/cart/CartContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { unitPriceOf } from "@/lib/data/menu";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -20,13 +21,16 @@ useGLTF.preload("/models/poulet-braise.glb");
 useGLTF.preload("/models/smokey-bbq-ribs.glb");
 
 export interface BestSellerItem {
+  /** Identifiant de `menu.ts` : le prix affiché et le prix du panier viennent de la même source. */
   id: string;
+  variant?: string;
   name: { fr: string; en: string };
+  shortName: string;
   bgTitle: string;
-  badge: string;
+  badge: { fr: string; en: string };
   description: { fr: string; en: string };
-  price: string;
   modelPath: string;
+  poster: string;
   scale: number;
   initialY: number;
 }
@@ -34,56 +38,55 @@ export interface BestSellerItem {
 export const BEST_SELLERS: BestSellerItem[] = [
   {
     id: "texas-monster-burger",
-    name: {
-      fr: "Burger Crunch Double Steak",
-      en: "Crunch Double Patty Burger",
-    },
+    name: { fr: "Texas Monster Burger", en: "Texas Monster Burger" },
+    shortName: "Burger",
     bgTitle: "TEXAS MONSTER",
-    badge: "01 // CRUNCH SIGNATURE",
+    badge: { fr: "Signature croustillante", en: "Crunchy signature" },
     description: {
       fr: "Double steak Black Angus 180g grillé sur flamme vive, double cheddar affiné coulant, bacon fumé croustillant au bois de hêtre et sauce secrète Texas Smoke.",
       en: "Double flame-grilled 180g Black Angus patty, aged melting cheddar, beechwood-smoked crispy bacon and Texas Smoke secret sauce.",
     },
-    price: "6 500 FCFA",
     modelPath: "/models/texas-monster-burger.glb",
-    scale: 3.8, // Gigantesque format restauré
+    poster: "/images/menu/texas-monster-burger.jpg",
+    scale: 3.8,
     initialY: -2.0,
   },
   {
-    id: "poulet-bbq-texan",
-    name: {
-      fr: "Poulet Braisé BBQ Texan",
-      en: "Texas BBQ Braised Chicken",
-    },
+    id: "poulet-braise-texas",
+    variant: "Demi",
+    name: { fr: "Demi-poulet braisé Texas", en: "Texas braised half chicken" },
+    shortName: "Poulet",
     bgTitle: "POULET BRAISÉ",
-    badge: "02 // MARINADE 24H",
+    badge: { fr: "Marinade 24 h", en: "24-hour marinade" },
     description: {
       fr: "Demi-poulet fermier mariné 24h au piment doux et ail des bois, laqué à la flamme au miel épicé. Peau caramélisée et chair ultra-fondante.",
       en: "Half farm chicken marinated 24h with sweet pepper and wild garlic, fire-glazed with spiced honey. Crispy skin and tender juicy meat.",
     },
-    price: "4 500 FCFA",
     modelPath: "/models/poulet-braise.glb",
+    poster: "/images/menu/poulet-braise.jpg",
     scale: 3.2,
     initialY: -2.0,
   },
   {
-    id: "smokey-bbq-ribs",
-    name: {
-      fr: "Ribs Fumés BBQ",
-      en: "Smokey BBQ Ribs",
-    },
+    id: "travers-porc-fume",
+    name: { fr: "Travers de porc fumé", en: "Smoked pork ribs" },
+    shortName: "Ribs",
     bgTitle: "BBQ RIBS",
-    badge: "03 // SLOW & LOW 6H",
+    badge: { fr: "Cuisson lente 6 h", en: "6-hour slow cook" },
     description: {
       fr: "Travers de porc cuits à basse température au bois de hêtre, caramélisés à la sauce barbecue miel-piment. Fondant absolu.",
       en: "Beechwood slow-smoked pork ribs, caramelized with sweet-chili barbecue glaze. Tender fall-off-the-bone texture.",
     },
-    price: "7 500 FCFA",
     modelPath: "/models/smokey-bbq-ribs.glb",
+    poster: "/images/menu/smokey-bbq-ribs.jpg",
     scale: 4.2,
     initialY: -2.0,
   },
 ];
+
+function formatBestSellerPrice(item: BestSellerItem): string {
+  return `${unitPriceOf(item.id, item.variant).toLocaleString("fr-FR")} FCFA`;
+}
 
 interface SwitcherModelInstanceProps {
   modelPath: string;
@@ -287,7 +290,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
   const currentItem = BEST_SELLERS[activeItemIndex] ?? BEST_SELLERS[0];
 
   const handleAddToCart = () => {
-    addItem(currentItem.id);
+    addItem(currentItem.id, currentItem.variant);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
@@ -496,6 +499,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 <button
                   key={item.id}
                   type="button"
+                  aria-label={`Voir ${item.name[locale]}`}
+                  aria-pressed={isActive}
                   onClick={() => {
                     if (activeItemIndexRef.current === idx) return;
                     const prevIdx = activeItemIndexRef.current;
@@ -510,7 +515,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                     fontWeight: isActive ? 700 : 500,
                   }}
                 >
-                  {`0${idx + 1} // ${item.id.split("-")[0]}`}
+                  {`0${idx + 1} · ${item.shortName}`}
                 </button>
               );
             })}
@@ -530,7 +535,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               {currentItem.bgTitle}
             </h2>
             <div className="font-plex-mono text-[10px] sm:text-xs uppercase tracking-widest text-[#ff5e1a] font-bold mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-              {`${currentItem.name[locale]} // ${currentItem.badge}`}
+              {`${currentItem.name[locale]} · ${currentItem.badge[locale]}`}
             </div>
             <p className="font-satoshi text-xs sm:text-sm md:text-base text-[#f4f4f0]/90 max-w-md text-center mt-3 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
               {currentItem.description[locale]}
@@ -542,18 +547,17 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
             ref={ctaContainerRef}
             className="flex flex-col items-center text-center max-w-xl w-full mb-2 z-30 pointer-events-auto"
           >
-            <div className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]">
-              {currentItem.price}
+            <div
+              data-testid="best-seller-price"
+              className="font-plex-mono text-2xl sm:text-4xl text-[#f4f4f0] tracking-wider font-bold drop-shadow-[0_2px_15px_rgba(0,0,0,0.95)]"
+            >
+              {formatBestSellerPrice(currentItem)}
             </div>
 
             <button
               type="button"
               onClick={handleAddToCart}
-              aria-label={
-                currentItem.id === "texas-monster-burger"
-                  ? "Commander le Texas Monster Burger"
-                  : `Commander le ${currentItem.name.fr}`
-              }
+              aria-label={`Commander le ${currentItem.name.fr}`}
               className="mt-3 group relative inline-flex items-center justify-center font-plex-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300 py-3 px-8 sm:py-3.5 sm:px-10 rounded-full border border-white/25 hover:border-[#ff4500] bg-black/85 hover:bg-[#ff4500]/25 backdrop-blur-md cursor-pointer shadow-[0_0_20px_rgba(255,69,0,0.25)]"
             >
               <span>

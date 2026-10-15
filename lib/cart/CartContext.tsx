@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { getMenuItemById, type PriceVariant } from "@/lib/data/menu";
+import { unitPriceOf } from "@/lib/data/menu";
 
 export interface CartLine {
   itemId: string;
@@ -28,14 +28,6 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 function isSameLine(line: CartLine, itemId: string, variantLabel?: string): boolean {
   return line.itemId === itemId && line.variantLabel === variantLabel;
-}
-
-function unitPriceOf(itemId: string, variantLabel?: string): number {
-  const item = getMenuItemById(itemId);
-  if (!item || item.price === undefined) return 0;
-  if (typeof item.price === "number") return item.price;
-  const variant = (item.price as PriceVariant[]).find((v) => v.label.fr === variantLabel);
-  return variant?.price ?? 0;
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {

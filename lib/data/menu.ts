@@ -245,3 +245,11 @@ export function getBasePrice(item: MenuItem): number {
   if (item.price === undefined) return 0;
   return typeof item.price === "number" ? item.price : item.price[0].price;
 }
+
+/** Prix unitaire d'une ligne de panier ; 0 si l'article ou la variante n'existe pas. */
+export function unitPriceOf(itemId: string, variantLabel?: string): number {
+  const item = getMenuItemById(itemId);
+  if (!item || item.price === undefined) return 0;
+  if (typeof item.price === "number") return item.price;
+  return item.price.find((v) => v.label.fr === variantLabel)?.price ?? 0;
+}
