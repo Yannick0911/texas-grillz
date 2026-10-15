@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
+import { isDemo } from "@/lib/site-mode";
 import "./globals.css";
 
 const spaceGrotesque = Space_Grotesk({
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
   title: "Texas GrillZ Abidjan — La Véritable Braise d'Abidjan",
   description:
     "Texas GrillZ, l'excellence du grill gourmet à Abidjan : burgers, grillades et barbecue, à commander via WhatsApp dans 5 succursales.",
+  ...(isDemo() && { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
