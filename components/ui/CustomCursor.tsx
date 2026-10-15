@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { prefersReducedMotion } from "@/lib/motion";
+import { COURBE, DUREE } from "@/lib/motion-tokens";
 
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -18,8 +19,8 @@ export function CustomCursor() {
     // Center pivot
     gsap.set(cursor, { xPercent: -50, yPercent: -50, opacity: 0, scale: 1 });
 
-    const xTo = gsap.quickTo(cursor, "x", { duration: 0.18, ease: "power3.out" });
-    const yTo = gsap.quickTo(cursor, "y", { duration: 0.18, ease: "power3.out" });
+    const xTo = gsap.quickTo(cursor, "x", { duration: DUREE.eclair, ease: COURBE.entree });
+    const yTo = gsap.quickTo(cursor, "y", { duration: DUREE.eclair, ease: COURBE.entree });
 
     let isHoveringInteractive = false;
     let isVisible = false;
@@ -29,7 +30,7 @@ export function CustomCursor() {
       yTo(e.clientY);
       if (!isVisible) {
         isVisible = true;
-        gsap.to(cursor, { opacity: 1, duration: 0.2 });
+        gsap.to(cursor, { opacity: 1, duration: DUREE.eclair });
       }
     };
 
@@ -42,8 +43,8 @@ export function CustomCursor() {
         isHoveringInteractive = true;
         gsap.to(cursor, {
           scale: 4.2,
-          duration: 0.25,
-          ease: "power2.out",
+          duration: DUREE.eclair,
+          ease: COURBE.douce,
         });
       }
     };
@@ -57,20 +58,20 @@ export function CustomCursor() {
         isHoveringInteractive = false;
         gsap.to(cursor, {
           scale: 1,
-          duration: 0.25,
-          ease: "power2.out",
+          duration: DUREE.eclair,
+          ease: COURBE.douce,
         });
       }
     };
 
     const onMouseLeave = () => {
       isVisible = false;
-      gsap.to(cursor, { opacity: 0, duration: 0.2 });
+      gsap.to(cursor, { opacity: 0, duration: DUREE.eclair });
     };
 
     const onMouseEnter = () => {
       isVisible = true;
-      gsap.to(cursor, { opacity: 1, duration: 0.2 });
+      gsap.to(cursor, { opacity: 1, duration: DUREE.eclair });
     };
 
     window.addEventListener("mousemove", onMouseMove);

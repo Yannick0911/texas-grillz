@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, DUREE, INERTIE } from "@/lib/motion-tokens";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,12 +32,12 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
             yPercent: 14,
             scale: 1.0,
             force3D: true,
-            ease: "none",
+            ease: COURBE.lineaire,
             scrollTrigger: {
               trigger: sectionRef.current,
               start: "top bottom",
               end: "bottom top",
-              scrub: 3.5,
+              scrub: INERTIE.lourde,
               refreshPriority: 2,
               invalidateOnRefresh: true,
             },
@@ -52,14 +53,14 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
           {
             opacity: 1,
             y: 0,
-            duration: 1.2,
+            duration: DUREE.long,
             force3D: true,
-            ease: "power3.out",
+            ease: COURBE.entree,
             scrollTrigger: {
               trigger: contentRef.current,
               start: "top 85%",
               end: "top 45%",
-              scrub: 3.5,
+              scrub: INERTIE.lourde,
               refreshPriority: 2,
               invalidateOnRefresh: true,
             },

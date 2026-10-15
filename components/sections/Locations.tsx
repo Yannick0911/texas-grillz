@@ -8,6 +8,7 @@ import { succursales } from "@/lib/data/succursales";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { waHref } from "@/lib/contact";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, DUREE } from "@/lib/motion-tokens";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -100,18 +101,18 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         { opacity: 0.12 },
         {
           opacity: 0.32,
-          duration: 2.8,
+          duration: DUREE.respiration,
           repeat: -1,
           yoyo: true,
           force3D: true,
-          ease: "sine.inOut",
+          ease: COURBE.respiration,
         }
       );
 
       // ── Mouse-Following Heat Halo ──
       const glow = glowRef.current;
-      const xTo = gsap.quickTo(glow, "x", { duration: 0.9, ease: "power2.out" });
-      const yTo = gsap.quickTo(glow, "y", { duration: 0.9, ease: "power2.out" });
+      const xTo = gsap.quickTo(glow, "x", { duration: DUREE.appuye, ease: COURBE.douce });
+      const yTo = gsap.quickTo(glow, "y", { duration: DUREE.appuye, ease: COURBE.douce });
 
       const onMouseMove = (e: MouseEvent) => {
         if (!sectionRef.current) return;
@@ -149,8 +150,8 @@ export function Locations({ isAppReady = true }: LocationsProps) {
         { strokeDashoffset: pathLength, strokeDasharray: pathLength },
         {
           strokeDashoffset: 0,
-          duration: 0.55,
-          ease: "power3.out",
+          duration: DUREE.moyen,
+          ease: COURBE.entree,
         }
       );
     },
@@ -166,9 +167,9 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       gsap.to(mapWrapperRef.current, {
         scale: 1.35,
         transformOrigin: `${coord.x}% ${coord.y}%`,
-        duration: 0.65,
+        duration: DUREE.moyen,
         force3D: true,
-        ease: "power3.out",
+        ease: COURBE.entree,
       });
     }
 
@@ -180,9 +181,9 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       gsap.to(node, {
         opacity: isSelected ? 1 : 0.3,
         scale: isSelected ? 1.15 : 0.9,
-        duration: 0.4,
+        duration: DUREE.court,
         force3D: true,
-        ease: "power2.out",
+        ease: COURBE.douce,
       });
     });
   };
@@ -192,9 +193,9 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       gsap.to(mapWrapperRef.current, {
         scale: 1,
         transformOrigin: "50% 50%",
-        duration: 0.6,
+        duration: DUREE.moyen,
         force3D: true,
-        ease: "power3.inOut",
+        ease: COURBE.bascule,
       });
     }
 
@@ -203,9 +204,9 @@ export function Locations({ isAppReady = true }: LocationsProps) {
       gsap.to(node, {
         opacity: 1,
         scale: 1,
-        duration: 0.4,
+        duration: DUREE.court,
         force3D: true,
-        ease: "power2.out",
+        ease: COURBE.douce,
       });
     });
   };

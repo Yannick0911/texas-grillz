@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, INERTIE } from "@/lib/motion-tokens";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,7 +43,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           trigger: sectionRef.current,
           start: "top 80%",
           end: "bottom 35%",
-          scrub: 3.5,
+          scrub: INERTIE.lourde,
           refreshPriority: 0,
           invalidateOnRefresh: true,
         },
@@ -54,7 +55,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         {
           yPercent: -42,
           force3D: true,
-          ease: "power2.inOut",
+          ease: COURBE.bascule,
         },
         0
       );
@@ -65,7 +66,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         {
           yPercent: 42,
           force3D: true,
-          ease: "power2.inOut",
+          ease: COURBE.bascule,
         },
         0
       );
@@ -75,7 +76,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           [topImageRef.current, bottomImageRef.current],
           { scale: 1.0 },
-          { scale: 1.15, force3D: true, ease: "power2.inOut" },
+          { scale: 1.15, force3D: true, ease: COURBE.bascule },
           0
         );
       }
@@ -85,11 +86,11 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           flashRef.current,
           { scaleX: 0.1, scaleY: 0.2, opacity: 0 },
-          { scaleX: 1.6, scaleY: 3.0, opacity: 1, force3D: true, ease: "power4.inOut", duration: 0.12 },
+          { scaleX: 1.6, scaleY: 3.0, opacity: 1, force3D: true, ease: COURBE.bascule, duration: 0.12 },
           0
         ).to(
           flashRef.current,
-          { scaleX: 2.2, scaleY: 0.1, opacity: 0, force3D: true, ease: "power2.out", duration: 0.28 },
+          { scaleX: 2.2, scaleY: 0.1, opacity: 0, force3D: true, ease: COURBE.douce, duration: 0.28 },
           0.12
         );
       }
@@ -98,11 +99,11 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           sparksRef.current,
           { scale: 0.3, opacity: 0 },
-          { scale: 1.5, opacity: 1, force3D: true, ease: "power3.out", duration: 0.15 },
+          { scale: 1.5, opacity: 1, force3D: true, ease: COURBE.entree, duration: 0.15 },
           0
         ).to(
           sparksRef.current,
-          { scale: 2.5, opacity: 0, force3D: true, ease: "power2.in", duration: 0.25 },
+          { scale: 2.5, opacity: 0, force3D: true, ease: COURBE.ejection, duration: 0.25 },
           0.15
         );
       }
@@ -112,7 +113,7 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
         tl.fromTo(
           textRef.current,
           { y: 50, scale: 0.88, opacity: 0.3 },
-          { y: -30, scale: 1.06, opacity: 1, force3D: true, ease: "power1.out" },
+          { y: -30, scale: 1.06, opacity: 1, force3D: true, ease: COURBE.douce },
           0
         );
       }

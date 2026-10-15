@@ -14,6 +14,7 @@ import { CustomCursor } from "@/components/ui/CustomCursor";
 import { EmbersBackground } from "@/components/ui/EmbersBackground";
 import { useRichMotion } from "@/lib/capabilities";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, DUREE, INERTIE } from "@/lib/motion-tokens";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -150,9 +151,9 @@ export default function Home() {
           y: 0,
           scale: 2.0,
           rotate: 15,
-          duration: 1.5,
+          duration: DUREE.long,
           force3D: true,
-          ease: "power3.out",
+          ease: COURBE.entree,
         }
       );
 
@@ -161,9 +162,9 @@ export default function Home() {
         { y: 50 },
         {
           y: 0,
-          duration: 1.5,
+          duration: DUREE.long,
           force3D: true,
-          ease: "power3.out",
+          ease: COURBE.entree,
           delay: 0.1,
         }
       );
@@ -177,7 +178,7 @@ export default function Home() {
           end: "+=200%",
           pin: true,
           pinSpacing: true,
-          scrub: 3.5,
+          scrub: INERTIE.lourde,
           refreshPriority: 3,
           invalidateOnRefresh: true,
           onUpdate: (self) => {

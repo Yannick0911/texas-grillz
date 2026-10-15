@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { Mesh, MeshStandardMaterial, MathUtils, type Group } from "three";
 import gsap from "gsap";
 import { BEST_SELLERS } from "@/lib/data/best-sellers";
+import { COURBE, DUREE } from "@/lib/motion-tokens";
 
 // Chargé uniquement via next/dynamic depuis ClimaxBurger3D quand useExperienceEnabled() est vrai :
 // aucun octet de three/R3F ni aucun GLB sur mobile, sous reduced-motion ou sans GPU.
@@ -65,11 +66,11 @@ function SwitcherCanvasScene({
     const direction = targetIdx > prevIdx ? 1 : -1;
 
     if (gPrev) {
-      // Éjection nerveuse : duration: 0.6, ease: "power4.in"
+      // Éjection nerveuse : duration: DUREE.moyen, ease: COURBE.ejection
       gsap.to(gPrev.position, {
         x: direction > 0 ? -25 : 25,
-        duration: 0.6,
-        ease: "power4.in",
+        duration: DUREE.moyen,
+        ease: COURBE.ejection,
         overwrite: "auto",
       });
     }
@@ -81,11 +82,11 @@ function SwitcherCanvasScene({
         y: -2.0,
       });
 
-      // Entrée lourde au centre : duration: 0.8, ease: "back.out(1.2)"
+      // Entrée lourde au centre : duration: DUREE.appuye, ease: COURBE.impact
       gsap.to(gTarget.position, {
         x: 0,
-        duration: 0.8,
-        ease: "back.out(1.2)",
+        duration: DUREE.appuye,
+        ease: COURBE.impact,
         overwrite: "auto",
       });
     }
@@ -134,8 +135,8 @@ function SwitcherCanvasScene({
         { y: 6 },
         {
           y: -2.0,
-          duration: 1.5,
-          ease: "bounce.out",
+          duration: DUREE.long,
+          ease: COURBE.chute,
           overwrite: "auto",
         }
       );

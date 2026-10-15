@@ -14,11 +14,10 @@ export function SmoothScroll() {
   useEffect(() => {
     if (reducedMotion) return;
 
+    // Règle 40 : défilement court et réactif (l'ancien lerp 0.025 traînait plus de 2 s).
     const lenis = new Lenis({
-      lerp: 0.025,
-      duration: 2.2,
+      lerp: 0.08,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
     });
     lenis.on("scroll", ScrollTrigger.update);
 

@@ -9,6 +9,7 @@ import { menuItems, type MenuItem, type PriceVariant } from "@/lib/data/menu";
 import { useCart } from "@/lib/cart/CartContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, INERTIE } from "@/lib/motion-tokens";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -71,7 +72,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
           end: () => `+=${Math.round((trackRef.current?.scrollWidth ?? window.innerWidth * 5) * 0.7)}`,
           pin: true,
           pinSpacing: true,
-          scrub: 3.5,
+          scrub: INERTIE.lourde,
           refreshPriority: 2,
           invalidateOnRefresh: true,
         },
@@ -85,7 +86,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             if (!trackRef.current) return 0;
             return -(trackRef.current.scrollWidth - window.innerWidth);
           },
-          ease: "none",
+          ease: COURBE.lineaire,
           duration: 1,
           force3D: true,
         },
@@ -103,7 +104,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             {
               rotateY: -25,
               transformOrigin: "center right",
-              ease: "none",
+              ease: COURBE.lineaire,
               duration: segmentDuration,
               force3D: true,
             },
@@ -120,7 +121,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             },
             {
               rotateY: idx === itemsCount - 1 ? 0 : -25,
-              ease: "none",
+              ease: COURBE.lineaire,
               duration: segmentDuration * 1.5,
               force3D: true,
             },
@@ -144,13 +145,13 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             {
               clipPath: "inset(0% 0% 0% 0%)",
               opacity: 1,
-              ease: "power2.out",
+              ease: COURBE.douce,
               scrollTrigger: {
                 trigger: art,
                 containerAnimation: tl,
                 start: "left 98%",
                 end: "left 65%",
-                scrub: 1,
+                scrub: INERTIE.vive,
               },
             }
           );
@@ -166,7 +167,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
             xPercent: idx % 2 === 0 ? 15 : -15,
             yPercent: idx % 2 === 0 ? -8 : 8,
             rotation: idx % 2 === 0 ? 6 : -6,
-            ease: "none",
+            ease: COURBE.lineaire,
             duration: 1,
             force3D: true,
           },

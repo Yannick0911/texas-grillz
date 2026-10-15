@@ -12,6 +12,7 @@ import { unitPriceOf } from "@/lib/data/menu";
 import { BEST_SELLERS, type BestSellerItem } from "@/lib/data/best-sellers";
 import { useExperienceEnabled } from "@/lib/capabilities";
 import { useReducedMotion } from "@/lib/motion";
+import { COURBE, DUREE, INERTIE } from "@/lib/motion-tokens";
 
 const ClimaxScene3D = dynamic(() => import("@/components/three/ClimaxScene3D"), { ssr: false });
 
@@ -82,7 +83,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
         trigger: sectionRef.current,
         start: "top 85%",
         end: "top top",
-        scrub: 1.0,
+        scrub: INERTIE.vive,
         refreshPriority: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -116,7 +117,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           end: "+=240%",
           pin: true,
           pinSpacing: true,
-          scrub: 1.5,
+          scrub: INERTIE.moyenne,
           refreshPriority: 1,
           invalidateOnRefresh: true,
           onEnter: () => {
@@ -158,7 +159,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 gsap.fromTo(
                   bgTitleRef.current,
                   { scale: 0.94, opacity: 0.1 },
-                  { scale: 1, opacity: 0.45, duration: 0.45, ease: "power3.out" }
+                  { scale: 1, opacity: 0.45, duration: DUREE.court, ease: COURBE.entree }
                 );
               }
 
@@ -167,7 +168,7 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
                 gsap.fromTo(
                   centralTextRef.current,
                   { opacity: 0.3 },
-                  { opacity: 1, duration: 0.35, ease: "power4.out" }
+                  { opacity: 1, duration: DUREE.court, ease: COURBE.entree }
                 );
               }
             }
