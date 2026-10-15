@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Loader } from "@/components/ui/Loader";
 import { Storytelling } from "@/components/sections/Storytelling";
 import { MenuHorizontal } from "@/components/sections/MenuHorizontal";
 import { ClimaxBurger3D } from "@/components/sections/ClimaxBurger3D";
@@ -12,6 +12,8 @@ import { ChefMaxwell } from "@/components/sections/ChefMaxwell";
 import { Locations } from "@/components/sections/Locations";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { EmbersBackground } from "@/components/ui/EmbersBackground";
+import { useRichMotion } from "@/lib/capabilities";
+import { useReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,21 +89,19 @@ export default function Home() {
   const svgLinesRef = useRef<(SVGGElement | null)[]>([]);
 
   const [framesReady, setFramesReady] = useState(false);
-  const [isAppReady, setIsAppReady] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
+  const richMotion = useRichMotion();
+  const reducedMotion = useReducedMotion();
 
-  const handleAppReady = useCallback(() => {
-    setIsAppReady(true);
-  }, []);
-
-  // ── Preload all 45 WebP frames ────────────────────────────────
+  // ── 45 frames : bureau uniquement (≈ 4 Mo). Mobile et reduced-motion gardent le poster. ──
   useEffect(() => {
+    if (!richMotion) return;
     let cancelled = false;
     let loaded = 0;
     const imgs: HTMLImageElement[] = [];
 
     for (let i = 1; i <= FRAME_COUNT; i++) {
-      const img = new Image();
+      const img = new window.Image();
       img.src = frameUrl(i);
       img.onload = () => {
         loaded++;
@@ -114,7 +114,7 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [richMotion]);
 
   // ── Draw a specific frame on the 2D canvas ───────────────────
   const drawFrame = useCallback((frame: number) => {
@@ -131,23 +131,22 @@ export default function Home() {
 
   // ── Refresh ScrollTrigger once frames are loaded ──────────────
   useEffect(() => {
-    if (framesReady && isAppReady) {
+    if (framesReady) {
       drawFrame(0);
       ScrollTrigger.refresh();
     }
-  }, [framesReady, isAppReady, drawFrame]);
+  }, [framesReady, drawFrame]);
 
   // ── Master Hero ScrollTrigger (Pure 2D Background Explosion + SVG Tracking) ──
   useGSAP(
     () => {
-      if (!isAppReady || !sectionRef.current) return;
+      if (!sectionRef.current || reducedMotion) return;
 
-      // ── 1. Hero Entrance Animation (smooth float & fade) ──
+      // ── 1. Entrée en transform seul : le hero est visible dès le premier rendu (LCP) ──
       gsap.fromTo(
         canvas2DRef.current,
-        { opacity: 0, y: 50, scale: 1.8, rotate: 15 },
+        { y: 50, scale: 1.8, rotate: 15 },
         {
-          opacity: 1,
           y: 0,
           scale: 2.0,
           rotate: 15,
@@ -159,9 +158,8 @@ export default function Home() {
 
       gsap.fromTo(
         titleRef.current,
-        { opacity: 0, y: 50 },
+        { y: 50 },
         {
-          opacity: 1,
           y: 0,
           duration: 1.5,
           force3D: true,
@@ -170,7 +168,8 @@ export default function Home() {
         }
       );
 
-      // ── 2. Master Hero ScrollTrigger (Nerveux + Inertie 3.5s) ──
+      // ── 2. Épinglage + séquence : bureau uniquement ──
+      if (!richMotion) return;
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -232,18 +231,13 @@ export default function Home() {
         tl.kill();
       };
     },
-    { dependencies: [isAppReady, drawFrame], scope: sectionRef }
+    { dependencies: [richMotion, reducedMotion, drawFrame], scope: sectionRef }
   );
 
   return (
     <main className="relative w-full" style={{ background: "#0a0a09" }}>
       {/* ── Ambient Embers Particle Layer (Fixed z-0) ── */}
       <EmbersBackground />
-
-      {/* ── Seamless Initial Preloader (Unmounted cleanly on app ready) ── */}
-      {!isAppReady && (
-        <Loader framesReady={framesReady} onReady={handleAppReady} />
-      )}
 
       {/* ── Act 1 & 2: Pure 2D Background Hero Explosion ──────────── */}
       <section
@@ -267,10 +261,18 @@ export default function Home() {
               "radial-gradient(ellipse 55% 55% at 50% 50%, black 15%, transparent 65%)",
           }}
         >
+          <Image
+            src={frameUrl(1)}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={`object-contain ${framesReady ? "opacity-0" : ""}`}
+          />
           <canvas
             ref={canvasRef}
-            aria-label="Burger éclaté en arrière-plan"
-            className="h-full w-full object-contain"
+            aria-hidden="true"
+            className={`relative h-full w-full object-contain ${framesReady ? "" : "opacity-0"}`}
           />
         </div>
 
@@ -294,7 +296,8 @@ export default function Home() {
           </h1>
         </div>
 
-        {/* ── Dynamic SVG Annotations Layer (z-15) ───────────── */}
+        {/* ── Annotations : bureau uniquement (elles suivent la séquence) ── */}
+        {richMotion && (
         <svg
           data-testid="hero-svg-annotations"
           viewBox="0 0 1000 1000"
@@ -332,9 +335,10 @@ export default function Home() {
             </g>
           ))}
         </svg>
+        )}
 
         {/* ── Annotations Text Badges (z-20) ─────────────────── */}
-        {INGREDIENT_ANNOTATIONS.map((ann, i) => (
+        {richMotion && INGREDIENT_ANNOTATIONS.map((ann, i) => (
           <div
             key={ann.id}
             ref={(el) => {
@@ -363,19 +367,19 @@ export default function Home() {
       </section>
 
       {/* ── Act 2.5: Storytelling (Feu de Bois & Marinades 24h) ───── */}
-      <Storytelling isAppReady={isAppReady} />
+      <Storytelling />
 
       {/* ── Act 3: Anti-Card Horizontal Menu (Coverflow 3D + Screen Blend) ── */}
-      <MenuHorizontal isAppReady={isAppReady} />
+      <MenuHorizontal />
 
       {/* ── Act 4: Climax Burger 3D (Clip-Path Reveal + Heavy Drop + Mouse Tilt) ── */}
-      <ClimaxBurger3D isAppReady={isAppReady} />
+      <ClimaxBurger3D />
 
       {/* ── Act 5: Chef Maxwell (Scroll-triggered Slicing) ────────── */}
-      <ChefMaxwell isAppReady={isAppReady} />
+      <ChefMaxwell />
 
       {/* ── Act 6: Succursales (Lueur de Braise & Hover Géant) ─────── */}
-      <Locations isAppReady={isAppReady} />
+      <Locations />
 
       {/* ── Contextual Minimalist Custom Cursor ───────────────────── */}
       <CustomCursor />

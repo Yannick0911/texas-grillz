@@ -6,6 +6,12 @@ import Home from "./page";
 // ---------------------------------------------------------------------------
 // Mocks — jsdom has no WebGL, no Canvas 2D, no GSAP ScrollTrigger DOM
 // ---------------------------------------------------------------------------
+const caps = vi.hoisted(() => ({ rich: false }));
+vi.mock("@/lib/capabilities", () => ({
+  useRichMotion: () => caps.rich,
+  useExperienceEnabled: () => false,
+}));
+
 const mockInvalidate = vi.fn();
 const mockState = { invalidate: mockInvalidate };
 
@@ -68,6 +74,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  caps.rich = false;
   vi.restoreAllMocks();
 });
 
@@ -105,7 +112,20 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     expect(seq2D.style.maskImage).toContain("radial-gradient");
   });
 
-  it("renders all ingredient annotations and dynamic SVG layer", () => {
+  it("shows the hero poster immediately, without loader nor annotations on mobile", () => {
+    render(
+      <Providers>
+        <Home />
+      </Providers>
+    );
+
+    expect(screen.queryByTestId("seamless-loader")).not.toBeInTheDocument();
+    expect(screen.getByTestId("sequence-2d").querySelector("img")).toBeInTheDocument();
+    expect(screen.queryAllByTestId("annotation")).toHaveLength(0);
+  });
+
+  it("renders all ingredient annotations and dynamic SVG layer on desktop", () => {
+    caps.rich = true;
     render(
       <Providers>
         <Home />
