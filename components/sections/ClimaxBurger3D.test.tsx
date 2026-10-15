@@ -2,7 +2,8 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/components/Providers";
 import { useCart } from "@/lib/cart/CartContext";
-import { BEST_SELLERS, ClimaxBurger3D } from "./ClimaxBurger3D";
+import { ClimaxBurger3D } from "./ClimaxBurger3D";
+import { BEST_SELLERS } from "@/lib/data/best-sellers";
 import { getMenuItemById } from "@/lib/data/menu";
 
 const mockState = { invalidate: vi.fn() };
@@ -89,11 +90,12 @@ describe("ClimaxBurger3D (Act 4 — 3D Climax)", () => {
     expect(screen.getByText("MONSTER")).toBeInTheDocument();
   });
 
-  it("renders the 3D canvas wrapper for the burger", () => {
+  it("renders the 2D posters and no WebGL canvas without desktop capabilities", () => {
     renderClimax();
 
     expect(screen.getByTestId("climax-3d-canvas-wrapper")).toBeInTheDocument();
-    expect(screen.getByTestId("climax-r3f-canvas")).toBeInTheDocument();
+    expect(screen.queryByTestId("climax-r3f-canvas")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("climax-poster")).toHaveLength(BEST_SELLERS.length);
   });
 
   it("renders the Texas Monster title, act badge and price", () => {

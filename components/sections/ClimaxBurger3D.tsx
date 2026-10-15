@@ -1,266 +1,25 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import { Mesh, MeshStandardMaterial, MathUtils, type Group } from "three";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useCart } from "@/lib/cart/CartContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { unitPriceOf } from "@/lib/data/menu";
+import { BEST_SELLERS, type BestSellerItem } from "@/lib/data/best-sellers";
+import { useExperienceEnabled } from "@/lib/capabilities";
+
+const ClimaxScene3D = dynamic(() => import("@/components/three/ClimaxScene3D"), { ssr: false });
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// Preload all 3 best-seller models upfront so switching is zero-latency
-useGLTF.preload("/models/texas-monster-burger.glb");
-useGLTF.preload("/models/poulet-braise.glb");
-useGLTF.preload("/models/smokey-bbq-ribs.glb");
-
-export interface BestSellerItem {
-  /** Identifiant de `menu.ts` : le prix affiché et le prix du panier viennent de la même source. */
-  id: string;
-  variant?: string;
-  name: { fr: string; en: string };
-  shortName: string;
-  bgTitle: string;
-  badge: { fr: string; en: string };
-  description: { fr: string; en: string };
-  modelPath: string;
-  poster: string;
-  scale: number;
-  initialY: number;
-}
-
-export const BEST_SELLERS: BestSellerItem[] = [
-  {
-    id: "texas-monster-burger",
-    name: { fr: "Texas Monster Burger", en: "Texas Monster Burger" },
-    shortName: "Burger",
-    bgTitle: "TEXAS MONSTER",
-    badge: { fr: "Signature croustillante", en: "Crunchy signature" },
-    description: {
-      fr: "Double steak Black Angus 180g grillé sur flamme vive, double cheddar affiné coulant, bacon fumé croustillant au bois de hêtre et sauce secrète Texas Smoke.",
-      en: "Double flame-grilled 180g Black Angus patty, aged melting cheddar, beechwood-smoked crispy bacon and Texas Smoke secret sauce.",
-    },
-    modelPath: "/models/texas-monster-burger.glb",
-    poster: "/images/menu/texas-monster-burger.jpg",
-    scale: 3.8,
-    initialY: -2.0,
-  },
-  {
-    id: "poulet-braise-texas",
-    variant: "Demi",
-    name: { fr: "Demi-poulet braisé Texas", en: "Texas braised half chicken" },
-    shortName: "Poulet",
-    bgTitle: "POULET BRAISÉ",
-    badge: { fr: "Marinade 24 h", en: "24-hour marinade" },
-    description: {
-      fr: "Demi-poulet fermier mariné 24h au piment doux et ail des bois, laqué à la flamme au miel épicé. Peau caramélisée et chair ultra-fondante.",
-      en: "Half farm chicken marinated 24h with sweet pepper and wild garlic, fire-glazed with spiced honey. Crispy skin and tender juicy meat.",
-    },
-    modelPath: "/models/poulet-braise.glb",
-    poster: "/images/menu/poulet-braise.jpg",
-    scale: 3.2,
-    initialY: -2.0,
-  },
-  {
-    id: "travers-porc-fume",
-    name: { fr: "Travers de porc fumé", en: "Smoked pork ribs" },
-    shortName: "Ribs",
-    bgTitle: "BBQ RIBS",
-    badge: { fr: "Cuisson lente 6 h", en: "6-hour slow cook" },
-    description: {
-      fr: "Travers de porc cuits à basse température au bois de hêtre, caramélisés à la sauce barbecue miel-piment. Fondant absolu.",
-      en: "Beechwood slow-smoked pork ribs, caramelized with sweet-chili barbecue glaze. Tender fall-off-the-bone texture.",
-    },
-    modelPath: "/models/smokey-bbq-ribs.glb",
-    poster: "/images/menu/smokey-bbq-ribs.jpg",
-    scale: 4.2,
-    initialY: -2.0,
-  },
-];
-
 function formatBestSellerPrice(item: BestSellerItem): string {
   return `${unitPriceOf(item.id, item.variant).toLocaleString("fr-FR")} FCFA`;
-}
-
-interface SwitcherModelInstanceProps {
-  modelPath: string;
-  scale: number;
-}
-
-function SwitcherModelInstance({
-  modelPath,
-  scale,
-}: SwitcherModelInstanceProps) {
-  const { scene } = useGLTF(modelPath);
-
-  useEffect(() => {
-    if (typeof scene.traverse === "function") {
-      scene.traverse((child) => {
-        if (child instanceof Mesh && child.material instanceof MeshStandardMaterial) {
-          child.material.transparent = true;
-          child.material.roughness = 0.38;
-        }
-      });
-    }
-  }, [scene]);
-
-  return <primitive object={scene} scale={scale} dispose={null} />;
-}
-
-interface SwitcherCanvasSceneProps {
-  activeIndex: number;
-  mouseRef: React.RefObject<{ x: number; y: number }>;
-  hasEnteredPinRef: React.RefObject<boolean>;
-  hasDroppedRef: React.RefObject<boolean>;
-  switchTriggerRef: React.MutableRefObject<((targetIdx: number, prevIdx: number) => void) | null>;
-}
-
-function SwitcherCanvasScene({
-  activeIndex,
-  mouseRef,
-  hasEnteredPinRef,
-  hasDroppedRef,
-  switchTriggerRef,
-}: SwitcherCanvasSceneProps) {
-  const model0Ref = useRef<Group>(null);
-  const model1Ref = useRef<Group>(null);
-  const model2Ref = useRef<Group>(null);
-
-  const prevActiveIndexRef = useRef(activeIndex);
-
-  const triggerSwitch = useCallback((targetIdx: number, prevIdx: number) => {
-    if (targetIdx === prevIdx) return;
-
-    const refs = [model0Ref, model1Ref, model2Ref];
-    const gPrev = refs[prevIdx]?.current;
-    const gTarget = refs[targetIdx]?.current;
-    const direction = targetIdx > prevIdx ? 1 : -1;
-
-    if (gPrev) {
-      // Éjection nerveuse : duration: 0.6, ease: "power4.in"
-      gsap.to(gPrev.position, {
-        x: direction > 0 ? -25 : 25,
-        duration: 0.6,
-        ease: "power4.in",
-        overwrite: "auto",
-      });
-    }
-
-    if (gTarget) {
-      // Positionne le modèle entrant hors-champ via gsap.set
-      gsap.set(gTarget.position, {
-        x: direction > 0 ? 25 : -25,
-        y: -2.0,
-      });
-
-      // Entrée lourde au centre : duration: 0.8, ease: "back.out(1.2)"
-      gsap.to(gTarget.position, {
-        x: 0,
-        duration: 0.8,
-        ease: "back.out(1.2)",
-        overwrite: "auto",
-      });
-    }
-
-    // Parquer les modèles inactifs hors champ
-    refs.forEach((ref, idx) => {
-      if (idx !== targetIdx && idx !== prevIdx) {
-        const g = ref.current;
-        if (g) {
-          gsap.set(g.position, {
-            x: idx < targetIdx ? -25 : 25,
-            y: -2.0,
-          });
-        }
-      }
-    });
-  }, []);
-
-  // Expose la transition 3D synchrone au composant parent
-  useEffect(() => {
-    switchTriggerRef.current = triggerSwitch;
-    return () => {
-      switchTriggerRef.current = null;
-    };
-  }, [triggerSwitch, switchTriggerRef]);
-
-  // Synchronisation avec les changements de state React
-  useEffect(() => {
-    if (prevActiveIndexRef.current !== activeIndex) {
-      const prev = prevActiveIndexRef.current;
-      prevActiveIndexRef.current = activeIndex;
-      triggerSwitch(activeIndex, prev);
-    }
-  }, [activeIndex, triggerSwitch]);
-
-  useFrame((_, delta) => {
-    const mx = mouseRef.current?.x ?? 0;
-    const my = mouseRef.current?.y ?? 0;
-
-    // Déclenchement automatique de la chute lourde du burger à l'entrée dans le pin
-    const g0 = model0Ref.current;
-    if (g0 && hasEnteredPinRef.current && !hasDroppedRef.current) {
-      hasDroppedRef.current = true;
-      gsap.fromTo(
-        g0.position,
-        { y: 6 },
-        {
-          y: -2.0,
-          duration: 1.5,
-          ease: "bounce.out",
-          overwrite: "auto",
-        }
-      );
-    }
-
-    // Interactive mouse tracking tilt + rotation continue sur le modèle visible
-    const refs = [model0Ref, model1Ref, model2Ref];
-    refs.forEach((ref) => {
-      const g = ref.current;
-      if (!g) return;
-
-      const isVisible = Math.abs(g.position.x) < 8;
-      if (isVisible && g.rotation) {
-        g.rotation.y = MathUtils.lerp(
-          g.rotation.y,
-          g.rotation.y + mx * 0.12 + delta * 0.08,
-          0.06
-        );
-        g.rotation.x = MathUtils.lerp(g.rotation.x, -my * 0.25, 0.06);
-      }
-    });
-  });
-
-  return (
-    <>
-      <ambientLight intensity={1.4} color="#fff4e0" />
-      <directionalLight position={[5, 8, 5]} intensity={3.5} color="#ffedd5" />
-      <directionalLight position={[-5, -2, -3]} intensity={2.0} color="#ff4500" />
-      <directionalLight position={[0, -5, 2]} intensity={1.5} color="#ff8c00" />
-
-      {BEST_SELLERS.map((item, index) => {
-        const targetRef = index === 0 ? model0Ref : index === 1 ? model1Ref : model2Ref;
-        return (
-          <group
-            key={item.id}
-            position={[index === 0 ? 0 : 25, index === 0 ? 6 : item.initialY, 0]}
-            ref={targetRef}
-          >
-            <SwitcherModelInstance
-              modelPath={item.modelPath}
-              scale={item.scale}
-            />
-          </group>
-        );
-      })}
-    </>
-  );
 }
 
 interface ClimaxBurger3DProps {
@@ -288,6 +47,16 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
   const [isAdded, setIsAdded] = useState(false);
 
   const currentItem = BEST_SELLERS[activeItemIndex] ?? BEST_SELLERS[0];
+  const experienceEnabled = useExperienceEnabled();
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!experienceEnabled || !section) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [experienceEnabled]);
 
   const handleAddToCart = () => {
     addItem(currentItem.id, currentItem.variant);
@@ -468,22 +237,38 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
           data-testid="climax-3d-canvas-wrapper"
           className="pointer-events-none absolute inset-0 z-10"
         >
-          <Canvas
-            dpr={[1, 1.5]}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-            camera={{ position: [0, 0, 8.2], fov: 45 }}
-            frameloop="always"
-          >
-            <Suspense fallback={null}>
-              <SwitcherCanvasScene
-                activeIndex={activeItemIndex}
-                mouseRef={mouseRef}
-                hasEnteredPinRef={hasEnteredPinRef}
-                hasDroppedRef={hasDroppedRef}
-                switchTriggerRef={switchTriggerRef}
-              />
-            </Suspense>
-          </Canvas>
+          {experienceEnabled ? (
+            <ClimaxScene3D
+              active={inView}
+              activeIndex={activeItemIndex}
+              mouseRef={mouseRef}
+              hasEnteredPinRef={hasEnteredPinRef}
+              hasDroppedRef={hasDroppedRef}
+              switchTriggerRef={switchTriggerRef}
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center -translate-y-[8vh]">
+              <div className="relative aspect-square w-[min(78vw,460px)]">
+                {BEST_SELLERS.map((item, idx) => (
+                  <Image
+                    key={item.id}
+                    data-testid="climax-poster"
+                    src={item.poster}
+                    alt={idx === activeItemIndex ? item.name[locale] : ""}
+                    fill
+                    sizes="(max-width: 640px) 78vw, 460px"
+                    className={`object-contain transition-opacity duration-500 ${
+                      idx === activeItemIndex ? "opacity-100" : "opacity-0"
+                    }`}
+                    style={{
+                      maskImage: "radial-gradient(circle at center, black 42%, transparent 70%)",
+                      WebkitMaskImage: "radial-gradient(circle at center, black 42%, transparent 70%)",
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ── COUCHE 3 (Premier plan, z-20) : Texte Solide par-dessus le Modèle ─ */}
