@@ -294,6 +294,9 @@ export default function Home() {
           >
             TEXAS GRILLZ
           </h1>
+          <p className="mt-4 max-w-xs sm:max-w-none font-satoshi text-sm sm:text-base text-ink-muted">
+            Grillades et burgers au feu de bois · 5 succursales à Abidjan
+          </p>
           <a
             href="#menu"
             className="pointer-events-auto mt-8 sm:mt-10 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-background shadow-[0_0_30px_rgba(255,69,0,0.35)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"

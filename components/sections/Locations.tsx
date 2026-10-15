@@ -235,10 +235,6 @@ export function Locations({ isAppReady = true }: LocationsProps) {
 
       {/* ── Section Header ── */}
       <div className="relative z-10 mx-auto w-full max-w-6xl text-center mb-8 sm:mb-12">
-        <div className="inline-flex items-center font-plex-mono text-xs tracking-[0.25em] text-accent-braise uppercase mb-3">
-          <span>Nos succursales à Abidjan</span>
-        </div>
-
         <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl font-black uppercase tracking-tight text-foreground">
           LE RÉSEAU TEXAS GRILLZ
         </h2>

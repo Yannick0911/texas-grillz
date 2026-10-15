@@ -147,10 +147,6 @@ export function ChefMaxwell({ isAppReady = true }: ChefMaxwellProps) {
           ref={textRef}
           className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center select-none pointer-events-none max-w-4xl mx-auto will-change-transform"
         >
-          <span className="font-plex-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-accent-braise mb-3">
-            Le maître grilladin
-          </span>
-
           <h2 className="font-clash text-4xl sm:text-6xl md:text-7xl lg:text-[6vw] font-black uppercase tracking-tight text-foreground leading-[0.9]">
             CHEF MAXWELL<br />
             <span className="text-transparent [-webkit-text-stroke:1.5px_#ff4500]">

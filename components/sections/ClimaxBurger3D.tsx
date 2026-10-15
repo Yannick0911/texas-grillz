@@ -348,8 +348,8 @@ export function ClimaxBurger3D({ isAppReady = true }: ClimaxBurger3DProps) {
               <span>
                 {isAdded
                   ? locale === "en"
-                    ? "Added to cart ✓"
-                    : "Ajouté au panier ✓"
+                    ? "Added to cart"
+                    : "Ajouté au panier"
                   : locale === "en"
                   ? "Add to cart →"
                   : "Ajouter au panier →"}

@@ -275,7 +275,7 @@ export function MenuHorizontal({ isAppReady = true }: MenuHorizontalProps) {
                       borderColor: isAdded ? "#ff5e1a" : undefined,
                     }}
                   >
-                    <span>{isAdded ? "AJOUTÉ AU PANIER ✓" : t.cart.addToCart}</span>
+                    <span>{isAdded ? "Ajouté au panier" : t.cart.addToCart}</span>
                     <span
                       aria-hidden="true"
                       className="transition-transform duration-300 group-hover:translate-x-1"
