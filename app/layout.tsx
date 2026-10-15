@@ -16,10 +16,15 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
 });
 
+const title = "Texas GrillZ Abidjan — La Véritable Braise d'Abidjan";
+const description =
+  "Texas GrillZ, l'excellence du grill gourmet à Abidjan : burgers, grillades et barbecue, à commander via WhatsApp dans 5 succursales.";
+
 export const metadata: Metadata = {
-  title: "Texas GrillZ Abidjan — La Véritable Braise d'Abidjan",
-  description:
-    "Texas GrillZ, l'excellence du grill gourmet à Abidjan : burgers, grillades et barbecue, à commander via WhatsApp dans 5 succursales.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  title,
+  description,
+  openGraph: { title, description, siteName: "Texas GrillZ", locale: "fr_FR", type: "website" },
   ...(isDemo() && { robots: { index: false, follow: false } }),
 };
 
