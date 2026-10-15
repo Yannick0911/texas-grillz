@@ -37,7 +37,13 @@ describe("AbidjanDispatchModal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("disables send until a succursale is chosen and the cart has items", () => {
+  function fillCustomer() {
+    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Awa" } });
+    fireEvent.change(screen.getByLabelText("Téléphone"), { target: { value: "07 00 00 00 00" } });
+    fireEvent.change(screen.getByLabelText("Lieu de livraison"), { target: { value: "Riviera 3" } });
+  }
+
+  it("disables send until a succursale, items, name, phone and location are provided", () => {
     renderModal();
     fireEvent.click(screen.getByText("open"));
 
@@ -45,25 +51,32 @@ describe("AbidjanDispatchModal", () => {
     expect(sendButton).toBeDisabled();
 
     fireEvent.click(screen.getByText("seed"));
+    fireEvent.click(screen.getByLabelText("Zone 4 (Marcory)"));
     expect(sendButton).toBeDisabled();
 
-    fireEvent.click(screen.getByLabelText("Zone 4 (Marcory)"));
+    fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Awa" } });
+    fireEvent.change(screen.getByLabelText("Téléphone"), { target: { value: "abc" } });
+    fireEvent.change(screen.getByLabelText("Lieu de livraison"), { target: { value: "Riviera 3" } });
+    expect(sendButton).toBeDisabled();
+
+    fireEvent.change(screen.getByLabelText("Téléphone"), { target: { value: "07 00 00 00 00" } });
     expect(sendButton).toBeEnabled();
   });
 
-  it("opens WhatsApp with the placeholder phone and the formatted message on send", () => {
+  it("never opens wa.me without a recipient: shows the demo message and the composed order", () => {
     renderModal();
     fireEvent.click(screen.getByText("open"));
     fireEvent.click(screen.getByText("seed"));
     fireEvent.click(screen.getByLabelText("Zone 4 (Marcory)"));
+    fillCustomer();
 
     fireEvent.click(screen.getByRole("button", { name: /transmettre la commande/i }));
 
-    expect(window.open).toHaveBeenCalledTimes(1);
-    const [url, target] = (window.open as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(url).toContain("https://wa.me/PHONE_PLACEHOLDER?text=");
-    expect(decodeURIComponent(url.split("text=")[1])).toContain("ZONE 4 (MARCORY)");
-    expect(target).toBe("_blank");
+    expect(window.open).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/En version finale, ce bouton ouvrira la commande WhatsApp de la succursale/i)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("demo-order-message")).toHaveTextContent("ZONE 4 (MARCORY)");
   });
 
   it("closes when the close button is clicked", () => {

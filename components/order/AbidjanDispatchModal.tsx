@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart/CartContext";
 import { succursales, getSuccursaleById } from "@/lib/data/succursales";
 import { getMenuItemById } from "@/lib/data/menu";
 import { formatOrderMessage } from "@/lib/cart/formatOrderMessage";
+import { telHref, waHref } from "@/lib/contact";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function AbidjanDispatchModal() {
@@ -23,6 +24,7 @@ export function AbidjanDispatchModal() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
+  const [demoMessage, setDemoMessage] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedElementRef = useRef<HTMLElement | null>(null);
 
@@ -47,12 +49,20 @@ export function AbidjanDispatchModal() {
   if (!isCartModalOpen) return null;
 
   const succursale = selectedSuccursaleId ? getSuccursaleById(selectedSuccursaleId) : undefined;
-  const canSend = lines.length > 0 && Boolean(succursale);
+  const customerReady =
+    name.trim() !== "" && telHref(phone) !== null && deliveryLocation.trim() !== "";
+  const orderReady = lines.length > 0 && Boolean(succursale);
+  const canSend = orderReady && customerReady;
 
   const handleSend = () => {
-    if (!succursale) return;
+    if (!succursale || !canSend) return;
     const message = formatOrderMessage(lines, succursale, { name, phone, deliveryLocation });
-    window.open(`https://wa.me/${succursale.whatsappPhone}?text=${encodeURIComponent(message)}`, "_blank");
+    const href = waHref(succursale.whatsappPhone, message);
+    if (href) {
+      window.open(href, "_blank");
+      return;
+    }
+    setDemoMessage(message);
   };
 
   const inputClassName = "mt-1 w-full rounded border border-border bg-background px-3 py-2 font-satoshi";
@@ -162,6 +172,8 @@ export function AbidjanDispatchModal() {
           <label className="font-satoshi block">
             {t.cart.phone}
             <input
+              type="tel"
+              autoComplete="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               className={inputClassName}
@@ -176,6 +188,10 @@ export function AbidjanDispatchModal() {
             />
           </label>
         </div>
+
+        {orderReady && !customerReady && (
+          <p className="font-satoshi mt-4 text-sm text-ink-muted">{t.cart.missingFields}</p>
+        )}
 
         <div className="mt-6 flex flex-col gap-2">
           <button
@@ -195,6 +211,21 @@ export function AbidjanDispatchModal() {
             {t.cart.clear}
           </button>
         </div>
+
+        {demoMessage && (
+          <div role="status" className="mt-4 rounded border border-accent-braise/60 p-4">
+            <p className="font-satoshi text-sm">{t.cart.demoWhatsapp}</p>
+            <p className="font-plex-mono mt-3 text-xs uppercase tracking-wider text-ink-muted">
+              {t.cart.demoMessageLabel}
+            </p>
+            <pre
+              data-testid="demo-order-message"
+              className="font-plex-mono mt-2 whitespace-pre-wrap break-words text-xs leading-relaxed"
+            >
+              {demoMessage}
+            </pre>
+          </div>
+        )}
       </div>
     </div>
   );

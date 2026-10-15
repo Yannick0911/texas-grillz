@@ -8,6 +8,8 @@
   --color-accent-braise: #ff4500;
   --color-accent-gold: #e65100;
   --color-foreground: #f5f1ec;
+  /* Texte secondaire : ≥ 4,5:1 sur background et surface (P5). */
+  --color-ink-muted: #b3ada4;
 
   --font-clash: "Clash Display", sans-serif;
   --font-satoshi: "Satoshi", sans-serif;
