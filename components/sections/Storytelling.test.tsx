@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Storytelling } from "./Storytelling";
 
+const caps = vi.hoisted(() => ({ rich: false }));
+vi.mock("@/lib/capabilities", () => ({ useRichMotion: () => caps.rich }));
+
 vi.mock("@gsap/react", () => ({
   useGSAP: vi.fn(),
 }));
@@ -44,7 +47,16 @@ describe("Storytelling component (Act 2.5)", () => {
     expect(screen.getByText(/LE CHARBON PARLE/i)).toBeInTheDocument();
     expect(screen.getByText(/LA VIANDE ÉCOUTE/i)).toBeInTheDocument();
     expect(screen.getByText(/400 DEGRÉS\. ZÉRO TRICHE/i)).toBeInTheDocument();
+    // Mobile : poster seulement, la vidéo (1,9 Mo) n'est jamais demandée.
+    expect(screen.queryByTestId("storytelling-video")).not.toBeInTheDocument();
+    expect(screen.getByTestId("storytelling-poster")).toBeInTheDocument();
+  });
+
+  it("plays the braise video on desktop", () => {
+    caps.rich = true;
+    render(<Storytelling isAppReady={true} />);
     expect(screen.getByTestId("storytelling-video")).toHaveAttribute("src", "/loop-braise.mp4");
+    caps.rich = false;
   });
 
   it("renders the Abidjan culinary oath and typography", () => {

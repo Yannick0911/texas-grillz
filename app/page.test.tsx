@@ -70,6 +70,9 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     clearRect: vi.fn(),
     drawImage: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
   } as unknown as RenderingContext);
 });
 
@@ -173,7 +176,7 @@ describe("Home page (Awwwards Reboot — Acts 1 to 4)", () => {
     );
 
     expect(screen.getByRole("region", { name: /storytelling/i })).toBeInTheDocument();
-    expect(screen.getByTestId("storytelling-video")).toBeInTheDocument();
+    expect(screen.getByTestId("storytelling-poster")).toBeInTheDocument();
   });
 
   it("renders the Act 3 Menu Signature section with all 5 featured items", () => {

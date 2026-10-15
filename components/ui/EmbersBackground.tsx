@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "@/lib/motion";
+import { useRichMotion } from "@/lib/capabilities";
 
 interface EmberParticle {
   x: number;
@@ -19,7 +19,8 @@ interface EmberParticle {
 
 export function EmbersBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reducedMotion = useReducedMotion();
+  // Mobile et reduced-motion : un seul tracé statique, aucune boucle rAF permanente.
+  const staticEmbers = !useRichMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -68,7 +69,7 @@ export function EmbersBackground() {
       particles.push(createParticle(true));
     }
 
-    if (reducedMotion) {
+    if (staticEmbers) {
       // Static single draw for reduced motion preference
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
@@ -141,7 +142,7 @@ export function EmbersBackground() {
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(animId);
     };
-  }, [reducedMotion]);
+  }, [staticEmbers]);
 
   return (
     <canvas

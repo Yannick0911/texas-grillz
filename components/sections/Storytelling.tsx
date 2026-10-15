@@ -4,6 +4,8 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import Image from "next/image";
+import { useRichMotion } from "@/lib/capabilities";
 import { useReducedMotion } from "@/lib/motion";
 import { COURBE, DUREE, INERTIE } from "@/lib/motion-tokens";
 
@@ -18,6 +20,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const richMotion = useRichMotion();
 
   useGSAP(
     () => {
@@ -68,7 +71,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
         );
       }
     },
-    { scope: sectionRef, dependencies: [isAppReady, reducedMotion] }
+    { scope: sectionRef, dependencies: [isAppReady, reducedMotion, richMotion] }
   );
 
   return (
@@ -80,16 +83,28 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
     >
       {/* ── Vidéo de braise incandescente optimisée GPU (mix-blend-screen direct, sans filtre SVG lourd) ── */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <video
-          ref={videoRef}
-          data-testid="storytelling-video"
-          src="/loop-braise.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="h-full w-full object-cover opacity-35 mix-blend-screen will-change-transform"
-        />
+        {richMotion ? (
+          <video
+            ref={videoRef}
+            data-testid="storytelling-video"
+            src="/loop-braise.mp4"
+            poster="/images/braise-poster.jpg"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-full w-full object-cover opacity-35 mix-blend-screen will-change-transform"
+          />
+        ) : (
+          <Image
+            data-testid="storytelling-poster"
+            src="/images/braise-poster.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover opacity-35"
+          />
+        )}
         {/* Masque dégradé pour fusion absolue dans le noir */}
         <div className="absolute inset-0 bg-gradient-to-b from-background via-black/70 to-background" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#0a0a09_85%)]" />
@@ -98,7 +113,7 @@ export function Storytelling({ isAppReady = true }: StorytellingProps) {
       {/* ── Gigantesque typographie d'arrière-plan en texte creux (-webkit-text-stroke) ── */}
       <div
         aria-hidden="true"
-        className="font-clash pointer-events-none absolute -top-8 left-4 right-4 z-[1] select-none overflow-hidden text-[13vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-25 mix-blend-screen whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500] will-change-transform"
+        className="font-clash pointer-events-none absolute -top-8 left-4 right-4 z-[1] select-none overflow-hidden text-[13vw] font-black uppercase leading-none tracking-tighter text-transparent opacity-25 whitespace-nowrap [-webkit-text-stroke:1.5px_#ff4500] will-change-transform"
       >
         400 °C · FLAMME VIVE
       </div>
