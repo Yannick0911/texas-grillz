@@ -8,6 +8,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
     passWithNoTests: true,
+    // Évite l'explosion de mémoire jsdom (12 cœurs = 24 workers concurrents menant au crash OOM)
+    fileParallelism: false,
     // Extends Vitest's own default exclude list (node_modules, dist,
     // cypress, .git/.cache/.output/.temp, tool config files) with
     // .worktrees/: those are separate checkouts with their own

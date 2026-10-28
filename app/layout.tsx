@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
@@ -6,6 +7,20 @@ import { Footer } from "@/components/layout/Footer";
 import { DemoNotice } from "@/components/DemoNotice";
 import { isDemo } from "@/lib/site-mode";
 import "./globals.css";
+
+const clashDisplay = localFont({
+  src: "./fonts/ClashDisplay-Variable.woff2",
+  variable: "--font-clash-raw",
+  display: "swap",
+  weight: "200 700",
+});
+
+const satoshi = localFont({
+  src: "./fonts/Satoshi-Variable.woff2",
+  variable: "--font-satoshi-raw",
+  display: "swap",
+  weight: "300 900",
+});
 
 const spaceGrotesque = Space_Grotesk({
   variable: "--font-space-grotesque-raw",
@@ -35,19 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${spaceGrotesque.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${spaceGrotesque.variable} ${plexMono.variable} ${clashDisplay.variable} ${satoshi.variable} h-full antialiased`}
     >
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@200,400,500,600,700&display=swap"
-        />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"
-        />
-      </head>
       <body className="min-h-full">
         <Providers>
           <Header />

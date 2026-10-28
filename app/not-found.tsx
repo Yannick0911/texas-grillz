@@ -22,13 +22,27 @@ export default function NotFound() {
       <p className="relative mt-6 max-w-md font-satoshi text-base text-ink-muted">
         Cette page n&apos;existe pas ou a été déplacée. La braise, elle, vous attend sur l&apos;accueil.
       </p>
-      <Link
-        href="/"
-        className="relative mt-10 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-background"
-      >
-        Retour à l&apos;accueil
-        <span aria-hidden="true">→</span>
-      </Link>
+      <div className="relative mt-10 flex flex-wrap items-center justify-center gap-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-12 items-center gap-3 rounded-full bg-accent-braise px-8 font-plex-mono text-sm font-bold uppercase tracking-[0.2em] text-background hover:bg-white hover:text-black transition-colors"
+        >
+          Retour à l&apos;accueil
+          <span aria-hidden="true">→</span>
+        </Link>
+        <Link
+          href="/#menu"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-6 font-plex-mono text-sm font-semibold uppercase tracking-[0.15em] text-foreground hover:border-accent-braise hover:text-accent-braise transition-colors"
+        >
+          Découvrir le menu
+        </Link>
+        <Link
+          href="/#succursales"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/20 px-6 font-plex-mono text-sm font-semibold uppercase tracking-[0.15em] text-foreground hover:border-accent-braise hover:text-accent-braise transition-colors"
+        >
+          Nos succursales
+        </Link>
+      </div>
     </main>
   );
 }

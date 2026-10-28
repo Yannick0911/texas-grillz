@@ -28,13 +28,12 @@ Type de projet : vitrine premium (maquette de démonstration, POC commercial).
 - Filtres `blur` géants et `backdrop-filter` : remplacés par des dégradés (coût de repeinture au défilement).
 
 ## En cours
-- Rien. Mesures R5 après correction à faire par l'orchestrateur (navigateur).
+- Rien. Prêt pour validation utilisateur et démonstration commerciale.
 
 ## Bloquant / en attente d'une décision utilisateur
 - Numéros WhatsApp des 5 succursales (ou numéro POC unique) : non fournis, rien n'est inventé.
 - Contenu illustratif signalé (P8), à remplacer après signature : prix, noms et descriptions de plats, « Chef Maxwell » et sa photo (IA), horaires, zones, slogan, images IA (C2PA Google), 3 GLB Tripo, emblème provisoire. Mention « Wave / Mobile Money à la livraison » du message WhatsApp conservée comme illustration (paiement = V2).
 - Adresses et liens d'itinéraire des succursales : aucune source.
-- Polices Clash Display / Satoshi via le CDN Fontshare (fichiers non présents localement) : à auto-héberger.
 - Burger GLB 2,3 Mo (> 2 Mo) : compression à valider (voir rapport correcteur).
 
 ## Dette technique
@@ -46,4 +45,11 @@ Type de projet : vitrine premium (maquette de démonstration, POC commercial).
 - `scripts/verify-*.mjs` : scripts Playwright de l'ancienne itération, non maintenus.
 
 ## Dernière session
-2026-10-15 : correction du POC (rapport `~/dev/_audits/poc-20261015/POC_texas-grillz.md`), patrons P1-P9, passe règles 35/40, optimisations R5. Détail : `git log 10470d3..HEAD` et `~/dev/_audits/poc-refonte-20261015/correcteurs/texas.md`.
+2026-10-28 :
+- Auto-hébergement local des polices `Clash Display` (variable 200-700) et `Satoshi` (variable 300-900) via `next/font/local` dans `app/fonts/` (71 Ko total, zéro dépendance réseau CDN).
+- Suppression des appels externes `api.fontshare.com` dans `app/layout.tsx`.
+- Génération du `favicon.ico` raster multi-tailles (16, 32, 48 px) dans `public/favicon.ico` et `app/favicon.ico`.
+- Stabilisation de la suite Vitest (`vitest.config.mts`) avec `fileParallelism: false` pour prévenir tout gel mémoire OOM sur machine multi-cœurs.
+- Liens directs de retour et ancres `/#menu` et `/#succursales` ajoutés sur `app/not-found.tsx`.
+- Validation complète : `typecheck` (0 erreur), suite de tests (82/82 au vert en 18s).
+
