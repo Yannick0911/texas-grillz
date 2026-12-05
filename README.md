@@ -1,4 +1,4 @@
-# Texas Grillz — 3D GLB Culinary Flagship & Smoke Scenography
+# Texas Grillz | 3D GLB Culinary Flagship & Smoke Scenography
 
 **Live Demo:** [https://texas-grillz-abj-poc.vercel.app](https://texas-grillz-abj-poc.vercel.app)
 
@@ -8,7 +8,7 @@
 ![QA](https://img.shields.io/badge/Verification-82/82_automated_tests-2ea44f?style=flat-square)
 ![Type](https://img.shields.io/badge/Showcase-Creative_Engineering_Concept-111111?style=flat-square)
 
-> **Creative Engineering Concept / Unsolicited Redesign** — Independent technical proof-of-concept created to demonstrate high-craft frontend engineering, motion design, and conversion-focused architecture for **Gourmet Smokehouse & Grill Chain (Abidjan)**. Not officially affiliated with the brand.
+> **Creative Engineering Concept / Unsolicited Redesign** | Independent technical proof-of-concept created to demonstrate high-craft frontend engineering, motion design, and conversion-focused architecture for **Gourmet Smokehouse & Grill Chain (Abidjan)**. Not officially affiliated with the brand.
 
 ---
 
@@ -60,4 +60,4 @@ pnpm dev  # or npm run dev
 
 ## Author
 
-Built by **Yannick Sica** — Full-Stack Engineer, Creative Developer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
+Built by **Yannick Sica** | Full-Stack Engineer, Creative Developer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
