@@ -48,3 +48,6 @@ next-env.d.ts
 
 # worktrees locaux (superpowers:using-git-worktrees) — jamais commités
 /.worktrees/
+videos/
+qa-screenshots/
+raw-assets/
