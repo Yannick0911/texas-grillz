@@ -1,10 +1,10 @@
-# Texas Grillz Phase 3 — Composants, Panier WhatsApp, Catalogue, 3 Effets — Implementation Plan
+# Texas Grillz Phase 3 - Composants, Panier WhatsApp, Catalogue, 3 Effets - Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the Texas Grillz V1 site on top of the already-processed assets: data layer (menu + succursales), FR/EN i18n, a WhatsApp order dispatch flow with a dynamic cart, the full page composition, and the 3 scroll-driven visual effects (burger explosion canvas scrub, braise video masked into the H1, grill→plate crossfade).
 
-**Architecture:** Plain React Context for global state (no external state library — `LanguageContext` for i18n, `CartContext` for the cart/dispatch-modal open state), a typed data layer under `lib/data/`, GSAP + `@gsap/react`'s `useGSAP` hook driving all three ScrollTrigger-based effects through the same pattern (proxy object / tween + `scrub`), and a component tree under `components/` split by responsibility (layout, sections, order, ui).
+**Architecture:** Plain React Context for global state (no external state library - `LanguageContext` for i18n, `CartContext` for the cart/dispatch-modal open state), a typed data layer under `lib/data/`, GSAP + `@gsap/react`'s `useGSAP` hook driving all three ScrollTrigger-based effects through the same pattern (proxy object / tween + `scrub`), and a component tree under `components/` split by responsibility (layout, sections, order, ui).
 
 **Tech Stack:** Next.js 16.3.5 (App Router), React 19.2.8, TypeScript (strict), Tailwind CSS v4, GSAP + `@gsap/react`, Vitest + React Testing Library, Fontshare CDN (Clash Display, Satoshi) + `next/font/google` (Space Grotesque, IBM Plex Mono).
 
@@ -12,17 +12,17 @@
 
 ## Global Constraints
 
-- Next.js version stays `16.3.5`, React `19.2.8` — do not add other UI/animation/state libraries beyond GSAP + `@gsap/react` (no Redux/Zustand/Framer Motion/etc.).
-- Path alias `@/*` → repo root is already configured in `tsconfig.json` — use it in all new imports (`@/lib/...`, `@/components/...`).
-- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) — le message WhatsApp peut *mentionner* "Mobile Money à la livraison" comme texte informatif uniquement.
-- Numéros WhatsApp = `PHONE_PLACEHOLDER` (exporté depuis `lib/data/succursales.ts`) pour les 5 succursales — jamais un numéro inventé.
+- Next.js version stays `16.3.5`, React `19.2.8` - do not add other UI/animation/state libraries beyond GSAP + `@gsap/react` (no Redux/Zustand/Framer Motion/etc.).
+- Path alias `@/*` → repo root is already configured in `tsconfig.json` - use it in all new imports (`@/lib/...`, `@/components/...`).
+- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) - le message WhatsApp peut *mentionner* "Mobile Money à la livraison" comme texte informatif uniquement.
+- Numéros WhatsApp = `PHONE_PLACEHOLDER` (exporté depuis `lib/data/succursales.ts`) pour les 5 succursales - jamais un numéro inventé.
 - Palette 60-30-10 (exacte, depuis `docs/blueprint.md`) :
   - Dominante (60%) : `#0B0B0C` (Noir Charbon), `#141312` (Bois Fumé).
   - Secondaire (30%) : `#1E1C1A` (Acier Brossé), `#2D2926` (Grille Inox).
   - Accent (10%, réservé aux CTA/prix/curseur) : `#FF4500` (Orange Braise), `#E65100` (Or Brûlé).
 - Typographie : Clash Display (titres H1/H2, via Fontshare CDN), Satoshi (texte courant, via Fontshare CDN), Space Grotesque (sous-titres/badges, via `next/font/google`, déjà en place), IBM Plex Mono (UI/menu/prix, via `next/font/google`).
-- **Aucun emoji Unicode dans l'UI du site** (icônes vectorielles uniquement) — cette règle ne s'applique **pas** au texte du message WhatsApp généré par `formatOrderMessage`, qui reprend volontairement le template exact de `docs/blueprint.md` section 5 (avec ses emojis 🔥👤📞📍📋💰💳⚡) car c'est un message externe envoyé sur WhatsApp, pas un élément d'UI du site.
-- `prefers-reduced-motion: reduce` désactive le scrub/scrub-crossfade des 3 effets (états statiques de repli) — pas d'exception.
+- **Aucun emoji Unicode dans l'UI du site** (icônes vectorielles uniquement) - cette règle ne s'applique **pas** au texte du message WhatsApp généré par `formatOrderMessage`, qui reprend volontairement le template exact de `docs/blueprint.md` section 5 (avec ses emojis 🔥👤📞📍📋💰💳⚡) car c'est un message externe envoyé sur WhatsApp, pas un élément d'UI du site.
+- `prefers-reduced-motion: reduce` désactive le scrub/scrub-crossfade des 3 effets (états statiques de repli) - pas d'exception.
 - Chaque `alt` d'image doit être descriptif (pas de `alt=""` sauf sur les visuels strictement décoratifs déjà couverts par un texte adjacent).
 - Aucun `git push`.
 
@@ -41,7 +41,7 @@
 
 - [ ] **Step 1: Install dependencies**
 
-Every `npm`/`node` command in this plan must load `nvm` first (this shell is zsh and doesn't source `.bashrc`, where `nvm` is initialized) — prefix every install/run command exactly like this:
+Every `npm`/`node` command in this plan must load `nvm` first (this shell is zsh and doesn't source `.bashrc`, where `nvm` is initialized) - prefix every install/run command exactly like this:
 
 ```bash
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
@@ -244,7 +244,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/i18n/LanguageContext.test.tsx
 ```
 
-Expected: FAIL — `./LanguageContext` cannot be resolved (file doesn't exist yet).
+Expected: FAIL - `./LanguageContext` cannot be resolved (file doesn't exist yet).
 
 - [ ] **Step 4: Write `lib/i18n/LanguageContext.tsx`**
 
@@ -380,7 +380,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/data/menu.test.ts
 ```
 
-Expected: FAIL — `./menu` cannot be resolved.
+Expected: FAIL - `./menu` cannot be resolved.
 
 - [ ] **Step 3: Write `lib/data/menu.ts`**
 
@@ -402,7 +402,7 @@ export interface MenuItem {
   category: MenuCategory;
   name: { fr: string; en: string };
   description: { fr: string; en: string };
-  /** undefined for items with no standalone price (e.g. sauces) — not addable to the cart. */
+  /** undefined for items with no standalone price (e.g. sauces) - not addable to the cart. */
   price?: number | PriceVariant[];
   /** Only set for the 3 hero-photo dishes; path under /public. */
   image?: string;
@@ -693,7 +693,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/data/succursales.test.ts
 ```
 
-Expected: FAIL — `./succursales` cannot be resolved.
+Expected: FAIL - `./succursales` cannot be resolved.
 
 - [ ] **Step 3: Write `lib/data/succursales.ts`**
 
@@ -898,7 +898,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/cart/CartContext.test.tsx
 ```
 
-Expected: FAIL — `./CartContext` cannot be resolved.
+Expected: FAIL - `./CartContext` cannot be resolved.
 
 - [ ] **Step 3: Write `lib/cart/CartContext.tsx`**
 
@@ -1102,7 +1102,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/cart/formatOrderMessage.test.ts
 ```
 
-Expected: FAIL — `./formatOrderMessage` cannot be resolved.
+Expected: FAIL - `./formatOrderMessage` cannot be resolved.
 
 - [ ] **Step 3: Write `lib/cart/formatOrderMessage.ts`**
 
@@ -1117,7 +1117,7 @@ export interface CustomerInfo {
   deliveryLocation: string;
 }
 
-const NOT_PROVIDED = "Non renseigné — à préciser sur WhatsApp";
+const NOT_PROVIDED = "Non renseigné - à préciser sur WhatsApp";
 
 function unitPriceOf(itemId: string, variantLabel?: string): number {
   const item = getMenuItemById(itemId);
@@ -1176,7 +1176,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- lib/cart/formatOrderMessage.test.ts
 ```
 
-Expected: PASS (2 tests). If the FCFA thousands separator doesn't match (`toLocaleString("fr-FR")` can render a narrow no-break space, ` `, instead of a plain space depending on the Node ICU data) — adjust the two assertions with the exact separator Node actually printed (inspect the failure diff), don't change the implementation to work around it.
+Expected: PASS (2 tests). If the FCFA thousands separator doesn't match (`toLocaleString("fr-FR")` can render a narrow no-break space, ` `, instead of a plain space depending on the Node ICU data) - adjust the two assertions with the exact separator Node actually printed (inspect the failure diff), don't change the implementation to work around it.
 
 - [ ] **Step 5: Commit**
 
@@ -1219,7 +1219,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/Logo.test.tsx
 ```
 
-Expected: FAIL — `./Logo` cannot be resolved.
+Expected: FAIL - `./Logo` cannot be resolved.
 
 - [ ] **Step 3: Write `components/Logo.tsx`**
 
@@ -1298,7 +1298,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/ui/LanguageToggle.test.tsx
 ```
 
-Expected: FAIL — `./LanguageToggle` cannot be resolved.
+Expected: FAIL - `./LanguageToggle` cannot be resolved.
 
 - [ ] **Step 3: Write `components/ui/LanguageToggle.tsx`**
 
@@ -1397,7 +1397,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/order/CartButton.test.tsx
 ```
 
-Expected: FAIL — `./CartButton` cannot be resolved.
+Expected: FAIL - `./CartButton` cannot be resolved.
 
 - [ ] **Step 3: Write `components/order/CartButton.tsx`**
 
@@ -1443,7 +1443,7 @@ git commit -m "feat: ajoute le bouton panier avec badge de quantité"
 
 **Interfaces:**
 - Consumes: `useCart` (Task 5), `formatOrderMessage` (Task 6), `succursales`/`getSuccursaleById` (Task 4), `getMenuItemById` (Task 3), `useLanguage` (Task 2).
-- Produces: `AbidjanDispatchModal()` — no props, reads everything from `useCart()`/`useLanguage()`.
+- Produces: `AbidjanDispatchModal()` - no props, reads everything from `useCart()`/`useLanguage()`.
 
 - [ ] **Step 1: Write the failing test `components/order/AbidjanDispatchModal.test.tsx`**
 
@@ -1530,7 +1530,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/order/AbidjanDispatchModal.test.tsx
 ```
 
-Expected: FAIL — `./AbidjanDispatchModal` cannot be resolved.
+Expected: FAIL - `./AbidjanDispatchModal` cannot be resolved.
 
 - [ ] **Step 3: Write `components/order/AbidjanDispatchModal.tsx`**
 
@@ -1688,7 +1688,7 @@ git commit -m "feat: ajoute la modale de dispatch WhatsApp (panier, succursale, 
 
 **Interfaces:**
 - Consumes: `LanguageProvider` (Task 2), `CartProvider` (Task 5), `AbidjanDispatchModal` (Task 10).
-- Produces: `Providers({ children }: { children: ReactNode })` — wraps the whole app once in `app/layout.tsx`.
+- Produces: `Providers({ children }: { children: ReactNode })` - wraps the whole app once in `app/layout.tsx`.
 
 - [ ] **Step 1: Write the failing test `components/Providers.test.tsx`**
 
@@ -1716,7 +1716,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/Providers.test.tsx
 ```
 
-Expected: FAIL — `./Providers` cannot be resolved.
+Expected: FAIL - `./Providers` cannot be resolved.
 
 - [ ] **Step 3: Write `components/Providers.tsx`**
 
@@ -1803,7 +1803,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/layout/Header.test.tsx
 ```
 
-Expected: FAIL — `./Header` cannot be resolved.
+Expected: FAIL - `./Header` cannot be resolved.
 
 - [ ] **Step 3: Write `components/layout/Header.tsx`**
 
@@ -1896,7 +1896,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/layout/Footer.test.tsx
 ```
 
-Expected: FAIL — `./Footer` cannot be resolved.
+Expected: FAIL - `./Footer` cannot be resolved.
 
 - [ ] **Step 3: Write `components/layout/Footer.tsx`**
 
@@ -2020,7 +2020,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/BraiseTitle.test.tsx
 ```
 
-Expected: FAIL — `./BraiseTitle` cannot be resolved.
+Expected: FAIL - `./BraiseTitle` cannot be resolved.
 
 - [ ] **Step 4: Write `components/sections/BraiseTitle.tsx`**
 
@@ -2142,7 +2142,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/Hero.test.tsx
 ```
 
-Expected: FAIL — `./Hero` cannot be resolved.
+Expected: FAIL - `./Hero` cannot be resolved.
 
 - [ ] **Step 3: Write `components/sections/Hero.tsx`**
 
@@ -2241,7 +2241,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/BurgerExplosion.test.tsx
 ```
 
-Expected: FAIL — `./BurgerExplosion` cannot be resolved.
+Expected: FAIL - `./BurgerExplosion` cannot be resolved.
 
 - [ ] **Step 3: Write `components/sections/BurgerExplosion.tsx`**
 
@@ -2354,7 +2354,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/BurgerExplosion.test.tsx
 ```
 
-Expected: PASS (2 tests). `<canvas>` has no accessible role by default in jsdom — `getByLabelText` resolves through `aria-label` directly on the element, which works regardless of role; if it doesn't resolve, use `document.querySelector('canvas[aria-label="Texas Monster Burger, ingrédients séparés"]')` instead and assert on that element.
+Expected: PASS (2 tests). `<canvas>` has no accessible role by default in jsdom - `getByLabelText` resolves through `aria-label` directly on the element, which works regardless of role; if it doesn't resolve, use `document.querySelector('canvas[aria-label="Texas Monster Burger, ingrédients séparés"]')` instead and assert on that element.
 
 - [ ] **Step 5: Commit**
 
@@ -2423,7 +2423,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/GrillToPlate.test.tsx
 ```
 
-Expected: FAIL — `./GrillToPlate` cannot be resolved.
+Expected: FAIL - `./GrillToPlate` cannot be resolved.
 
 - [ ] **Step 3: Write `components/sections/GrillToPlate.tsx`**
 
@@ -2570,7 +2570,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/Catalogue.test.tsx
 ```
 
-Expected: FAIL — `./Catalogue` cannot be resolved.
+Expected: FAIL - `./Catalogue` cannot be resolved.
 
 - [ ] **Step 3: Write `components/sections/Catalogue.tsx`**
 
@@ -2744,7 +2744,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- components/sections/Succursales.test.tsx
 ```
 
-Expected: FAIL — `./Succursales` cannot be resolved.
+Expected: FAIL - `./Succursales` cannot be resolved.
 
 - [ ] **Step 3: Write `components/sections/Succursales.tsx`**
 
@@ -2804,7 +2804,7 @@ git commit -m "feat: ajoute la section Succursales (5 cartes, CTA commande)"
 
 ---
 
-## Task 20: App shell — fonts, theme tokens, providers wiring
+## Task 20: App shell - fonts, theme tokens, providers wiring
 
 **Files:**
 - Modify: `app/layout.tsx`
@@ -2812,7 +2812,7 @@ git commit -m "feat: ajoute la section Succursales (5 cartes, CTA commande)"
 
 **Interfaces:**
 - Consumes: `Providers` (Task 11).
-- Produces: the palette/typography tokens (`--color-background`, `--color-background-alt`, `--color-surface`, `--color-border`, `--color-accent-braise`, `--color-accent-gold`, `--color-foreground`, `--font-clash`, `--font-satoshi`, `--font-space-grotesque`, `--font-plex-mono`) that every earlier component task's Tailwind classes (`text-accent-braise`, `bg-background-alt`, `font-clash`, `font-satoshi`, `font-plex-mono`, etc.) rely on. No isolated automated test for this task (a Server Component `<html>` root layout isn't practically testable with RTL) — verified via `npm run build` and the manual visual check in Task 22.
+- Produces: the palette/typography tokens (`--color-background`, `--color-background-alt`, `--color-surface`, `--color-border`, `--color-accent-braise`, `--color-accent-gold`, `--color-foreground`, `--font-clash`, `--font-satoshi`, `--font-space-grotesque`, `--font-plex-mono`) that every earlier component task's Tailwind classes (`text-accent-braise`, `bg-background-alt`, `font-clash`, `font-satoshi`, `font-plex-mono`, etc.) rely on. No isolated automated test for this task (a Server Component `<html>` root layout isn't practically testable with RTL) - verified via `npm run build` and the manual visual check in Task 22.
 
 - [ ] **Step 1: Rewrite `app/layout.tsx`**
 
@@ -2834,7 +2834,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Texas GrillZ Abidjan — La Véritable Braise d'Abidjan",
+  title: "Texas GrillZ Abidjan - La Véritable Braise d'Abidjan",
   description:
     "Texas GrillZ, l'excellence du grill gourmet à Abidjan : burgers, grillades et barbecue, à commander via WhatsApp dans 5 succursales.",
 };
@@ -2899,7 +2899,7 @@ npm run typecheck
 npm run build
 ```
 
-Expected: both succeed with no errors. If `npm run build` reports an unused `public/next.svg`/`public/vercel.svg` import warning from the old scaffold — ignore it, those files are untouched leftovers from `create-next-app` and out of scope here.
+Expected: both succeed with no errors. If `npm run build` reports an unused `public/next.svg`/`public/vercel.svg` import warning from the old scaffold - ignore it, those files are untouched leftovers from `create-next-app` and out of scope here.
 
 - [ ] **Step 4: Commit**
 
@@ -2918,7 +2918,7 @@ git commit -m "feat: câble les polices (Fontshare + next/font), la palette 60-3
 
 **Interfaces:**
 - Consumes: `Header` (Task 12), `Footer` (Task 13), `Hero` (Task 15), `BurgerExplosion` (Task 16), `Catalogue` (Task 18), `GrillToPlate` (Task 17), `Succursales` (Task 19), `Providers` (Task 11).
-- Produces: `Home()` — the default export of `app/page.tsx`.
+- Produces: `Home()` - the default export of `app/page.tsx`.
 
 - [ ] **Step 1: Write the failing test `app/page.test.tsx`**
 
@@ -2954,7 +2954,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use default
 npm run test -- app/page.test.tsx
 ```
 
-Expected: FAIL — the current `app/page.tsx` still renders the `create-next-app` placeholder, none of the expected landmarks exist.
+Expected: FAIL - the current `app/page.tsx` still renders the `create-next-app` placeholder, none of the expected landmarks exist.
 
 - [ ] **Step 3: Rewrite `app/page.tsx`**
 
@@ -3038,7 +3038,7 @@ Then, in the browser devtools, enable "prefers reduced motion" (Chrome DevTools 
 
 - [ ] **Step 3: Update `PROJECT_STATUS.md`**
 
-Replace its content to reflect Phase 3 completion — state that the data layer, i18n, cart/WhatsApp dispatch, all page sections, and the 3 effects are built and tested, list the still-open items (real WhatsApp phone numbers to replace `PHONE_PLACEHOLDER`, the temporary `Logo.tsx` wordmark pending a real logo, no e2e tests), and note there is no next phase defined yet beyond those two placeholders.
+Replace its content to reflect Phase 3 completion - state that the data layer, i18n, cart/WhatsApp dispatch, all page sections, and the 3 effects are built and tested, list the still-open items (real WhatsApp phone numbers to replace `PHONE_PLACEHOLDER`, the temporary `Logo.tsx` wordmark pending a real logo, no e2e tests), and note there is no next phase defined yet beyond those two placeholders.
 
 - [ ] **Step 4: Commit**
 

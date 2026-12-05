@@ -1,4 +1,4 @@
-# Brief — Texas Grillz
+# Brief - Texas Grillz
 
 ## Identite
 - Client : Texas Grillz

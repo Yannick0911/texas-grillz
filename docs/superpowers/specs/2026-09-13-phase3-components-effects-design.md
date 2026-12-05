@@ -1,4 +1,4 @@
-# Phase 3 — Composants, catalogue, dispatch WhatsApp et 3 effets visuels
+# Phase 3 - Composants, catalogue, dispatch WhatsApp et 3 effets visuels
 
 ## Contexte
 
@@ -22,11 +22,11 @@ Phase 3 fourni par l'utilisateur. Décisions validées par l'utilisateur
    photographiés.
 3. **Typographie** : Clash Display et Satoshi sont chargées via la CDN
    Fontshare (`api.fontshare.com/v2/css`), pas de téléchargement de fichiers
-   ni de substitut — voir section dédiée ci-dessous.
+   ni de substitut - voir section dédiée ci-dessous.
 
 Décisions déjà actées par le prompt (rappel, non re-discutées) :
 
-- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) — le message
+- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) - le message
   WhatsApp peut mentionner "Mobile Money à la livraison" comme texte
   informatif, ce n'est pas une intégration.
 - Numéros WhatsApp réels non fournis → `PHONE_PLACEHOLDER` centralisé dans
@@ -35,7 +35,7 @@ Décisions déjà actées par le prompt (rappel, non re-discutées) :
 - i18n V1 = dictionnaire + contexte React pour toggle FR/EN, pas de routing
   par préfixe de locale.
 - Effets WebGL particules (Blueprint effet 2) et curseur "marque au fer
-  rouge" (Blueprint effet 5) sont **hors scope V1** — seuls les 3 effets
+  rouge" (Blueprint effet 5) sont **hors scope V1** - seuls les 3 effets
   listés dans le prompt Phase 3 (burger éclaté, masque braise sur H1,
   crossfade grill→assiette) sont construits.
 
@@ -98,7 +98,7 @@ export interface MenuItem {
 Les 3 items avec `image` défini (Texas Monster Burger, Smokey BBQ Ribs,
 Poulet Braisé) sont rendus en carte photo dans `Catalogue.tsx` ; le reste en
 carte texte + prix. Les sauces (catégorie `sauces`) n'ont pas de prix propre
-dans le blueprint — elles sont un sélecteur d'accompagnement, pas une ligne de
+dans le blueprint - elles sont un sélecteur d'accompagnement, pas une ligne de
 commande indépendante ; elles sont affichées en `Catalogue.tsx` comme
 information (liste descriptive) mais **ne sont pas ajoutables au panier**
 comme item séparé, faute de prix dans les docs sources (évite d'inventer un
@@ -130,14 +130,14 @@ somme des quantités). Contenu :
 2. Liste du panier : nom, prix unitaire, quantité (+/-), sous-total, total.
 3. Champs texte optionnels Nom / Téléphone / Lieu de livraison (repris tels
    quels dans le message ; s'ils sont vides, le message affiche "Non
-   renseigné — à préciser sur WhatsApp" plutôt que de laisser le placeholder
+   renseigné - à préciser sur WhatsApp" plutôt que de laisser le placeholder
    littéral `[Nom du Client]`).
 4. Bouton "Transmettre la commande via WhatsApp" → `formatOrderMessage()`
    construit le texte (même structure que le template de `blueprint.md`
    section 5), `encodeURIComponent`, ouverture de
    `https://wa.me/${succursale.whatsappPhone}?text=${message}` dans un nouvel
    onglet. Pas de vidage automatique du panier après ouverture (l'utilisateur
-   n'a pas forcément confirmé l'envoi côté WhatsApp) — un bouton "Vider le
+   n'a pas forcément confirmé l'envoi côté WhatsApp) - un bouton "Vider le
    panier" séparé reste disponible.
 5. Bouton désactivé si panier vide ou aucune succursale sélectionnée.
 
@@ -151,7 +151,7 @@ variante avant ajout).
 cross-session requise pour cette V1, `localStorage` en confort seulement),
 `dictionary.ts` fournit les clés UI (nav, boutons, labels de section, textes
 du panier). Le contenu métier (menu, succursales) est déjà bilingue via les
-objets `{ fr, en }` de la couche de données — pas de duplication de clés.
+objets `{ fr, en }` de la couche de données - pas de duplication de clés.
 
 ## Typographie
 
@@ -174,7 +174,7 @@ Poids vérifiés disponibles auprès de l'API (`api.fontshare.com/v2/css`) :
 - Satoshi : 300, 400, 500, 700, 900.
 
 **Contrainte technique vérifiée** : l'API Fontshare n'honore qu'un seul
-paramètre `f[]` par requête — combiner deux familles dans une même URL
+paramètre `f[]` par requête - combiner deux familles dans une même URL
 (`f[]=clash-display@...&f[]=satoshi@...`) ne renvoie que la première. Il
 faut donc **deux imports CSS séparés**, un par famille :
 
@@ -194,7 +194,7 @@ et `--font-satoshi: 'Satoshi', sans-serif;`), sur le même principe que
 ## Effets visuels (GSAP + `@gsap/react`)
 
 1. **BurgerExplosion** : préchargement progressif des 45 frames (pas de
-   blocage du premier paint — chargement différé après mount), canvas
+   blocage du premier paint - chargement différé après mount), canvas
    `width/height` = dimensions natives des frames, `useGSAP` avec un objet
    proxy `{ frame: 1 }` animé par un tween scrubbed sur `ScrollTrigger`
    (`scrub: true`), `onUpdate` redessine la frame courante sur le canvas.
@@ -230,6 +230,6 @@ Pas d'e2e complet (hors scope V1, conforme au prompt).
 
 - Aucune intégration de paiement réel.
 - Arrêt si une info critique (prix/plat/adresse) manque des deux docs
-  sources — non rencontré : le blueprint couvre prix et adresses pour tout
+  sources - non rencontré : le blueprint couvre prix et adresses pour tout
   le catalogue et les 5 succursales.
 - Aucun `git push`.

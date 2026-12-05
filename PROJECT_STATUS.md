@@ -1,4 +1,4 @@
-# PROJECT_STATUS.md — Texas GrillZ
+# PROJECT_STATUS.md - Texas GrillZ
 
 Type de projet : vitrine premium (maquette de démonstration, POC commercial).
 

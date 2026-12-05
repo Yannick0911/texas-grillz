@@ -2,10 +2,10 @@
 trigger: always_on
 ---
 
-# RÈGLES — Agent (Gemini), projet Texas Grillz
+# RÈGLES - Agent (Gemini), projet Texas Grillz
 
 Ce fichier complète `.agents/rules/` (déjà chargé depuis le kit, 8 fichiers
-génériques au portefeuille) — il ne le remplace pas. En cas de contradiction
+génériques au portefeuille) - il ne le remplace pas. En cas de contradiction
 apparente, la règle la plus spécifique à ce projet (ce fichier, ou
 `docs/`) prime sur une règle générique du kit.
 
@@ -20,7 +20,7 @@ contenu ou à l'état du projet.
    clarification avant de coder. Ne comble jamais un vide de spec par un
    choix esthétique ou architectural de ta propre initiative.
 2. Structure les tâches non triviales selon RTCROS (Rôle, Tâche, Contexte,
-   Raisonnement attendu, Format de sortie, Conditions d'arrêt) — que ce
+   Raisonnement attendu, Format de sortie, Conditions d'arrêt) - que ce
    soit pour toi-même ou pour un sous-agent que tu dispatches.
 3. Toute recommandation technique non triviale : présente les options
    réalistes avec avantages/inconvénients, puis une recommandation claire.
@@ -50,14 +50,14 @@ contenu ou à l'état du projet.
 
 - Aucun `git push` sans validation explicite de Yannick dans le message en
   cours.
-- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) — V1 =
+- Aucune intégration de paiement réel (Wave/Orange/MTN/Djamo) - V1 =
   WhatsApp uniquement, sauf demande explicite et nouvelle.
 - Aucun numéro de téléphone inventé, même plausible, à la place de
   `PHONE_PLACEHOLDER`.
-- Aucun prix, nom de plat, ou adresse de succursale inventé — s'il manque
+- Aucun prix, nom de plat, ou adresse de succursale inventé - s'il manque
   dans `docs/brief.md` ou `docs/blueprint.md`, demande plutôt qu'inventer.
 - Ne convertis pas l'effet Burger Éclaté (`BurgerExplosion.tsx`, 2D
-  détouré) en 3D — décision déjà prise de le garder en 2D, jugé réussi tel
+  détouré) en 3D - décision déjà prise de le garder en 2D, jugé réussi tel
   quel.
 - N'installe pas d'outil payant redondant avec Google AI Pro (Veo, Nano
   Banana Pro déjà couverts).
@@ -70,19 +70,19 @@ contenu ou à l'état du projet.
 - Port de dev réservé : **3001** (le 3000 est pris par un autre projet du
   portefeuille). Vérifie toujours collision (`ss -tuln` + `docker ps -a`)
   avant d'en changer, et mets à jour `~/dev/PORTS.md`.
-- L'API Fontshare n'honore qu'un seul paramètre `f[]` par requête — deux
+- L'API Fontshare n'honore qu'un seul paramètre `f[]` par requête - deux
   imports CSS séparés sont nécessaires pour Clash Display et Satoshi.
-- `jsdom` ne supporte ni WebGL ni le reconciler React Three Fiber — mocke
+- `jsdom` ne supporte ni WebGL ni le reconciler React Three Fiber - mocke
   `@react-three/fiber`/`@react-three/drei` dans les tests, ne tente jamais
   un rendu réel en test.
 - Les `ScrollTrigger` épinglés doivent être créés dans l'ordre du document
-  — `BurgerExplosion` charge ses 45 images de façon asynchrone et peut
+  - `BurgerExplosion` charge ses 45 images de façon asynchrone et peut
   créer son trigger après `GrillToPlate` malgré son ordre visuel antérieur.
   Un `ScrollTrigger.refresh()` après chargement des images est le fix
-  connu, pas confirmé appliqué au moment de cette passation — vérifie
+  connu, pas confirmé appliqué au moment de cette passation - vérifie
   l'état réel avant de le refaire.
 - Les modèles `.glb` dans `public/models/` ont été exportés **sans
-  éclairage baked** — toute scène Three.js qui les utilise a besoin de
+  éclairage baked** - toute scène Three.js qui les utilise a besoin de
   vraies lumières (ambiante + directionnelle chaude), sinon rendu noir/plat.
 
 ## Communication
@@ -109,6 +109,6 @@ Demande à Yannick avant d'agir si :
 - Un choix technique a un coût/risque significatif (nouvelle dépendance
   lourde, changement d'architecture, dépense).
 
-Dans tous les autres cas, agis directement — Yannick attend de l'agent
+Dans tous les autres cas, agis directement - Yannick attend de l'agent
 qu'il prenne en charge tout ce qui ne nécessite pas une décision qui lui
 est propre.
